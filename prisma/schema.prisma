@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// 1. KATEGORI
+model Kategori {
+  idKategori   Int      @id @map("ID_KATEGORI")
+  namaKategori String?  @map("NAMA_KATEGORI") @db.VarChar(20)
+  produk       Produk[]
+
+  @@map("KATEGORI")
+}
+
+// 2. PRODUK
+model Produk {
+  idKategori Int      @map("ID_KATEGORI")
+  kodeProduk String   @map("KODE_PRODUK") @db.VarChar(20)
+  namaProduk String?  @map("NAMA_PRODUK") @db.VarChar(100)
+  harga      Decimal? @map("HARGA") @db.Decimal(10, 2)
+  stok       Int?     @map("STOK")
+  statusStok String?  @map("STATUS_STOK") @db.VarChar(20)
+
+  kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade, onUpdate: Cascade)
+  detailPesanan DetailPesanan[]
+
+  @@id([idKategori, kodeProduk])
+  @@map("PRODUK")
+}
+
+// 3. PELANGGAN
+model Pelanggan {
+  idPelanggan      Int       @id @map("ID_PELANGGAN")
+  namaPelanggan    String?   @map("NAMA_PELANGGAN") @db.VarChar(100)
+  alamatPengiriman String?   @map("ALAMAT_PENGIRIMAN") @db.VarChar(Max)
+  email            String?   @map("EMAIL") @db.VarChar(100)
+  statusPelanggan  String?   @map("STATUS_PELANGGAN") @db.VarChar(20)
+  pesanan          Pesanan[]
+
+  @@map("PELANGGAN")
+}
+
+// 4. PESANAN
+model Pesanan {
+  idPelanggan          Int       @map("ID_PELANGGAN")
+  idPesanan            Int       @map("ID_PESANAN")
+  disIdPelanggan       Int?      @map("DIS_ID_PELANGGAN")
+  disIdPesanan         Int?      @map("DIS_ID_PESANAN")
+  idDiskon             Int?      @map("ID_DISKON")
+  totalHarga           Decimal?  @map("TOTAL_HARGA") @db.Decimal(10, 2)
+  ongkir               Decimal?  @map("ONGKIR") @db.Decimal(10, 2)
+  statusPesanan        String?   @map("STATUS_PESANAN") @db.VarChar(20)
+  statusPembayaran     String?   @map("STATUS_PEMBAYARAN") @db.VarChar(20)
+  batasWaktuPembayaran DateTime? @map("BATAS_WAKTU_PEMBAYARAN")
+  tanggalPesanan       DateTime? @map("TANGGAL_PESANAN")
+
+  pelanggan     Pelanggan       @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade, onUpdate: Cascade)
+  detailPesanan DetailPesanan[]
+
+  @@id([idPelanggan, idPesanan])
+  @@map("PESANAN")
+}
+
+// 5. DETAIL_PESANAN
+model DetailPesanan {
+  idPelanggan    Int      @map("ID_PELANGGAN")
+  idPesanan      Int      @map("ID_PESANAN")
+  idKategori     Int      @map("ID_KATEGORI")
+  kodeProduk     String   @map("KODE_PRODUK") @db.VarChar(20)
+  idDetail       Int      @map("ID_DETAIL")
+  jumlah         Int?     @map("JUMLAH")
+  hargaPerProduk Decimal? @map("HARGA_PER_PRODUK") @db.Decimal(10, 2)
+
+  pesanan Pesanan @relation(fields: [idPelanggan, idPesanan], references: [idPelanggan, idPesanan], onDelete: Cascade, onUpdate: Cascade)
+  produk  Produk  @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([idPelanggan, idPesanan, idKategori, kodeProduk, idDetail])
+  @@map("DETAIL_PESANAN")
+}
