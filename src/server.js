@@ -248,6 +248,123 @@ app.post("/api/kategori", async (req, res, next) => {
   }
 });
 
+// GET all products (PRODUK)
+app.get("/api/produk", async (req, res, next) => {
+  try {
+    const produk = await prisma.produk.findMany({
+      include: {
+        kategori: true,
+      },
+    });
+    res.json(produk);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST a new product or multiple products (PRODUK)
+app.post("/api/produk", async (req, res, next) => {
+  try {
+    // Helper function to verify category existence
+    const categoryExists = async (idKategori) => {
+      const cat = await prisma.kategori.findUnique({
+        where: { idKategori },
+      });
+      return !!cat;
+    };
+
+    // Cari kodeProduk maksimum saat ini untuk penomoran otomatis
+    const maxProduk = await prisma.produk.findFirst({
+      orderBy: {
+        kodeProduk: "desc",
+      },
+    });
+    const lastId = maxProduk ? maxProduk.kodeProduk : null;
+
+    // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
+    if (Array.isArray(req.body)) {
+      let currentLastId = lastId;
+      const data = [];
+
+      for (let index = 0; index < req.body.length; index++) {
+        const item = req.body[index];
+        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok } = item;
+
+        if (!idKategori) {
+          res.status(400).json({ error: `idKategori is required for item at index ${index}` });
+          return;
+        }
+
+        const hasCat = await categoryExists(idKategori);
+        if (!hasCat) {
+          res.status(400).json({ error: `Category with ID '${idKategori}' does not exist (item at index ${index})` });
+          return;
+        }
+
+        let finalKode;
+        if (kodeProduk !== undefined && kodeProduk !== null) {
+          finalKode = String(kodeProduk);
+        } else {
+          currentLastId = generateNextId(currentLastId, "PRD", 4);
+          finalKode = currentLastId;
+        }
+
+        const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
+        const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
+
+        data.push({
+          idKategori,
+          kodeProduk: finalKode,
+          namaProduk: namaProduk || null,
+          harga: harga !== undefined && harga !== null ? Number(harga) : null,
+          stok: finalStok,
+          statusStok: finalStatus,
+        });
+      }
+
+      const result = await prisma.produk.createMany({ data });
+      res.status(201).json({ message: "Successfully inserted bulk products", count: result.count });
+      return;
+    }
+
+    // B. JIKA REQUEST BERUPA SINGLE OBJECT
+    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok } = req.body;
+
+    if (!idKategori) {
+      res.status(400).json({ error: "idKategori is required" });
+      return;
+    }
+
+    const hasCat = await categoryExists(idKategori);
+    if (!hasCat) {
+      res.status(400).json({ error: `Category with ID '${idKategori}' does not exist` });
+      return;
+    }
+
+    const finalKode = kodeProduk !== undefined && kodeProduk !== null 
+      ? String(kodeProduk) 
+      : generateNextId(lastId, "PRD", 4);
+
+    const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
+    const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
+
+    const newProduk = await prisma.produk.create({
+      data: {
+        idKategori,
+        kodeProduk: finalKode,
+        namaProduk: namaProduk || null,
+        harga: harga !== undefined && harga !== null ? Number(harga) : null,
+        stok: finalStok,
+        statusStok: finalStatus,
+      },
+    });
+
+    res.status(201).json(newProduk);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error("API Error: ", err);
