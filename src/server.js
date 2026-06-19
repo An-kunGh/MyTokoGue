@@ -6,99 +6,96 @@ const app = express();
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+// Middleware to parse JSON, bypassing GET/HEAD requests to avoid empty-body parsing errors
+app.use((req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    return next();
+  }
+  express.json()(req, res, next);
+});
+
+// Helper function to generate auto-increment String IDs (e.g., P0001, P0002)
+function generateNextId(lastId, prefix = "P", length = 4) {
+  if (!lastId) {
+    return prefix + "1".padStart(length, "0");
+  }
+  const numericPart = lastId.substring(prefix.length);
+  const nextNum = parseInt(numericPart, 10) + 1;
+  return prefix + String(nextNum).padStart(length, "0");
+}
 
 // Welcome Route
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to MyTokoGue API" });
 });
 
-// GET all customers (PELANGGAN)
-app.get("/api/pelanggan", async (req, res, next) => {
+// GET all users (USERS)
+app.get("/api/users", async (req, res, next) => {
   try {
-    const pelanggan = await prisma.pelanggan.findMany();
-    res.json(pelanggan);
+    const users = await prisma.user.findMany();
+    res.json(users);
   } catch (error) {
     next(error);
   }
 });
 
-// POST a new customer (PELANGGAN) or multiple customers
-app.post("/api/pelanggan", async (req, res, next) => {
-  try {
-    if (Array.isArray(req.body)) {
-      const data = req.body.map(item => {
-        if (item.idPelanggan === undefined || item.idPelanggan === null) {
-          throw new Error("Each customer in the list must have idPelanggan");
-        }
-        return {
-          idPelanggan: Number(item.idPelanggan),
-          namaPelanggan: item.namaPelanggan || null,
-          alamatPengiriman: item.alamatPengiriman || null,
-          email: item.email || null,
-          statusPelanggan: item.statusPelanggan || null,
-        };
-      });
-
-      const result = await prisma.pelanggan.createMany({ data });
-      res.status(201).json({ message: "Successfully inserted bulk customers", count: result.count });
-      return;
-    }
-
-    const { idPelanggan, namaPelanggan, alamatPengiriman, email, statusPelanggan } = req.body;
-
-    if (idPelanggan === undefined || idPelanggan === null) {
-      res.status(400).json({ error: "idPelanggan (ID_PELANGGAN) is required" });
-      return;
-    }
-
-    const newPelanggan = await prisma.pelanggan.create({
-      data: {
-        idPelanggan: Number(idPelanggan),
-        namaPelanggan,
-        alamatPengiriman,
-        email,
-        statusPelanggan,
-      },
-    });
-
-    res.status(201).json(newPelanggan);
-  } catch (error) {
-    next(error);
-  }
-});
-
-// POST register customer (PELANGGAN) with auto-increment ID
+// POST register user (User) with auto-increment ID
 app.post("/api/register", async (req, res, next) => {
   try {
-    // 1. Dapatkan idPelanggan berikutnya dengan mencari nilai maksimum saat ini
-    const maxPelanggan = await prisma.pelanggan.findFirst({
-      orderBy: {
-        idPelanggan: "desc",
-      },
-    });
-    const nextId = maxPelanggan ? maxPelanggan.idPelanggan + 1 : 1;
+    // Helper function to get next ID for a prefix
+    const getNextUserId = async (prefix) => {
+      const maxUser = await prisma.user.findFirst({
+        where: {
+          idUser: {
+            startsWith: prefix,
+          },
+        },
+        orderBy: {
+          idUser: "desc",
+        },
+      });
+      const lastId = maxUser ? maxUser.idUser : null;
+      return generateNextId(lastId, prefix, 4);
+    };
 
     // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
     if (Array.isArray(req.body)) {
-      const data = await Promise.all(
-        req.body.map(async (item, index) => {
-          if (!item.email || !item.password) {
-            throw new Error(`Customer at index ${index} must have email and password`);
-          }
-          const hashedPassword = await bcrypt.hash(item.password, 10);
-          return {
-            idPelanggan: nextId + index,
-            namaPelanggan: item.namaPelanggan || null,
-            alamatPengiriman: item.alamatPengiriman || null,
-            email: item.email,
-            password: hashedPassword,
-            statusPelanggan: "Aktif",
-          };
-        })
-      );
+      const prefixCounters = {};
+      const data = [];
 
-      const result = await prisma.pelanggan.createMany({ data });
+      for (let index = 0; index < req.body.length; index++) {
+        const item = req.body[index];
+        if (!item.email || !item.password) {
+          res.status(400).json({ error: `User at index ${index} must have email and password` });
+          return;
+        }
+        const role = item.role === "penjual" ? "penjual" : "pelanggan";
+        const prefix = role === "penjual" ? "S" : "P"; // S untuk Seller/Penjual, P untuk Pelanggan
+
+        if (prefixCounters[prefix] === undefined) {
+          const maxUser = await prisma.user.findFirst({
+            where: { idUser: { startsWith: prefix } },
+            orderBy: { idUser: "desc" },
+          });
+          prefixCounters[prefix] = maxUser ? maxUser.idUser : null;
+        }
+
+        prefixCounters[prefix] = generateNextId(prefixCounters[prefix], prefix, 4);
+        const nextId = prefixCounters[prefix];
+        const hashedPassword = await bcrypt.hash(item.password, 10);
+
+        data.push({
+          idUser: nextId,
+          namaUser: item.namaUser || null,
+          alamatPengiriman: item.alamatPengiriman || null,
+          email: item.email,
+          password: hashedPassword,
+          statusUser: "Aktif",
+          role: role,
+        });
+      }
+
+      const result = await prisma.user.createMany({ data });
       res.status(201).json({
         message: "Successfully registered bulk customers",
         count: result.count,
@@ -107,30 +104,36 @@ app.post("/api/register", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { namaPelanggan, alamatPengiriman, email, password } = req.body;
+    const { namaUser, alamatPengiriman, email, password, role } = req.body;
 
     if (!email || !password) {
       res.status(400).json({ error: "Email and password are required" });
       return;
     }
 
+    const finalRole = role === "penjual" ? "penjual" : "pelanggan";
+    const prefix = finalRole === "penjual" ? "S" : "P";
+
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Buat data pelanggan baru dengan password yang telah di-hash
-    const newPelanggan = await prisma.pelanggan.create({
+    const nextId = await getNextUserId(prefix);
+
+    // Buat data user baru dengan password yang telah di-hash
+    const newUser = await prisma.user.create({
       data: {
-        idPelanggan: nextId,
-        namaPelanggan,
+        idUser: nextId,
+        namaUser,
         alamatPengiriman,
         email,
         password: hashedPassword,
-        statusPelanggan: "Aktif",
+        statusUser: "Aktif",
+        role: finalRole,
       },
     });
 
     // Sembunyikan password hash dari response
-    const { password: _, ...resultData } = newPelanggan;
+    const { password: _, ...resultData } = newUser;
 
     res.status(201).json({
       message: "Registration successful",
@@ -141,7 +144,7 @@ app.post("/api/register", async (req, res, next) => {
   }
 });
 
-// POST login customer (PELANGGAN)
+// POST login user (User)
 app.post("/api/login", async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -151,20 +154,20 @@ app.post("/api/login", async (req, res, next) => {
       return;
     }
 
-    // 1. Cari pelanggan berdasarkan email
-    const pelanggan = await prisma.pelanggan.findFirst({
+    // 1. Cari user berdasarkan email
+    const user = await prisma.user.findFirst({
       where: {
         email: email,
       },
     });
 
-    if (!pelanggan || !pelanggan.password) {
+    if (!user || !user.password) {
       res.status(401).json({ error: "Invalid email or password" });
       return;
     }
 
     // 2. Bandingkan password input dengan password hash di database
-    const isPasswordValid = await bcrypt.compare(password, pelanggan.password);
+    const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
       res.status(401).json({ error: "Invalid email or password" });
@@ -172,12 +175,74 @@ app.post("/api/login", async (req, res, next) => {
     }
 
     // 3. Sembunyikan password dari response
-    const { password: _, ...resultData } = pelanggan;
+    const { password: _, ...resultData } = user;
 
     res.json({
       message: "Login successful",
       user: resultData,
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET all categories (KATEGORI)
+app.get("/api/kategori", async (req, res, next) => {
+  try {
+    const kategori = await prisma.kategori.findMany();
+    res.json(kategori);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST a new category or multiple categories (KATEGORI)
+app.post("/api/kategori", async (req, res, next) => {
+  try {
+    // Cari idKategori maksimum saat ini untuk penomoran otomatis jika tidak diisi
+    const maxKategori = await prisma.kategori.findFirst({
+      orderBy: {
+        idKategori: "desc",
+      },
+    });
+    const lastId = maxKategori ? maxKategori.idKategori : null;
+
+    // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
+    if (Array.isArray(req.body)) {
+      let currentLastId = lastId;
+      const data = req.body.map((item, index) => {
+        let finalId;
+        if (item.idKategori !== undefined && item.idKategori !== null) {
+          finalId = String(item.idKategori);
+        } else {
+          currentLastId = generateNextId(currentLastId, "K", 4);
+          finalId = currentLastId;
+        }
+        return {
+          idKategori: finalId,
+          namaKategori: item.namaKategori || null,
+        };
+      });
+
+      const result = await prisma.kategori.createMany({ data });
+      res.status(201).json({ message: "Successfully inserted bulk categories", count: result.count });
+      return;
+    }
+
+    // B. JIKA REQUEST BERUPA SINGLE OBJECT
+    const { idKategori, namaKategori } = req.body;
+    const finalId = idKategori !== undefined && idKategori !== null 
+      ? String(idKategori) 
+      : generateNextId(lastId, "K", 4);
+
+    const newKategori = await prisma.kategori.create({
+      data: {
+        idKategori: finalId,
+        namaKategori: namaKategori || null,
+      },
+    });
+
+    res.status(201).json(newKategori);
   } catch (error) {
     next(error);
   }
@@ -194,5 +259,5 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
-  console.log(`👉 Test API at http://localhost:${PORT}/api/pelanggan`);
+  console.log(`👉 Test API at http://localhost:${PORT}/api/users`);
 });
