@@ -43,6 +43,7 @@ model Pelanggan {
   namaPelanggan    String?   @map("NAMA_PELANGGAN") @db.VarChar(100)
   alamatPengiriman String?   @map("ALAMAT_PENGIRIMAN") @db.VarChar(Max)
   email            String?   @map("EMAIL") @db.VarChar(100)
+  password         String?   @map("PASSWORD") @db.VarChar(255)
   statusPelanggan  String?   @map("STATUS_PELANGGAN") @db.VarChar(20)
   pesanan          Pesanan[]
 
