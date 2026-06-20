@@ -271,7 +271,31 @@ document.addEventListener("DOMContentLoaded", () => {
       // Cart Add Action
       const btn = article.querySelector(".add-to-cart-btn");
       btn.addEventListener("click", () => {
-        cartCount += 1;
+        let cartItems = [];
+        try {
+          cartItems = JSON.parse(localStorage.getItem("cartItems") || "[]");
+        } catch (e) {
+          cartItems = [];
+        }
+
+        const existingItem = cartItems.find(item => item.idKategori === prod.idKategori && item.kodeProduk === prod.kodeProduk);
+        if (existingItem) {
+          existingItem.jumlah += 1;
+        } else {
+          cartItems.push({
+            idKategori: prod.idKategori,
+            kodeProduk: prod.kodeProduk,
+            namaProduk: prod.namaProduk,
+            harga: prod.harga,
+            stok: prod.stok,
+            kondisi: prod.kondisi,
+            jumlah: 1
+          });
+        }
+
+        localStorage.setItem("cartItems", JSON.stringify(cartItems));
+
+        cartCount = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
         localStorage.setItem("cartCount", cartCount);
         cartBadge.textContent = cartCount;
         
