@@ -30,7 +30,7 @@ function generateNextId(lastId, prefix = "P", length = 4) {
 
 // Welcome Route (Serves the Login Page HTML)
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../public/index.html"));
+  res.sendFile(path.join(__dirname, "../public/auth/index.html"));
 });
 
 // GET all users (USERS)
