@@ -380,7 +380,178 @@ app.post("/api/produk", async (req, res, next) => {
       },
     });
 
-    res.status(201).json(newProduk);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET all orders (PESANAN)
+app.get("/api/pesanan", async (req, res, next) => {
+  try {
+    const pesanan = await prisma.pesanan.findMany({
+      include: {
+        user: true,
+        detailPesanan: {
+          include: {
+            produk: true,
+          },
+        },
+      },
+    });
+    res.json(pesanan);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST a new order/cart (PESANAN & DETAIL_PESANAN)
+app.post("/api/pesanan", async (req, res, next) => {
+  try {
+    const { idUser, idDiskon, ongkir, items } = req.body;
+
+    if (!idUser) {
+      res.status(400).json({ error: "idUser is required" });
+      return;
+    }
+
+    const userExists = await prisma.user.findUnique({
+      where: { idUser },
+    });
+    if (!userExists) {
+      res.status(404).json({ error: `User with ID '${idUser}' not found` });
+      return;
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      res.status(400).json({ error: "items must be a non-empty array" });
+      return;
+    }
+
+    let calculatedTotal = 0;
+    const detailsToCreate = [];
+    let currentDetailId = null;
+
+    // Validate products and check stock
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const { idKategori, kodeProduk, jumlah } = item;
+
+      if (!idKategori || !kodeProduk || !jumlah || jumlah <= 0) {
+        res.status(400).json({ 
+          error: `Each item must have idKategori, kodeProduk, and a positive jumlah (item at index ${i})` 
+        });
+        return;
+      }
+
+      const product = await prisma.produk.findUnique({
+        where: {
+          idKategori_kodeProduk: { idKategori, kodeProduk }
+        }
+      });
+
+      if (!product) {
+        res.status(404).json({ 
+          error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (item at index ${i})` 
+        });
+        return;
+      }
+
+      if (product.stok < jumlah) {
+        res.status(400).json({
+          error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (item at index ${i})`
+        });
+        return;
+      }
+
+      const itemTotal = Number(product.harga) * jumlah;
+      calculatedTotal += itemTotal;
+
+      currentDetailId = generateNextId(currentDetailId, "DET", 4);
+
+      detailsToCreate.push({
+        idUser,
+        idKategori,
+        kodeProduk,
+        idDetail: currentDetailId,
+        jumlah: Number(jumlah),
+        hargaPerProduk: product.harga
+      });
+    }
+
+    // Generate next idPesanan for this specific user
+    const maxPesanan = await prisma.pesanan.findFirst({
+      where: { idUser },
+      orderBy: { idPesanan: "desc" },
+    });
+    const lastId = maxPesanan ? maxPesanan.idPesanan : null;
+    const nextIdPesanan = generateNextId(lastId, "PSN", 4);
+
+    const finalTotal = calculatedTotal;
+    const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+
+    // Run inside database transaction to ensure atomicity
+    await prisma.$transaction([
+      // 1. Create the Pesanan record
+      prisma.pesanan.create({
+        data: {
+          idUser,
+          idPesanan: nextIdPesanan,
+          idDiskon: idDiskon || null,
+          totalHarga: finalTotal,
+          ongkir: finalOngkir,
+          statusPesanan: "Diproses",
+          statusPembayaran: "Belum Bayar",
+          tanggalPesanan: new Date()
+        }
+      }),
+      // 2. Create the associated DetailPesanan records
+      prisma.detailPesanan.createMany({
+        data: detailsToCreate.map(d => ({ ...d, idPesanan: nextIdPesanan }))
+      }),
+      // 3. Update the stock for each product
+      ...items.map(item => prisma.produk.update({
+        where: {
+          idKategori_kodeProduk: { idKategori: item.idKategori, kodeProduk: item.kodeProduk }
+        },
+        data: {
+          stok: {
+            decrement: Number(item.jumlah)
+          }
+        }
+      }))
+    ]);
+
+    // Post-transaction check: clamp stock at 0 and update statusStok if depleted
+    await prisma.produk.updateMany({
+      where: {
+        stok: {
+          lte: 0
+        }
+      },
+      data: {
+        stok: 0,
+        statusStok: "Habis"
+      }
+    });
+
+    // Query the full order with details to return to the client
+    const fullOrder = await prisma.pesanan.findUnique({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan: nextIdPesanan }
+      },
+      include: {
+        detailPesanan: {
+          include: {
+            produk: true
+          }
+        }
+      }
+    });
+
+    res.status(201).json({
+      message: "Order successfully created",
+      data: fullOrder
+    });
   } catch (error) {
     next(error);
   }
