@@ -385,12 +385,22 @@ app.post("/api/produk", async (req, res, next) => {
   }
 });
 
-// GET all orders (PESANAN)
-app.get("/api/pesanan", async (req, res, next) => {
+// GET orders for a specific user (PESANAN)
+app.get("/api/pesanan/:idUser", async (req, res, next) => {
   try {
+    const { idUser } = req.params;
+
+    const userExists = await prisma.user.findUnique({
+      where: { idUser },
+    });
+    if (!userExists) {
+      res.status(404).json({ error: `User with ID '${idUser}' not found` });
+      return;
+    }
+
     const pesanan = await prisma.pesanan.findMany({
+      where: { idUser },
       include: {
-        user: true,
         detailPesanan: {
           include: {
             produk: true,
