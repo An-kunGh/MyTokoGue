@@ -1,11 +1,82 @@
+require("dotenv").config();
 const express = require("express");
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
 const path = require("path");
+const nodemailer = require("nodemailer");
+const crypto = require("crypto");
 
 const app = express();
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
+
+// In-memory stores for OTP and Reset Tokens
+const otpStore = new Map(); // Key: email, Value: { otp, expiresAt }
+const resetTokenStore = new Map(); // Key: email, Value: { resetToken, expiresAt }
+
+// Nodemailer transporter configuration
+let mailTransporter;
+const isMailConfigured = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+
+if (isMailConfigured) {
+  mailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: parseInt(process.env.SMTP_PORT || "587", 10),
+    secure: process.env.SMTP_PORT === "465",
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+}
+
+// Helper to generate a 6-digit OTP code
+function generateOtp() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Helper to generate a secure random hex token
+function generateResetToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+// Helper to send OTP email or fallback to console logs
+async function sendOtpEmail(email, otp) {
+  // Selalu cetak OTP ke konsol server untuk mempermudah development/debugging
+  console.log(`\n==================================================`);
+  console.log(`[DEBUG/OTP] KODE OTP UNTUK ${email}: ${otp}`);
+  console.log(`==================================================\n`);
+
+  const mailOptions = {
+    from: process.env.SMTP_FROM || `"MyTokoGue" <no-reply@mytokogue.com>`,
+    to: email,
+    subject: "OTP Verifikasi Ganti Password - MyTokoGue",
+    text: `Kode OTP Anda untuk reset password adalah: ${otp}. Kode ini berlaku selama 5 menit.`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2 style="color: #4A90E2; text-align: center;">Reset Password MyTokoGue</h2>
+        <p>Halo,</p>
+        <p>Anda menerima email ini karena ada permintaan untuk mereset password akun Anda di MyTokoGue.</p>
+        <p>Berikut adalah kode verifikasi OTP Anda:</p>
+        <div style="text-align: center; margin: 30px 0;">
+          <span style="font-size: 32px; font-weight: bold; letter-spacing: 5px; background-color: #f5f5f5; padding: 10px 20px; border-radius: 4px; border: 1px dashed #4A90E2; color: #333;">${otp}</span>
+        </div>
+        <p style="color: #666; font-size: 14px;">Kode ini hanya berlaku selama <strong>5 menit</strong>. Jangan bagikan kode ini kepada siapa pun.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
+        <p style="font-size: 12px; color: #999; text-align: center;">Email ini dikirim secara otomatis oleh sistem MyTokoGue. Mohon tidak membalas email ini.</p>
+      </div>
+    `
+  };
+
+  if (isMailConfigured && mailTransporter) {
+    try {
+      await mailTransporter.sendMail(mailOptions);
+      console.log(`[Email] OTP sent successfully to ${email}`);
+    } catch (err) {
+      console.error(`[Email] Failed to send email to ${email}:`, err);
+    }
+  }
+}
 
 // Middleware to parse JSON, bypassing GET/HEAD requests to avoid empty-body parsing errors
 app.use((req, res, next) => {
@@ -189,6 +260,176 @@ app.post("/api/login", async (req, res, next) => {
     next(error);
   }
 });
+
+// POST verify email and send OTP
+app.post("/api/forgot-password/verify-email/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { email } = req.body;
+
+    if (!idUser || !email) {
+      res.status(400).json({ error: "idUser dan Email wajib diisi" });
+      return;
+    }
+
+    // Cari user berdasarkan idUser dan email
+    const user = await prisma.user.findFirst({
+      where: {
+        idUser: idUser,
+        email: email,
+      },
+    });
+
+    if (!user) {
+      res.status(404).json({ error: "User dengan email tersebut tidak ditemukan atau tidak cocok" });
+      return;
+    }
+
+    // Generate OTP (6 digit)
+    const otp = generateOtp();
+    const expiresAt = Date.now() + 5 * 60 * 1000; // 5 menit
+
+    // Simpan di otpStore beserta idUser untuk validasi tambahan
+    otpStore.set(email, { otp, idUser, expiresAt });
+
+    // Kirim email
+    await sendOtpEmail(email, otp);
+
+    res.json({
+      message: "OTP berhasil dikirim ke email Anda.",
+      email: email,
+      idUser: idUser,
+      // Jika environment dev (SMTP tidak diset), sertakan devOtp di response untuk testing
+      ...(!isMailConfigured ? { devOtp: otp } : {})
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST verify OTP
+app.post("/api/forgot-password/verify-otp/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { email, otp } = req.body;
+
+    if (!idUser || !email || !otp) {
+      res.status(400).json({ error: "idUser, Email, dan OTP wajib diisi" });
+      return;
+    }
+
+    // Cari OTP yang disimpan
+    const savedOtpData = otpStore.get(email);
+
+    if (!savedOtpData) {
+      res.status(400).json({ error: "OTP kedaluwarsa atau tidak valid" });
+      return;
+    }
+
+    // Periksa apakah sudah kedaluwarsa
+    if (Date.now() > savedOtpData.expiresAt) {
+      otpStore.delete(email);
+      res.status(400).json({ error: "OTP telah kedaluwarsa" });
+      return;
+    }
+
+    // Validasi apakah idUser cocok dengan yang me-request OTP
+    if (savedOtpData.idUser !== idUser) {
+      res.status(400).json({ error: "User tidak cocok dengan penerima OTP" });
+      return;
+    }
+
+    // Periksa kecocokan OTP
+    if (savedOtpData.otp !== otp.toString().trim()) {
+      res.status(400).json({ error: "OTP tidak valid atau salah" });
+      return;
+    }
+
+    // OTP valid! Hapus OTP dari store agar tidak bisa digunakan lagi
+    otpStore.delete(email);
+
+    // Generate token reset sementara (berlaku 10 menit)
+    const resetToken = generateResetToken();
+    const tokenExpiresAt = Date.now() + 10 * 60 * 1000; // 10 menit
+    resetTokenStore.set(email, { resetToken, idUser, expiresAt: tokenExpiresAt });
+
+    res.json({
+      message: "OTP berhasil diverifikasi.",
+      email: email,
+      idUser: idUser,
+      resetToken: resetToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST reset password
+app.post("/api/forgot-password/reset/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { email, resetToken, newPassword } = req.body;
+
+    if (!idUser || !email || !resetToken || !newPassword) {
+      res.status(400).json({ error: "idUser, email, resetToken, dan newPassword wajib diisi" });
+      return;
+    }
+
+    // Cari token reset yang disimpan
+    const savedTokenData = resetTokenStore.get(email);
+
+    if (!savedTokenData) {
+      res.status(400).json({ error: "Token reset kedaluwarsa atau tidak valid" });
+      return;
+    }
+
+    // Periksa apakah sudah kedaluwarsa
+    if (Date.now() > savedTokenData.expiresAt) {
+      resetTokenStore.delete(email);
+      res.status(400).json({ error: "Token reset telah kedaluwarsa" });
+      return;
+    }
+
+    // Validasi apakah idUser cocok
+    if (savedTokenData.idUser !== idUser) {
+      res.status(400).json({ error: "User tidak cocok" });
+      return;
+    }
+
+    // Validasi kecocokan token reset
+    if (savedTokenData.resetToken !== resetToken) {
+      res.status(400).json({ error: "Token reset tidak valid" });
+      return;
+    }
+
+    // Hash password baru
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password di database
+    await prisma.user.update({
+      where: {
+        idUser: idUser,
+      },
+      data: {
+        password: hashedPassword,
+      },
+    });
+
+    // Hapus token reset dari store
+    resetTokenStore.delete(email);
+
+    res.json({
+      message: "Password berhasil diperbarui.",
+      email: email,
+      idUser: idUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+
 
 // GET all categories (KATEGORI)
 app.get("/api/kategori", async (req, res, next) => {
