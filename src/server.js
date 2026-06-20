@@ -1,6 +1,7 @@
 const express = require("express");
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
+const path = require("path");
 
 const app = express();
 const prisma = new PrismaClient();
@@ -14,6 +15,9 @@ app.use((req, res, next) => {
   express.json()(req, res, next);
 });
 
+// Serve static files from the 'public' directory
+app.use(express.static(path.join(__dirname, "../public")));
+
 // Helper function to generate auto-increment String IDs (e.g., P0001, P0002)
 function generateNextId(lastId, prefix = "P", length = 4) {
   if (!lastId) {
@@ -24,9 +28,9 @@ function generateNextId(lastId, prefix = "P", length = 4) {
   return prefix + String(nextNum).padStart(length, "0");
 }
 
-// Welcome Route
+// Welcome Route (Serves the Login Page HTML)
 app.get("/", (req, res) => {
-  res.json({ message: "Welcome to MyTokoGue API" });
+  res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 
 // GET all users (USERS)

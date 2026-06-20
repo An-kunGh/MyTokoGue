@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TokoOnline - Masuk ke Akun</title>
+  <!-- Google Fonts for Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <div class="logo-box">S</div>
+      <span class="logo-text">TokoOnline</span>
+    </div>
+    <div class="navbar-right">
+      <a href="#" class="nav-link">Bantuan</a>
+      <span class="nav-divider">·</span>
+      <a href="#" class="nav-link">Hubungi Kami</a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Left Pane: Info & Benefits -->
+    <section class="sidebar-pane">
+      <div class="sidebar-content">
+        <!-- Logo -->
+        <div class="brand-header">
+          <h2 class="brand-title">TokoOnline</h2>
+        </div>
+
+        <!-- Tagline -->
+        <h1 class="brand-tagline">Belanja Lebih Hemat,<br>Lebih Mudah,<br>Lebih Aman 🛍️</h1>
+
+        <!-- Desc -->
+        <p class="brand-desc">Daftar sekarang dan nikmati ribuan produk pilihan dengan pengiriman cepat ke seluruh Indonesia.</p>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+
+        <!-- Benefits -->
+        <ul class="benefits-list">
+          <li class="benefit-item" style="--delay: 1">
+            <span class="benefit-icon">🎁</span>
+            <div class="benefit-text">
+              <h3 class="benefit-title">Voucher Rp 50.000</h3>
+              <p class="benefit-desc">untuk member baru yang baru daftar</p>
+            </div>
+          </li>
+          <li class="benefit-item" style="--delay: 2">
+            <span class="benefit-icon">🚚</span>
+            <div class="benefit-text">
+              <h3 class="benefit-title">Gratis ongkir</h3>
+              <p class="benefit-desc">minimal pembelian Rp 50.000</p>
+            </div>
+          </li>
+          <li class="benefit-item" style="--delay: 3">
+            <span class="benefit-icon">🛡️</span>
+            <div class="benefit-text">
+              <h3 class="benefit-title">Jaminan uang kembali 100%</h3>
+              <p class="benefit-desc">jika barang rusak atau tidak sesuai</p>
+            </div>
+          </li>
+          <li class="benefit-item" style="--delay: 4">
+            <span class="benefit-icon">⭐</span>
+            <div class="benefit-text">
+              <h3 class="benefit-title">Program loyalitas poin reward</h3>
+              <p class="benefit-desc">setiap transaksi dapat poin yang bisa ditukar</p>
+            </div>
+          </li>
+          <li class="benefit-item" style="--delay: 5">
+            <span class="benefit-icon">🎧</span>
+            <div class="benefit-text">
+              <h3 class="benefit-title">Customer service aktif 24 jam</h3>
+              <p class="benefit-desc">siap membantu setiap hari tanpa hari libur</p>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+
+        <!-- Promo Banner -->
+        <div class="promo-badge-container">
+          <span class="promo-badge">🔥 Harbolnas — Diskon s/d 70%</span>
+        </div>
+
+        <!-- Trust section -->
+        <div class="trust-section">
+          <p class="trust-label">Dipercaya oleh</p>
+          <div class="trust-count">500.000+</div>
+          <p class="trust-sub">pelanggan aktif di seluruh Indonesia</p>
+          
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value">★ 4.9</span>
+              <span class="stat-desc">App Rating</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">40K+</span>
+              <span class="stat-desc">Produk</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">99%</span>
+              <span class="stat-desc">Puas Belanja</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Pane: Form Card -->
+    <section class="form-pane">
+      <div class="form-card">
+        <!-- Tabs -->
+        <div class="tab-group">
+          <button type="button" class="tab-btn active" id="tab-masuk">Masuk</button>
+          <button type="button" class="tab-btn" id="tab-daftar">Daftar</button>
+        </div>
+
+        <!-- Form Heading -->
+        <div class="form-header">
+          <h2 class="form-title" id="form-heading-title">Selamat Datang Kembali!</h2>
+          <p class="form-subtitle" id="form-heading-subtitle">Masuk ke akun TokoOnline Anda</p>
+        </div>
+
+        <!-- Login Form -->
+        <form class="auth-form" id="login-form">
+          <!-- Fields only for Register -->
+          <div class="input-row register-only">
+            <div class="input-group">
+              <label for="firstName" class="input-label">Nama Depan</label>
+              <div class="input-wrapper">
+                <input type="text" id="firstName" class="form-input" placeholder="Ahmad">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="lastName" class="input-label">Nama Belakang</label>
+              <div class="input-wrapper">
+                <input type="text" id="lastName" class="form-input" placeholder="Zaki">
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="email" class="input-label">Email</label>
+            <div class="input-wrapper">
+              <input type="email" id="email" class="form-input" placeholder="contoh@email.com" required>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="password" class="input-label">Password</label>
+            <div class="input-wrapper password-wrapper">
+              <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+              <button type="button" class="toggle-password" id="btn-toggle-password" aria-label="Tampilkan password">👁</button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="remember" checked>
+              <span class="checkbox-custom"></span>
+              <span class="remember-text">Ingat saya di perangkat ini</span>
+            </label>
+            <a href="#" class="forgot-password">Lupa password?</a>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            <span class="submit-icon">↩</span>
+            <span class="submit-text" id="submit-btn-text">Masuk ke Akun</span>
+          </button>
+
+          <p class="switch-auth-text">
+            <span id="switch-prompt">Belum punya akun?</span>
+            <a href="#" id="switch-link">Daftar sekarang</a>
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab switching and password toggle interactivity
+    const tabMasuk = document.getElementById('tab-masuk');
+    const tabDaftar = document.getElementById('tab-daftar');
+    const formHeadingTitle = document.getElementById('form-heading-title');
+    const formHeadingSubtitle = document.getElementById('form-heading-subtitle');
+    const submitBtnText = document.getElementById('submit-btn-text');
+    const switchPrompt = document.getElementById('switch-prompt');
+    const switchLink = document.getElementById('switch-link');
+    const togglePassword = document.getElementById('btn-toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    // Form elements selectors
+    const authForm = document.getElementById('login-form');
+    const firstNameInput = document.getElementById('firstName');
+    const lastNameInput = document.getElementById('lastName');
+    const formOptions = document.querySelector('.form-options');
+
+    let currentTab = 'masuk'; // 'masuk' or 'daftar'
+
+    function setTab(tab) {
+      if (tab === 'masuk') {
+        currentTab = 'masuk';
+        tabMasuk.classList.add('active');
+        tabDaftar.classList.remove('active');
+        authForm.classList.remove('register-mode');
+        
+        // Remove required attributes for hidden fields
+        firstNameInput.removeAttribute('required');
+        lastNameInput.removeAttribute('required');
+        
+        // Show/hide options
+        formOptions.style.display = 'flex';
+        
+        formHeadingTitle.textContent = 'Selamat Datang Kembali!';
+        formHeadingSubtitle.textContent = 'Masuk ke akun TokoOnline Anda';
+        submitBtnText.textContent = 'Masuk ke Akun';
+        switchPrompt.textContent = 'Belum punya akun?';
+        switchLink.textContent = 'Daftar sekarang';
+      } else {
+        currentTab = 'daftar';
+        tabDaftar.classList.add('active');
+        tabMasuk.classList.remove('active');
+        authForm.classList.add('register-mode');
+        
+        // Add required attributes for visible fields
+        firstNameInput.setAttribute('required', '');
+        lastNameInput.setAttribute('required', '');
+        
+        // Show/hide options
+        formOptions.style.display = 'none';
+        
+        formHeadingTitle.textContent = 'Mulai Belanja Sekarang!';
+        formHeadingSubtitle.textContent = 'Buat akun TokoOnline baru Anda';
+        submitBtnText.textContent = 'Daftar Akun Baru';
+        switchPrompt.textContent = 'Sudah punya akun?';
+        switchLink.textContent = 'Masuk sekarang';
+      }
+    }
+
+    tabMasuk.addEventListener('click', () => setTab('masuk'));
+    tabDaftar.addEventListener('click', () => setTab('daftar'));
+    switchLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setTab(currentTab === 'masuk' ? 'daftar' : 'masuk');
+    });
+
+    togglePassword.addEventListener('click', () => {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      togglePassword.textContent = type === 'password' ? '👁' : '🙈';
+    });
+  </script>
+</body>
+</html>
