@@ -277,8 +277,13 @@ app.post("/api/produk", async (req, res, next) => {
       return !!cat;
     };
 
-    // Cari kodeProduk maksimum saat ini untuk penomoran otomatis
+    // Cari kodeProduk maksimum saat ini untuk penomoran otomatis yang berawalan "P"
     const maxProduk = await prisma.produk.findFirst({
+      where: {
+        kodeProduk: {
+          startsWith: "P",
+        },
+      },
       orderBy: {
         kodeProduk: "desc",
       },
@@ -314,7 +319,7 @@ app.post("/api/produk", async (req, res, next) => {
         if (kodeProduk !== undefined && kodeProduk !== null) {
           finalKode = String(kodeProduk);
         } else {
-          currentLastId = generateNextId(currentLastId, "PRD", 4);
+          currentLastId = generateNextId(currentLastId, "P", 4);
           finalKode = currentLastId;
         }
 
@@ -358,7 +363,7 @@ app.post("/api/produk", async (req, res, next) => {
 
     const finalKode = kodeProduk !== undefined && kodeProduk !== null 
       ? String(kodeProduk) 
-      : generateNextId(lastId, "PRD", 4);
+      : generateNextId(lastId, "P", 4);
 
     const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
     const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");

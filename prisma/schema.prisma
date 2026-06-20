@@ -15,7 +15,7 @@ datasource db {
 // 1. KATEGORI
 model Kategori {
   idKategori   String   @id @map("ID_KATEGORI") @db.VarChar(50)
-  namaKategori String?  @map("NAMA_KATEGORI") @db.VarChar(20)
+  namaKategori String?  @map("NAMA_KATEGORI") @db.VarChar(50)
   produk       Produk[]
 
   @@map("KATEGORI")
