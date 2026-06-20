@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyTokoGue - Masuk ke Akun</title>
-  <!-- Google Fonts for Plus Jakarta Sans -->
+  <!-- Google Fonts for Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Navbar -->
   <header class="navbar">
     <div class="navbar-left">
-      <div class="logo-box">M</div>
+      <div class="logo-box">S</div>
       <span class="logo-text">MyTokoGue</span>
     </div>
     <div class="navbar-right">
@@ -46,34 +46,27 @@
         <!-- Benefits -->
         <ul class="benefits-list">
           <li class="benefit-item" style="--delay: 1">
-            <span class="benefit-icon">🎁</span>
-            <div class="benefit-text">
-              <h3 class="benefit-title">Voucher Rp 50.000</h3>
-              <p class="benefit-desc">untuk member baru yang baru daftar</p>
-            </div>
-          </li>
-          <li class="benefit-item" style="--delay: 2">
             <span class="benefit-icon">🚚</span>
             <div class="benefit-text">
               <h3 class="benefit-title">Gratis ongkir</h3>
               <p class="benefit-desc">minimal pembelian Rp 50.000</p>
             </div>
           </li>
-          <li class="benefit-item" style="--delay: 3">
+          <li class="benefit-item" style="--delay: 2">
             <span class="benefit-icon">🛡️</span>
             <div class="benefit-text">
               <h3 class="benefit-title">Jaminan uang kembali 100%</h3>
               <p class="benefit-desc">jika barang rusak atau tidak sesuai</p>
             </div>
           </li>
-          <li class="benefit-item" style="--delay: 4">
+          <li class="benefit-item" style="--delay: 3">
             <span class="benefit-icon">⭐</span>
             <div class="benefit-text">
-              <h3 class="benefit-title">Program loyalitas poin reward</h3>
-              <p class="benefit-desc">setiap transaksi dapat poin yang bisa ditukar</p>
+              <h3 class="benefit-title">Program loyalitas dengan minimal belanja</h3>
+              <p class="benefit-desc" style="max-width: 329px;">Setiap transaksi dengan minimal belanja 300k akan dapat diskon 10% untuk transaksi selanjutnya</p>
             </div>
           </li>
-          <li class="benefit-item" style="--delay: 5">
+          <li class="benefit-item" style="--delay: 4">
             <span class="benefit-icon">🎧</span>
             <div class="benefit-text">
               <h3 class="benefit-title">Customer service aktif 24 jam</h3>
@@ -157,7 +150,7 @@
           <div class="input-group">
             <label for="password" class="input-label">Password</label>
             <div class="input-wrapper password-wrapper">
-              <input type="password" id="password" class="form-input" placeholder="••••••••" autocomplete="new-password" required>
+              <input type="password" id="password" class="form-input" placeholder="••••••••••" autocomplete="new-password" required>
               <button type="button" class="toggle-password" id="btn-toggle-password" aria-label="Tampilkan password">👁</button>
             </div>
           </div>
@@ -172,7 +165,7 @@
           </div>
 
           <button type="submit" class="submit-btn">
-            <span class="submit-icon">↩</span>
+            <span class="submit-icon" id="submit-icon">↩</span>
             <span class="submit-text" id="submit-btn-text">Masuk ke Akun</span>
           </button>
 
@@ -180,6 +173,8 @@
             <span id="switch-prompt">Belum punya akun?</span>
             <a href="#" id="switch-link">Daftar sekarang</a>
           </p>
+
+          <p class="form-footnote" id="password-footnote">Min. 8 karakter dengan angka dan huruf</p>
         </form>
       </div>
     </section>
@@ -192,10 +187,12 @@
     const formHeadingTitle = document.getElementById('form-heading-title');
     const formHeadingSubtitle = document.getElementById('form-heading-subtitle');
     const submitBtnText = document.getElementById('submit-btn-text');
+    const submitIcon = document.getElementById('submit-icon');
     const switchPrompt = document.getElementById('switch-prompt');
     const switchLink = document.getElementById('switch-link');
     const togglePassword = document.getElementById('btn-toggle-password');
     const passwordInput = document.getElementById('password');
+    const passwordFootnote = document.getElementById('password-footnote');
 
     // Form elements selectors
     const authForm = document.getElementById('login-form');
@@ -216,14 +213,19 @@
         firstNameInput.removeAttribute('required');
         lastNameInput.removeAttribute('required');
         
-        // Show/hide options
+        // Show options
         formOptions.style.display = 'flex';
         
         formHeadingTitle.textContent = 'Selamat Datang Kembali!';
         formHeadingSubtitle.textContent = 'Masuk ke akun MyTokoGue Anda';
         submitBtnText.textContent = 'Masuk ke Akun';
+        submitIcon.style.display = 'inline';
         switchPrompt.textContent = 'Belum punya akun?';
         switchLink.textContent = 'Daftar sekarang';
+        
+        // Update password placeholder and show footnote in login
+        passwordInput.setAttribute('placeholder', '••••••••••');
+        passwordFootnote.style.display = 'block';
       } else {
         currentTab = 'daftar';
         tabDaftar.classList.add('active');
@@ -234,14 +236,19 @@
         firstNameInput.setAttribute('required', '');
         lastNameInput.setAttribute('required', '');
         
-        // Show/hide options
+        // Hide options
         formOptions.style.display = 'none';
         
-        formHeadingTitle.textContent = 'Mulai Belanja Sekarang!';
-        formHeadingSubtitle.textContent = 'Buat akun MyTokoGue baru Anda';
-        submitBtnText.textContent = 'Daftar Akun Baru';
+        formHeadingTitle.textContent = 'Selamat Bergabung King!';
+        formHeadingSubtitle.textContent = 'Masuk ke akun MyTokoGue Anda';
+        submitBtnText.textContent = 'Buat Akun';
+        submitIcon.style.display = 'none';
         switchPrompt.textContent = 'Sudah punya akun?';
         switchLink.textContent = 'Masuk sekarang';
+        
+        // Update password placeholder and hide footnote in register (since it is already in the placeholder)
+        passwordInput.setAttribute('placeholder', 'Min. 8 karakter dengan angka dan huruf');
+        passwordFootnote.style.display = 'none';
       }
     }
 

@@ -19,7 +19,7 @@
   --border-gray: #D1D5DB;
   --bg-card: #F3F4F6;
   --orange: #F59E0B;
-  --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
   --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -676,4 +676,12 @@ body {
   .stat-value {
     font-size: 15px;
   }
+}
+
+.form-footnote {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-gray);
+  margin-top: 16px;
+  width: 100%;
 }
