@@ -97,17 +97,20 @@ body {
   justify-content: center;
   align-items: center;
   transition: var(--transition-smooth);
+  text-decoration: none;
 }
 
 .cart-btn:hover {
   transform: scale(1.08);
 }
 
-.cart-icon-img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  border-radius: 50%;
+.cart-icon {
+  color: var(--medium-teal);
+  transition: var(--transition-smooth);
+}
+
+.cart-btn:hover .cart-icon {
+  color: var(--primary-teal);
 }
 
 .profile-badge {
