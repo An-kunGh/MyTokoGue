@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Dashboard</title>
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header Navbar -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <div class="logo-box">S</div>
+      <div class="logo-text-wrapper">
+        <span class="logo-text">MyTokoGue</span>
+        <span class="logo-subtext">Belanja Online Terpercaya</span>
+      </div>
+    </div>
+    <div class="navbar-right">
+      <!-- Cart Icon / Image placeholder -->
+      <a href="#" class="cart-btn" aria-label="Keranjang Belanja">
+        <img src="https://placehold.co/24x24" alt="Cart Icon" class="cart-icon-img">
+      </a>
+      <!-- Profile Initials Badge -->
+      <div class="profile-badge">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Bar -->
+  <nav class="category-bar">
+    <ul class="category-list">
+      <li><a href="#" class="category-link active">Semua Kategori</a></li>
+      <li><a href="#" class="category-link">Elektronik</a></li>
+      <li><a href="#" class="category-link">Pakaian & Fashion</a></li>
+      <li><a href="#" class="category-link">Makanan & Minuman</a></li>
+      <li><a href="#" class="category-link">Alat Tulis</a></li>
+      <li><a href="#" class="category-link">Peralatan Rumah Tangga</a></li>
+    </ul>
+  </nav>
+
+  <!-- Promo/Trust Bar -->
+  <section class="trust-bar">
+    <div class="trust-container">
+      <div class="trust-item">
+        <span class="trust-icon">🚚</span>
+        <div class="trust-text">
+          <h4 class="trust-title">Gratis Ongkir</h4>
+          <p class="trust-sub">Min. Rp 50.000</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">🛡️</span>
+        <div class="trust-text">
+          <h4 class="trust-title">Belanja Aman</h4>
+          <p class="trust-sub">Jaminan 100%</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">🔄</span>
+        <div class="trust-text">
+          <h4 class="trust-title">Retur Mudah</h4>
+          <p class="trust-sub">7 Hari Garansi</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">🎧</span>
+        <div class="trust-text">
+          <h4 class="trust-title">Customer Service</h4>
+          <p class="trust-sub">24 Jam / 7 Hari</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Dashboard -->
+  <main class="dashboard-main">
+    <!-- Products section -->
+    <section class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">⚡ Serbu Pilihan Favorit! Produk Paling Laris yang Selalu Jadi Rebutan!!!</h2>
+        <a href="#" class="view-all-link">Lihat Semua →</a>
+      </div>
+
+      <div class="products-grid">
+        <!-- Product 1 -->
+        <article class="product-card">
+          <div class="product-hero-bg" style="background-color: #F0FFFE;">
+            <span class="product-emoji">🎧</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">Elektronik</span>
+            <h3 class="product-name">Headphone BT Pro Max</h3>
+            <span class="product-price">Rp 299.000</span>
+            <div class="product-card-footer">
+              <span class="product-rating">
+                <span class="rating-badge">Baru</span>
+                <span class="rating-count">(128)</span>
+              </span>
+              <button class="add-to-cart-btn">+ Keranjang</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Product 2 -->
+        <article class="product-card">
+          <div class="product-hero-bg" style="background-color: #FFFBEB;">
+            <span class="product-emoji">👟</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">Olahraga</span>
+            <h3 class="product-name">Sepatu Lari Sport</h3>
+            <span class="product-price">Rp 450.000</span>
+            <div class="product-card-footer">
+              <span class="product-rating">
+                <span class="rating-badge">Baru</span>
+                <span class="rating-count">(64)</span>
+              </span>
+              <button class="add-to-cart-btn">+ Keranjang</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Product 3 -->
+        <article class="product-card">
+          <div class="product-hero-bg" style="background-color: #FEF2F2;">
+            <span class="product-emoji">💄</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">Kecantikan</span>
+            <h3 class="product-name">Lipstik Matte Premium</h3>
+            <span class="product-price">Rp 89.000</span>
+            <div class="product-card-footer">
+              <span class="product-rating">
+                <span class="rating-badge">Baru</span>
+                <span class="rating-count">(312)</span>
+              </span>
+              <button class="add-to-cart-btn">+ Keranjang</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Product 4 -->
+        <article class="product-card">
+          <div class="product-hero-bg" style="background-color: #F0F9FF;">
+            <span class="product-emoji">📱</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">Aksesoris</span>
+            <h3 class="product-name">Case HP Anti-Crack</h3>
+            <span class="product-price">Rp 45.000</span>
+            <div class="product-card-footer">
+              <span class="product-rating">
+                <span class="rating-badge">Baru</span>
+                <span class="rating-count">(87)</span>
+              </span>
+              <button class="add-to-cart-btn">+ Keranjang</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Product 5 -->
+        <article class="product-card">
+          <div class="product-hero-bg" style="background-color: #F0FDF4;">
+            <span class="product-emoji">☕</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">Makanan & Minuman</span>
+            <h3 class="product-name">Kopi Arabika Premium</h3>
+            <span class="product-price">Rp 75.000</span>
+            <div class="product-card-footer">
+              <span class="product-rating">
+                <span class="rating-badge">Baru</span>
+                <span class="rating-count">(45)</span>
+              </span>
+              <button class="add-to-cart-btn">+ Keranjang</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Categories exploration section -->
+    <section class="section-container categories-section">
+      <div class="section-header">
+        <h2 class="section-title text-dark">Jelajahi Kategori</h2>
+        <a href="#" class="view-all-link">Semua Kategori →</a>
+      </div>
+
+      <div class="categories-grid">
+        <!-- Cat 1 -->
+        <a href="#" class="category-card">
+          <span class="cat-icon" style="color: #1D4ED8;">📱</span>
+          <div class="cat-text">
+            <h3 class="cat-name">Elektronik</h3>
+            <span class="cat-count">1.240 produk</span>
+          </div>
+        </a>
+        <!-- Cat 2 -->
+        <a href="#" class="category-card">
+          <span class="cat-icon" style="color: #7C3AED;">👗</span>
+          <div class="cat-text">
+            <h3 class="cat-name">Pakaian & Fashion</h3>
+            <span class="cat-count">3.810 produk</span>
+          </div>
+        </a>
+        <!-- Cat 3 -->
+        <a href="#" class="category-card">
+          <span class="cat-icon" style="color: #D97706;">🍕</span>
+          <div class="cat-text">
+            <h3 class="cat-name">Makanan & Minuman</h3>
+            <span class="cat-count">590 produk</span>
+          </div>
+        </a>
+        <!-- Cat 4 -->
+        <a href="#" class="category-card">
+          <span class="cat-icon" style="color: #DB2777;">✏️</span>
+          <div class="cat-text">
+            <h3 class="cat-name">Alat Tulis</h3>
+            <span class="cat-count">870 produk</span>
+          </div>
+        </a>
+        <!-- Cat 5 -->
+        <a href="#" class="category-card">
+          <span class="cat-icon" style="color: #0F766E;">🏠</span>
+          <div class="cat-text">
+            <h3 class="cat-name">Peralatan Rumah Tangga</h3>
+            <span class="cat-count">2.100 produk</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+</body>
+</html>

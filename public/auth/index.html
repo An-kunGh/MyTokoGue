@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/auth/style.css">
 </head>
+
 <body>
   <!-- Navbar -->
   <header class="navbar">
@@ -38,7 +40,8 @@
         <h1 class="brand-tagline">Belanja Lebih Hemat,<br>Lebih Mudah,<br>Lebih Aman 🛍️</h1>
 
         <!-- Desc -->
-        <p class="brand-desc">Daftar sekarang dan nikmati ribuan produk pilihan dengan pengiriman cepat ke seluruh Indonesia.</p>
+        <p class="brand-desc">Daftar sekarang dan nikmati ribuan produk pilihan dengan pengiriman cepat ke seluruh
+          Indonesia.</p>
 
         <!-- Divider -->
         <div class="sidebar-divider"></div>
@@ -63,7 +66,8 @@
             <span class="benefit-icon">⭐</span>
             <div class="benefit-text">
               <h3 class="benefit-title">Program loyalitas dengan minimal belanja</h3>
-              <p class="benefit-desc" style="max-width: 329px;">Setiap transaksi dengan minimal belanja 300k akan dapat diskon 10% untuk transaksi selanjutnya</p>
+              <p class="benefit-desc" style="max-width: 329px;">Setiap transaksi dengan minimal belanja 300k akan dapat
+                diskon 10% untuk transaksi selanjutnya</p>
             </div>
           </li>
           <li class="benefit-item" style="--delay: 4">
@@ -83,7 +87,7 @@
           <p class="trust-label">Dipercaya oleh</p>
           <div class="trust-count">500.000+</div>
           <p class="trust-sub">pelanggan aktif di seluruh Indonesia</p>
-          
+
           <div class="stats-grid">
             <div class="stat-card">
               <span class="stat-value">★ 4.9</span>
@@ -139,15 +143,18 @@
           <div class="input-group">
             <label for="email" class="input-label">Email</label>
             <div class="input-wrapper">
-              <input type="email" id="email" class="form-input" placeholder="contoh@email.com" autocomplete="off" required>
+              <input type="email" id="email" class="form-input" placeholder="contoh@email.com" autocomplete="off"
+                required>
             </div>
           </div>
 
           <div class="input-group">
             <label for="password" class="input-label">Password</label>
             <div class="input-wrapper password-wrapper">
-              <input type="password" id="password" class="form-input" placeholder="••••••••••" autocomplete="new-password" required>
-              <button type="button" class="toggle-password" id="btn-toggle-password" aria-label="Tampilkan password">👁</button>
+              <input type="password" id="password" class="form-input" placeholder="••••••••••"
+                autocomplete="new-password" required>
+              <button type="button" class="toggle-password" id="btn-toggle-password"
+                aria-label="Tampilkan password">👁</button>
             </div>
           </div>
 
@@ -204,21 +211,21 @@
         tabMasuk.classList.add('active');
         tabDaftar.classList.remove('active');
         authForm.classList.remove('register-mode');
-        
+
         // Remove required attributes for hidden fields
         firstNameInput.removeAttribute('required');
         lastNameInput.removeAttribute('required');
-        
+
         // Show options
         formOptions.style.display = 'flex';
-        
+
         formHeadingTitle.textContent = 'Selamat Datang Kembali!';
         formHeadingSubtitle.textContent = 'Masuk ke akun MyTokoGue Anda';
         submitBtnText.textContent = 'Masuk ke Akun';
         submitIcon.style.display = 'inline';
         switchPrompt.textContent = 'Belum punya akun?';
         switchLink.textContent = 'Daftar sekarang';
-        
+
         // Update password placeholder and show footnote in login
         passwordInput.setAttribute('placeholder', '••••••••••');
         passwordFootnote.style.display = 'block';
@@ -227,21 +234,21 @@
         tabDaftar.classList.add('active');
         tabMasuk.classList.remove('active');
         authForm.classList.add('register-mode');
-        
+
         // Add required attributes for visible fields
         firstNameInput.setAttribute('required', '');
         lastNameInput.setAttribute('required', '');
-        
+
         // Hide options
         formOptions.style.display = 'none';
-        
+
         formHeadingTitle.textContent = 'Selamat Bergabung King!';
         formHeadingSubtitle.textContent = 'Masuk ke akun MyTokoGue Anda';
         submitBtnText.textContent = 'Buat Akun';
         submitIcon.style.display = 'none';
         switchPrompt.textContent = 'Sudah punya akun?';
         switchLink.textContent = 'Masuk sekarang';
-        
+
         // Update password placeholder and hide footnote in register (since it is already in the placeholder)
         passwordInput.setAttribute('placeholder', 'Min. 8 karakter dengan angka dan huruf');
         passwordFootnote.style.display = 'none';
@@ -334,7 +341,7 @@
           }
 
           showAlert('Registrasi berhasil! Silakan masuk dengan akun baru Anda.', 'success');
-          
+
           firstNameInput.value = '';
           lastNameInput.value = '';
           emailInput.value = '';
@@ -351,4 +358,5 @@
     });
   </script>
 </body>
+
 </html>
