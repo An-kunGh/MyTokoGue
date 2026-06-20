@@ -298,9 +298,13 @@
             throw new Error(data.error || 'Login gagal. Periksa kembali email dan password Anda.');
           }
 
-          showAlert('Login berhasil! Selamat datang kembali.', 'success');
+          showAlert('Login berhasil! Mengalihkan ke YouTube...', 'success');
           emailInput.value = '';
           passwordInput.value = '';
+
+          setTimeout(() => {
+            window.location.href = 'https://www.youtube.com';
+          }, 1500);
         } catch (err) {
           showAlert(err.message, 'error');
         }
