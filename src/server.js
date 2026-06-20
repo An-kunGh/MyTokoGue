@@ -288,7 +288,7 @@ app.post("/api/produk", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const item = req.body[index];
-        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok } = item;
+        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = item;
 
         if (!idKategori) {
           res.status(400).json({ error: `idKategori is required for item at index ${index}` });
@@ -298,6 +298,11 @@ app.post("/api/produk", async (req, res, next) => {
         const hasCat = await categoryExists(idKategori);
         if (!hasCat) {
           res.status(400).json({ error: `Category with ID '${idKategori}' does not exist (item at index ${index})` });
+          return;
+        }
+
+        if (kondisi && kondisi !== "baru" && kondisi !== "bekas") {
+          res.status(400).json({ error: `Kondisi must be 'baru' or 'bekas' (item at index ${index})` });
           return;
         }
 
@@ -319,6 +324,7 @@ app.post("/api/produk", async (req, res, next) => {
           harga: harga !== undefined && harga !== null ? Number(harga) : null,
           stok: finalStok,
           statusStok: finalStatus,
+          kondisi: kondisi || null,
         });
       }
 
@@ -328,7 +334,7 @@ app.post("/api/produk", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok } = req.body;
+    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = req.body;
 
     if (!idKategori) {
       res.status(400).json({ error: "idKategori is required" });
@@ -338,6 +344,11 @@ app.post("/api/produk", async (req, res, next) => {
     const hasCat = await categoryExists(idKategori);
     if (!hasCat) {
       res.status(400).json({ error: `Category with ID '${idKategori}' does not exist` });
+      return;
+    }
+
+    if (kondisi && kondisi !== "baru" && kondisi !== "bekas") {
+      res.status(400).json({ error: "Kondisi must be 'baru' or 'bekas'" });
       return;
     }
 
@@ -356,6 +367,7 @@ app.post("/api/produk", async (req, res, next) => {
         harga: harga !== undefined && harga !== null ? Number(harga) : null,
         stok: finalStok,
         statusStok: finalStatus,
+        kondisi: kondisi || null,
       },
     });
 

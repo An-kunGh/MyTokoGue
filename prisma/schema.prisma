@@ -29,6 +29,7 @@ model Produk {
   harga      Decimal? @map("HARGA") @db.Decimal(10, 2)
   stok       Int?     @map("STOK")
   statusStok String?  @map("STATUS_STOK") @db.VarChar(20)
+  kondisi    String?  @map("KONDISI") @db.VarChar(10)
 
   kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade, onUpdate: Cascade)
   detailPesanan DetailPesanan[]
