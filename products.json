@@ -1,0 +1,142 @@
+[
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Laptop Asus Vivobook Go 14",
+    "harga": 6299000,
+    "stok": 15,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Mouse Wireless Logitech M220",
+    "harga": 149000,
+    "stok": 50,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Mechanical Keyboard Keychron K2 V2",
+    "harga": 1249000,
+    "stok": 10,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Monitor Gaming ASUS VP228HE",
+    "harga": 1350000,
+    "stok": 8,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Headphone Wireless JBL Tune 510BT",
+    "harga": 699000,
+    "stok": 25,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0002",
+    "namaProduk": "Kaos Polos Cotton Combed 30s",
+    "harga": 45000,
+    "stok": 100,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0002",
+    "namaProduk": "Jaket Denim Erigo Black",
+    "harga": 220000,
+    "stok": 15,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0002",
+    "namaProduk": "Celana Chino Panjang Slim Fit",
+    "harga": 135000,
+    "stok": 30,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0002",
+    "namaProduk": "Sepatu Sneakers Canvas Hitam",
+    "harga": 189000,
+    "stok": 20,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0002",
+    "namaProduk": "Tas Ransel Eiger 25L",
+    "harga": 385000,
+    "stok": 12,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0003",
+    "namaProduk": "Kopi Bubuk Arabika Gayo 250g",
+    "harga": 65000,
+    "stok": 40,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0003",
+    "namaProduk": "Keripik Maicih Level 5",
+    "harga": 18000,
+    "stok": 60,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0003",
+    "namaProduk": "Roti Tawar Sari Roti Double Soft",
+    "harga": 19500,
+    "stok": 15,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0003",
+    "namaProduk": "Cokelat Silverqueen Almond 58g",
+    "harga": 14000,
+    "stok": 80,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0003",
+    "namaProduk": "Madu Pramuka Randu 350ml",
+    "harga": 75000,
+    "stok": 20,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0004",
+    "namaProduk": "Buku Tulis Kiky A5 Isi 38",
+    "harga": 45000,
+    "stok": 50,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0004",
+    "namaProduk": "Pulpen Gel Pilot G2 0.5 (Pack)",
+    "harga": 120000,
+    "stok": 25,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0004",
+    "namaProduk": "Pensil Joyko 2B (Pack)",
+    "harga": 24000,
+    "stok": 40,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0004",
+    "namaProduk": "Sticky Notes 3M Pastel",
+    "harga": 15000,
+    "stok": 70,
+    "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0005",
+    "namaProduk": "Blender Philips HR2052",
+    "harga": 399000,
+    "stok": 10,
+    "kondisi": "baru"
+  }
+]

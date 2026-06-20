@@ -305,6 +305,9 @@
             throw new Error(data.error || 'Login gagal. Periksa kembali email dan password Anda.');
           }
 
+          // Simpan data user ke localStorage untuk dashboard
+          localStorage.setItem('user', JSON.stringify(data.user));
+
           showAlert('Login berhasil! Mengalihkan ke YouTube...', 'success');
           emailInput.value = '';
           passwordInput.value = '';
