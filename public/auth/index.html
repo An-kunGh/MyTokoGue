@@ -119,6 +119,7 @@
 
         <!-- Login Form -->
         <form class="auth-form" id="login-form" autocomplete="off">
+          <div id="alert-message" class="alert-box" style="display: none;"></div>
           <!-- Fields only for Register -->
           <div class="input-row register-only">
             <div class="input-group">
@@ -258,6 +259,91 @@
       const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
       passwordInput.setAttribute('type', type);
       togglePassword.textContent = type === 'password' ? '👁' : '🙈';
+    });
+
+    const emailInput = document.getElementById('email');
+    const alertMessage = document.getElementById('alert-message');
+
+    function showAlert(message, type = 'error') {
+      alertMessage.textContent = message;
+      alertMessage.className = `alert-box ${type}`;
+      alertMessage.style.display = 'block';
+    }
+
+    function hideAlert() {
+      alertMessage.style.display = 'none';
+      alertMessage.textContent = '';
+    }
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (currentTab === 'masuk') {
+        try {
+          const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Login gagal. Periksa kembali email dan password Anda.');
+          }
+
+          showAlert('Login berhasil! Selamat datang kembali.', 'success');
+          emailInput.value = '';
+          passwordInput.value = '';
+        } catch (err) {
+          showAlert(err.message, 'error');
+        }
+      } else {
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+        const namaUser = `${firstName} ${lastName}`.trim();
+
+        try {
+          const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              namaUser,
+              email,
+              password,
+              role: 'pelanggan'
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Registrasi gagal. Coba lagi.');
+          }
+
+          showAlert('Registrasi berhasil! Silakan masuk dengan akun baru Anda.', 'success');
+          
+          firstNameInput.value = '';
+          lastNameInput.value = '';
+          emailInput.value = '';
+          passwordInput.value = '';
+
+          setTimeout(() => {
+            hideAlert();
+            setTab('masuk');
+          }, 2500);
+        } catch (err) {
+          showAlert(err.message, 'error');
+        }
+      }
     });
   </script>
 </body>
