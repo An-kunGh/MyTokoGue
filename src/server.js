@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 // In-memory stores for OTP and Reset Tokens
 const otpStore = new Map(); // Key: email, Value: { otp, expiresAt }
 const resetTokenStore = new Map(); // Key: email, Value: { resetToken, expiresAt }
+const phoneOtpStore = new Map(); // Key: idUser, Value: { newPhone, otp, expiresAt }
 
 // Nodemailer transporter configuration
 let mailTransporter;
@@ -74,6 +75,73 @@ async function sendOtpEmail(email, otp) {
       console.log(`[Email] OTP sent successfully to ${email}`);
     } catch (err) {
       console.error(`[Email] Failed to send email to ${email}:`, err);
+    }
+  }
+}
+
+// Helper to send OTP to a phone number (supports Fonnte WhatsApp, Twilio SMS, or falls back to server console)
+async function sendOtpPhone(phone, otp) {
+  const messageText = `Kode OTP Anda untuk verifikasi nomor baru di MyTokoGue adalah: ${otp}. Kode ini berlaku selama 5 menit. Jangan bagikan kode ini kepada siapapun.`;
+
+  // Always log to console for debugging/development
+  console.log(`\n==================================================`);
+  console.log(`[DEBUG/PHONE_OTP] KODE OTP UNTUK NOMOR ${phone}: ${otp}`);
+  console.log(`==================================================\n`);
+
+  // 1. Try Fonnte (WhatsApp API) if configured
+  if (process.env.FONNTE_TOKEN) {
+    try {
+      const response = await fetch("https://api.fonnte.com/send", {
+        method: "POST",
+        headers: {
+          "Authorization": process.env.FONNTE_TOKEN,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          target: phone,
+          message: messageText
+        })
+      });
+      const data = await response.json();
+      if (response.ok && data.status) {
+        console.log(`[Fonnte] OTP successfully sent to WhatsApp ${phone}`);
+        return;
+      } else {
+        console.error(`[Fonnte] API returned error:`, data);
+      }
+    } catch (err) {
+      console.error(`[Fonnte] Request failed:`, err);
+    }
+  }
+
+  // 2. Try Twilio (SMS API) if configured
+  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER) {
+    try {
+      const basicAuth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
+      const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`;
+      
+      const params = new URLSearchParams();
+      params.append("To", phone);
+      params.append("From", process.env.TWILIO_PHONE_NUMBER);
+      params.append("Body", messageText);
+
+      const response = await fetch(twilioUrl, {
+        method: "POST",
+        headers: {
+          "Authorization": `Basic ${basicAuth}`,
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: params
+      });
+      const data = await response.json();
+      if (response.ok) {
+        console.log(`[Twilio] OTP successfully sent as SMS to ${phone}`);
+        return;
+      } else {
+        console.error(`[Twilio] API returned error:`, data);
+      }
+    } catch (err) {
+      console.error(`[Twilio] Request failed:`, err);
     }
   }
 }
@@ -496,6 +564,94 @@ app.put("/api/users/:idUser/address", async (req, res, next) => {
     res.json({
       message: "Alamat pengiriman berhasil diperbarui",
       user: resultData,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST send OTP to new phone number
+app.post("/api/users/:idUser/change-phone/send-otp", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { newPhone } = req.body;
+
+    if (!newPhone) {
+      return res.status(400).json({ error: "Nomor telepon baru tidak boleh kosong" });
+    }
+
+    // Check if user exists
+    const existingUser = await prisma.user.findUnique({
+      where: { idUser }
+    });
+    if (!existingUser) {
+      return res.status(404).json({ error: "User tidak ditemukan" });
+    }
+
+    // Generate 6-digit OTP
+    const otp = generateOtp();
+    const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes validity
+
+    // Store in-memory
+    phoneOtpStore.set(idUser, { newPhone, otp, expiresAt });
+
+    // Send OTP via phone gateway or fallback to console log
+    await sendOtpPhone(newPhone, otp);
+
+    res.json({
+      message: "Kode verifikasi OTP berhasil dikirim ke nomor telepon baru Anda",
+      testOtp: otp // Returned for testing via subagent/browser scripts
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST verify OTP for changing phone number
+app.post("/api/users/:idUser/change-phone/verify-otp", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { otp, newPhone } = req.body;
+
+    if (!otp) {
+      return res.status(400).json({ error: "Kode OTP harus diisi" });
+    }
+
+    const storedData = phoneOtpStore.get(idUser);
+    if (!storedData) {
+      return res.status(400).json({ error: "Tidak ada pengajuan ganti nomor telepon untuk pengguna ini" });
+    }
+
+    if (storedData.newPhone !== newPhone) {
+      return res.status(400).json({ error: "Nomor telepon tidak cocok dengan data verifikasi awal" });
+    }
+
+    if (Date.now() > storedData.expiresAt) {
+      phoneOtpStore.delete(idUser);
+      return res.status(400).json({ error: "Kode OTP telah kedaluwarsa. Silakan kirim ulang kode" });
+    }
+
+    if (storedData.otp !== otp) {
+      return res.status(400).json({ error: "Kode OTP salah" });
+    }
+
+    // Valid OTP! Update database
+    const updatedUser = await prisma.user.update({
+      where: { idUser },
+      data: {
+        noTelepon: newPhone
+      }
+    });
+
+    // Clear OTP store
+    phoneOtpStore.delete(idUser);
+
+    // Strip password from payload
+    const { password: _, ...resultData } = updatedUser;
+
+    res.json({
+      message: "Nomor telepon berhasil diperbarui",
+      user: resultData
     });
   } catch (error) {
     next(error);

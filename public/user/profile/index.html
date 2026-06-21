@@ -134,10 +134,13 @@
                   disabled>
               </div>
 
-              <!-- Phone Number Field -->
-              <div class="form-group full-width">
+              <!-- Phone Number Field with Change Button inside layout -->
+              <div class="form-group full-width phone-form-group">
                 <label for="input-phone" class="form-label">Nomor Telepon</label>
-                <input type="tel" id="input-phone" class="form-input" placeholder="Masukkan nomor telepon Anda">
+                <div class="phone-input-wrapper">
+                  <input type="tel" id="input-phone" class="form-input disabled-style" placeholder="Belum ada nomor telepon" disabled>
+                  <button type="button" id="btn-change-phone" class="btn-primary-teal">Ganti No. Telepon</button>
+                </div>
               </div>
 
               <!-- Password Field with Change Button inside layout -->

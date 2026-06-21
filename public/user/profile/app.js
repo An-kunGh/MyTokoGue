@@ -269,4 +269,13 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = "/auth/verify-email/index.html";
     });
   }
+
+  // 10. Handle Ganti Nomor Telepon Redirect
+  const changePhoneBtn = document.getElementById("btn-change-phone");
+  if (changePhoneBtn) {
+    changePhoneBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.location.href = "/user/profile/ganti-nomor/index.html";
+    });
+  }
 });

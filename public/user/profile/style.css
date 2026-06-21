@@ -434,17 +434,17 @@ body {
   cursor: not-allowed;
 }
 
-/* Password wrapper group */
-.password-input-wrapper {
+/* Password and Phone wrapper group */
+.password-input-wrapper, .phone-input-wrapper {
   display: flex;
   gap: 12px;
 }
 
-.password-input-wrapper .form-input {
+.password-input-wrapper .form-input, .phone-input-wrapper .form-input {
   flex: 1;
 }
 
-.password-input-wrapper button {
+.password-input-wrapper button, .phone-input-wrapper button {
   white-space: nowrap;
 }
 
@@ -483,7 +483,7 @@ body {
   transform: translateY(-1px);
 }
 
-.password-input-wrapper .btn-primary-teal {
+.password-input-wrapper .btn-primary-teal, .phone-input-wrapper .btn-primary-teal {
   height: 38px;
 }
 
