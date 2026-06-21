@@ -119,7 +119,7 @@ async function sendOtpPhone(phone, otp) {
     try {
       const basicAuth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
       const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`;
-      
+
       const params = new URLSearchParams();
       params.append("To", phone);
       params.append("From", process.env.TWILIO_PHONE_NUMBER);
