@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Ubah Alamat</title>
+  <meta name="description" content="Perbarui detail alamat pengiriman utama Anda untuk mempermudah pengantaran pesanan.">
+  
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Header Navbar -->
+  <header id="navbar" class="navbar">
+    <a href="/user/dashboard/index.html" id="logo-link" class="navbar-left-link">
+      <div class="navbar-left">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <!-- Profile Initials Badge -->
+      <div id="profile-badge-btn" class="profile-badge">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Container -->
+  <main id="address-layout" class="profile-layout-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside id="profile-sidebar" class="profile-sidebar">
+      <!-- User Summary Details -->
+      <div class="sidebar-user-card">
+        <div class="avatar-circle-wrapper">
+          <div class="avatar-circle">AZ</div>
+        </div>
+        <div class="user-meta-info">
+          <h2 class="user-display-name">Ahmad Zaki</h2>
+          <p class="user-display-email">ahmad.zaki@email.com</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="sidebar-nav-menu">
+        <a href="/user/dashboard/index.html" id="link-beranda" class="nav-item">
+          <span class="nav-icon">⬅️</span>
+          <span class="nav-label">Beranda</span>
+        </a>
+        <a href="#" id="link-pesanan" class="nav-item">
+          <span class="nav-icon">🛍️</span>
+          <span class="nav-label">Pesanan Saya</span>
+        </a>
+        <a href="/user/profile/index.html" id="link-profil" class="nav-item active">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profil</span>
+        </a>
+      </nav>
+
+      <!-- Logout Button Area -->
+      <div class="sidebar-footer">
+        <a href="/" id="btn-logout" class="logout-btn">
+          <span class="logout-icon">↩</span>
+          <span class="logout-label">Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section id="address-content-area" class="profile-content-area">
+      
+      <!-- Back Link -->
+      <a href="/user/profile/index.html" class="back-link">&larr; Kembali ke Profil</a>
+
+      <!-- Title & Subtitle -->
+      <div class="content-header">
+        <h1 class="page-title">Ubah Alamat</h1>
+        <p class="page-subtitle">Perbarui detail alamat pengiriman Anda</p>
+      </div>
+
+      <!-- Top Indicator Card -->
+      <div class="top-indicator-card">
+        <div class="indicator-left">
+          <span class="indicator-label">📍 Sedang mengubah:</span>
+          <span class="utama-badge">UTAMA</span>
+          <span id="indicator-recipient-name" class="indicator-name">-</span>
+        </div>
+      </div>
+
+      <!-- Alert Message Box -->
+      <div id="address-alert" class="alert-box" style="display: none;"></div>
+
+      <!-- Two-Column Form and Map Container -->
+      <div class="address-columns-grid">
+        
+        <!-- Left: Form Details (Width 700px on desktop) -->
+        <article class="address-form-card">
+          <h2 class="form-section-title">Detail Alamat</h2>
+          
+          <form id="form-edit-address" class="structured-address-form" onsubmit="event.preventDefault();">
+            <div class="form-grid-columns">
+              
+              <!-- Recipient Name -->
+              <div class="form-group full-width">
+                <label for="input-recipient-name" class="form-label">Nama Penerima *</label>
+                <input type="text" id="input-recipient-name" class="form-input" placeholder="Masukkan nama penerima" required>
+              </div>
+
+              <!-- Recipient Phone -->
+              <div class="form-group full-width">
+                <label for="input-phone" class="form-label">Nomor Telepon *</label>
+                <input type="tel" id="input-phone" class="form-input" placeholder="Masukkan nomor telepon penerima" required>
+              </div>
+
+              <!-- Province (Dropdown) -->
+              <div class="form-group">
+                <label for="select-province" class="form-label">Provinsi *</label>
+                <div class="select-wrapper">
+                  <select id="select-province" class="form-select" required>
+                    <option value="" disabled selected>Pilih Provinsi</option>
+                    <option value="DKI Jakarta">DKI Jakarta</option>
+                    <option value="Jawa Barat">Jawa Barat</option>
+                    <option value="Jawa Tengah">Jawa Tengah</option>
+                    <option value="Jawa Timur">Jawa Timur</option>
+                    <option value="Banten">Banten</option>
+                    <option value="DI Yogyakarta">DI Yogyakarta</option>
+                    <option value="Bali">Bali</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- City/Kabupaten (Dropdown) -->
+              <div class="form-group">
+                <label for="select-city" class="form-label">Kota/Kabupaten *</label>
+                <div class="select-wrapper">
+                  <select id="select-city" class="form-select" required>
+                    <option value="" disabled selected>Pilih Kota/Kabupaten</option>
+                    <!-- Populated dynamically or pre-listed for Jawa Timur if selected -->
+                    <option value="Surabaya">Surabaya</option>
+                    <option value="Malang">Malang</option>
+                    <option value="Sidoarjo">Sidoarjo</option>
+                    <option value="Gresik">Gresik</option>
+                    <option value="Bandung">Bandung</option>
+                    <option value="Jakarta Selatan">Jakarta Selatan</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- District (Dropdown/Input) -->
+              <div class="form-group">
+                <label for="select-district" class="form-label">Kecamatan *</label>
+                <div class="select-wrapper">
+                  <select id="select-district" class="form-select" required>
+                    <option value="" disabled selected>Pilih Kecamatan</option>
+                    <option value="Sukolilo">Sukolilo</option>
+                    <option value="Mulyorejo">Mulyorejo</option>
+                    <option value="Gubeng">Gubeng</option>
+                    <option value="Tegalsari">Tegalsari</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Postal Code -->
+              <div class="form-group">
+                <label for="input-postal-code" class="form-label">Kode Pos *</label>
+                <input type="text" id="input-postal-code" class="form-input" placeholder="Contoh: 60111" required maxlength="10">
+              </div>
+
+              <!-- Full Address Details (Textarea) -->
+              <div class="form-group full-width">
+                <label for="textarea-address" class="form-label">Alamat Lengkap *</label>
+                <textarea id="textarea-address" class="form-textarea" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, dan patokan khusus..." required></textarea>
+                <span class="footnote-hint">Sertakan patokan untuk memudahkan kurir menemukan lokasi</span>
+              </div>
+
+            </div>
+
+            <!-- Hidden inputs to store coordinates -->
+            <input type="hidden" id="input-lat" value="-7.2575">
+            <input type="hidden" id="input-lng" value="112.7521">
+
+            <!-- Action buttons -->
+            <div class="form-actions-footer">
+              <button type="button" id="btn-cancel-back" class="btn-outline-cancel">Batal</button>
+              <button type="submit" id="btn-save-address" class="btn-primary-save">Simpan Perubahan</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Right: Map Pin drop (Width 380px on desktop) -->
+        <article class="map-card-wrapper">
+          <h2 class="map-section-title">Titik Lokasi di Peta</h2>
+          
+          <!-- Leaflet Map Container -->
+          <div id="leaflet-map" class="leaflet-map-box"></div>
+          
+          <!-- Interactive map action buttons -->
+          <div class="map-controls-buttons">
+            <button type="button" id="btn-gps" class="btn-gps-outline">
+              📍 Pakai Lokasi saat ini
+            </button>
+          </div>
+        </article>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <!-- Leaflet Map JS Dependency -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js" defer></script>
+</body>
+
+</html>

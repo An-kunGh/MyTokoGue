@@ -87,43 +87,61 @@ document.addEventListener("DOMContentLoaded", () => {
   
   function renderAddressDetails() {
     if (!addressContainer) return;
-    addressContainer.innerHTML = `
-      <h3 class="recipient-name">${user.namaUser || "User"} · <span class="recipient-phone">${user.noTelepon || "-"}</span></h3>
-    `;
+    
+    let addressObj = null;
+    try {
+      if (user.alamatPengiriman && user.alamatPengiriman.trim().startsWith("{")) {
+        addressObj = JSON.parse(user.alamatPengiriman);
+      }
+    } catch (e) {
+      console.error("Failed to parse address JSON:", e);
+    }
 
-    if (user.alamatPengiriman && user.alamatPengiriman.trim() !== "") {
-      // Split the address line if it's long, or just render it
-      const rawAddress = user.alamatPengiriman.trim();
-      const parts = rawAddress.split(", ");
+    if (addressObj) {
+      addressContainer.innerHTML = `
+        <h3 class="recipient-name">${addressObj.recipientName || user.namaUser} · <span class="recipient-phone">${addressObj.phone || user.noTelepon || "-"}</span></h3>
+        <p class="address-line">${addressObj.fullAddress}</p>
+        <p class="address-line">${addressObj.district}, ${addressObj.city}, ${addressObj.province}, ${addressObj.postalCode}</p>
+      `;
+    } else {
+      addressContainer.innerHTML = `
+        <h3 class="recipient-name">${user.namaUser || "User"} · <span class="recipient-phone">${user.noTelepon || "-"}</span></h3>
+      `;
 
-      if (parts.length > 2) {
-        const mid = Math.ceil(parts.length / 2);
-        const line1 = parts.slice(0, mid).join(", ");
-        const line2 = parts.slice(mid).join(", ");
+      if (user.alamatPengiriman && user.alamatPengiriman.trim() !== "") {
+        // Split the address line if it's long, or just render it
+        const rawAddress = user.alamatPengiriman.trim();
+        const parts = rawAddress.split(", ");
 
-        const p1 = document.createElement("p");
-        p1.className = "address-line";
-        p1.textContent = line1;
+        if (parts.length > 2) {
+          const mid = Math.ceil(parts.length / 2);
+          const line1 = parts.slice(0, mid).join(", ");
+          const line2 = parts.slice(mid).join(", ");
 
-        const p2 = document.createElement("p");
-        p2.className = "address-line";
-        p2.textContent = line2;
+          const p1 = document.createElement("p");
+          p1.className = "address-line";
+          p1.textContent = line1;
 
-        addressContainer.appendChild(p1);
-        addressContainer.appendChild(p2);
+          const p2 = document.createElement("p");
+          p2.className = "address-line";
+          p2.textContent = line2;
+
+          addressContainer.appendChild(p1);
+          addressContainer.appendChild(p2);
+        } else {
+          const p = document.createElement("p");
+          p.className = "address-line";
+          p.textContent = rawAddress;
+          addressContainer.appendChild(p);
+        }
       } else {
         const p = document.createElement("p");
         p.className = "address-line";
-        p.textContent = rawAddress;
+        p.style.color = "var(--text-gray-light)";
+        p.style.fontStyle = "italic";
+        p.textContent = "Alamat pengiriman belum diisi. Silakan tambahkan alamat pengiriman Anda.";
         addressContainer.appendChild(p);
       }
-    } else {
-      const p = document.createElement("p");
-      p.className = "address-line";
-      p.style.color = "var(--text-gray-light)";
-      p.style.fontStyle = "italic";
-      p.textContent = "Alamat pengiriman belum diisi. Silakan tambahkan alamat pengiriman Anda.";
-      addressContainer.appendChild(p);
     }
   }
 

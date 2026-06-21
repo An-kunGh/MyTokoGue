@@ -455,6 +455,53 @@ app.put("/api/users/:idUser", async (req, res, next) => {
   }
 });
 
+// PUT update user shipping address (structured JSON inside alamatPengiriman)
+app.put("/api/users/:idUser/address", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const {
+      recipientName,
+      phone,
+      province,
+      city,
+      district,
+      postalCode,
+      fullAddress,
+      lat,
+      lng
+    } = req.body;
+
+    const addressJson = JSON.stringify({
+      recipientName,
+      phone,
+      province,
+      city,
+      district,
+      postalCode,
+      fullAddress,
+      lat,
+      lng
+    });
+
+    const updatedUser = await prisma.user.update({
+      where: { idUser },
+      data: {
+        alamatPengiriman: addressJson
+      }
+    });
+
+    // Hide password hash from response
+    const { password: _, ...resultData } = updatedUser;
+
+    res.json({
+      message: "Alamat pengiriman berhasil diperbarui",
+      user: resultData,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 
 
 
