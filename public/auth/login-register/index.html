@@ -140,6 +140,13 @@
             </div>
           </div>
 
+          <div class="input-group register-only">
+            <label for="phone" class="input-label">Nomor Telepon</label>
+            <div class="input-wrapper">
+              <input type="tel" id="phone" class="form-input" placeholder="Contoh: 08123456789" autocomplete="off">
+            </div>
+          </div>
+
           <div class="input-group">
             <label for="email" class="input-label">Email</label>
             <div class="input-wrapper">
@@ -201,6 +208,7 @@
     const authForm = document.getElementById('login-form');
     const firstNameInput = document.getElementById('firstName');
     const lastNameInput = document.getElementById('lastName');
+    const phoneInput = document.getElementById('phone');
     const formOptions = document.querySelector('.form-options');
 
     let currentTab = 'masuk'; // 'masuk' or 'daftar'
@@ -215,6 +223,7 @@
         // Remove required attributes for hidden fields
         firstNameInput.removeAttribute('required');
         lastNameInput.removeAttribute('required');
+        phoneInput.removeAttribute('required');
 
         // Show options
         formOptions.style.display = 'flex';
@@ -238,6 +247,7 @@
         // Add required attributes for visible fields
         firstNameInput.setAttribute('required', '');
         lastNameInput.setAttribute('required', '');
+        phoneInput.setAttribute('required', '');
 
         // Hide options
         formOptions.style.display = 'none';
@@ -322,6 +332,7 @@
         const firstName = firstNameInput.value.trim();
         const lastName = lastNameInput.value.trim();
         const namaUser = `${firstName} ${lastName}`.trim();
+        const noTelepon = phoneInput.value.trim();
 
         try {
           const response = await fetch('/api/register', {
@@ -333,6 +344,7 @@
               namaUser,
               email,
               password,
+              noTelepon,
               role: 'pelanggan'
             })
           });
@@ -347,6 +359,7 @@
 
           firstNameInput.value = '';
           lastNameInput.value = '';
+          phoneInput.value = '';
           emailInput.value = '';
           passwordInput.value = '';
 

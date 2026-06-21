@@ -377,7 +377,7 @@ body {
   flex: 1;
 }
 
-.register-only {
+.auth-form .register-only {
   display: none;
 }
 

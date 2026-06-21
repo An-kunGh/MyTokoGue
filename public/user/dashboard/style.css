@@ -121,6 +121,13 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.profile-badge:hover {
+  transform: scale(1.08);
+  filter: brightness(1.05);
 }
 
 .profile-initials {

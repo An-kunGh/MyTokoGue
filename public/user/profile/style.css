@@ -755,3 +755,26 @@ body {
     flex: 1;
   }
 }
+
+/* Alert Notification box */
+.alert-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-bottom: 16px;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.alert-box.error {
+  background-color: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #DC2626;
+}
+
+.alert-box.success {
+  background-color: #F0FDF4;
+  border: 1px solid #86EFAC;
+  color: #16A34A;
+}

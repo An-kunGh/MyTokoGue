@@ -179,7 +179,7 @@ app.post("/api/register", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { namaUser, alamatPengiriman, email, password, role } = req.body;
+    const { namaUser, alamatPengiriman, email, password, role, noTelepon } = req.body;
 
     if (!email || !password) {
       res.status(400).json({ error: "Email and password are required" });
@@ -204,6 +204,7 @@ app.post("/api/register", async (req, res, next) => {
         password: hashedPassword,
         statusUser: "Aktif",
         role: finalRole,
+        noTelepon,
       },
     });
 
@@ -422,6 +423,32 @@ app.post("/api/forgot-password/reset/:idUser", async (req, res, next) => {
       message: "Password berhasil diperbarui.",
       email: email,
       idUser: idUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update user profile details
+app.put("/api/users/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { namaUser, noTelepon } = req.body;
+
+    const updatedUser = await prisma.user.update({
+      where: { idUser },
+      data: {
+        namaUser,
+        noTelepon,
+      },
+    });
+
+    // Hide password hash from response
+    const { password: _, ...resultData } = updatedUser;
+
+    res.json({
+      message: "Profil berhasil diperbarui",
+      user: resultData,
     });
   } catch (error) {
     next(error);

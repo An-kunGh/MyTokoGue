@@ -60,6 +60,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Click handler to redirect to profile page
+  if (profileBadge) {
+    profileBadge.addEventListener("click", () => {
+      window.location.href = "/user/profile/index.html";
+    });
+  }
+
   // Helper: Emoji Mapping based on keywords
   function getProductEmoji(name, categoryId) {
     const lower = name.toLowerCase();

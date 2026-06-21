@@ -66,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const firstNameInput = document.getElementById("input-first-name");
   const lastNameInput = document.getElementById("input-last-name");
   const emailInput = document.getElementById("input-email");
+  const phoneInput = document.getElementById("input-phone");
 
   if (user.namaUser) {
     const names = user.namaUser.trim().split(" ");
@@ -77,13 +78,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (emailInput) {
     emailInput.value = user.email || "";
   }
+  if (phoneInput) {
+    phoneInput.value = user.noTelepon || "";
+  }
 
   // 7. Populate Card 3: Address Details
   const addressContainer = document.querySelector(".address-details-box");
-  if (addressContainer) {
-    // Keep recipient name updated
+  
+  function renderAddressDetails() {
+    if (!addressContainer) return;
     addressContainer.innerHTML = `
-      <h3 class="recipient-name">${user.namaUser || "User"} · <span class="recipient-phone">082312345678</span></h3>
+      <h3 class="recipient-name">${user.namaUser || "User"} · <span class="recipient-phone">${user.noTelepon || "-"}</span></h3>
     `;
 
     if (user.alamatPengiriman && user.alamatPengiriman.trim() !== "") {
@@ -120,6 +125,110 @@ document.addEventListener("DOMContentLoaded", () => {
       p.textContent = "Alamat pengiriman belum diisi. Silakan tambahkan alamat pengiriman Anda.";
       addressContainer.appendChild(p);
     }
+  }
+
+  // Render on initial load
+  renderAddressDetails();
+
+  // 10. Handle Form Submission to update details
+  const personalInfoForm = document.getElementById("form-personal-info");
+  const profileAlert = document.getElementById("profile-alert");
+
+  function showProfileAlert(message, type = "error") {
+    if (profileAlert) {
+      profileAlert.textContent = message;
+      profileAlert.className = `alert-box ${type}`;
+      profileAlert.style.display = "block";
+    }
+  }
+
+  function hideProfileAlert() {
+    if (profileAlert) {
+      profileAlert.style.display = "none";
+      profileAlert.textContent = "";
+    }
+  }
+
+  if (personalInfoForm) {
+    personalInfoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideProfileAlert();
+
+      const firstName = firstNameInput.value.trim();
+      const lastName = lastNameInput.value.trim();
+      const namaUser = `${firstName} ${lastName}`.trim();
+      const noTelepon = phoneInput.value.trim();
+
+      if (!namaUser) {
+        showProfileAlert("Nama tidak boleh kosong.", "error");
+        return;
+      }
+
+      const saveBtn = document.getElementById("btn-save");
+      const originalSaveText = saveBtn ? saveBtn.textContent : "Simpan";
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Menyimpan...";
+      }
+
+      try {
+        const response = await fetch(`/api/users/${user.idUser}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ namaUser, noTelepon })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Gagal memperbarui profil.");
+        }
+
+        // Update local session data
+        localStorage.setItem("user", JSON.stringify(data.user));
+        user = data.user;
+
+        // Re-calculate initials and refresh displays
+        const newInitials = getInitials(user.namaUser);
+        
+        if (profileInitials) profileInitials.textContent = newInitials;
+        if (profileBadge) profileBadge.title = user.namaUser;
+        if (sidebarAvatar) sidebarAvatar.textContent = newInitials;
+        if (sidebarName) sidebarName.textContent = user.namaUser;
+        if (cardAvatar) cardAvatar.textContent = newInitials;
+        if (cardName) cardName.textContent = user.namaUser;
+
+        // Re-render address box
+        renderAddressDetails();
+
+        showProfileAlert("Profil berhasil diperbarui!", "success");
+        setTimeout(hideProfileAlert, 3000);
+
+      } catch (err) {
+        showProfileAlert(err.message, "error");
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalSaveText;
+        }
+      }
+    });
+  }
+
+  const cancelBtn = document.getElementById("btn-cancel");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", () => {
+      hideProfileAlert();
+      // Restore form values to stored user session
+      const names = user.namaUser.trim().split(" ");
+      const firstName = names[0] || "";
+      const lastName = names.slice(1).join(" ") || "";
+      if (firstNameInput) firstNameInput.value = firstName;
+      if (lastNameInput) lastNameInput.value = lastName;
+      if (phoneInput) phoneInput.value = user.noTelepon || "";
+    });
   }
 
   // 8. Handle Logout Action

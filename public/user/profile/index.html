@@ -112,6 +112,7 @@
           <h2 class="section-title">Informasi Pribadi</h2>
 
           <form id="form-personal-info" class="personal-info-form" onsubmit="event.preventDefault();">
+            <div id="profile-alert" class="alert-box" style="display: none; grid-column: span 2; margin-bottom: 16px;"></div>
             <div class="form-grid">
 
               <!-- First Name Field -->
@@ -131,6 +132,12 @@
                 <label for="input-email" class="form-label">Email</label>
                 <input type="email" id="input-email" class="form-input disabled-style" value="ahmad.zaki@email.com"
                   disabled>
+              </div>
+
+              <!-- Phone Number Field -->
+              <div class="form-group full-width">
+                <label for="input-phone" class="form-label">Nomor Telepon</label>
+                <input type="tel" id="input-phone" class="form-input" placeholder="Masukkan nomor telepon Anda">
               </div>
 
               <!-- Password Field with Change Button inside layout -->

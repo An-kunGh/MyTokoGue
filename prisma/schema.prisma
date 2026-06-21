@@ -47,6 +47,7 @@ model User {
   password         String?   @map("PASSWORD") @db.VarChar(255)
   statusUser       String?   @map("STATUS_USER") @db.VarChar(20)
   role             String    @default("pelanggan") @map("ROLE") @db.VarChar(20)
+  noTelepon        String?   @map("NO_TELEPON") @db.VarChar(20)
   pesanan          Pesanan[]
 
   @@map("USERS")
