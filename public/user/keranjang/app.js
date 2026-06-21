@@ -358,7 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error(result.error || "Gagal memproses transaksi.");
       }
 
-      showToast("Checkout berhasil! Mengalihkan ke YouTube...", "success");
+      showToast("Checkout berhasil! Mengalihkan ke halaman Pesanan Saya...", "success");
 
       // Filter out purchased items from local storage cart
       cartItems = cartItems.filter(item => !item.checked);
@@ -367,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Clear search options / cart variables and redirect
       setTimeout(() => {
-        window.location.href = "https://www.youtube.com";
+        window.location.href = "../pesanan/index.html";
       }, 1500);
 
     } catch (err) {

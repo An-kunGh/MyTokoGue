@@ -318,12 +318,16 @@
           // Simpan data user ke localStorage untuk dashboard
           localStorage.setItem('user', JSON.stringify(data.user));
 
-          showAlert('Login berhasil! Mengalihkan ke halaman profil...', 'success');
+          showAlert('Login berhasil! Mengalihkan...', 'success');
           emailInput.value = '';
           passwordInput.value = '';
 
           setTimeout(() => {
-            window.location.href = '/user/profile/index.html';
+            if (data.user.role === 'admin') {
+              window.location.href = '/admin/kategori/index.html';
+            } else {
+              window.location.href = '/user/profile/index.html';
+            }
           }, 1500);
         } catch (err) {
           showAlert(err.message, 'error');

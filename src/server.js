@@ -182,6 +182,85 @@ app.get("/api/users", async (req, res, next) => {
   }
 });
 
+// GET all customers for Admin (with order count and stats summary)
+app.get("/api/admin/customers", async (req, res, next) => {
+  try {
+    const customers = await prisma.user.findMany({
+      where: {
+        role: "pelanggan",
+      },
+      include: {
+        _count: {
+          select: { pesanan: true },
+        },
+      },
+    });
+
+    // Map response to match expected frontend count property
+    const mappedCustomers = customers.map(c => {
+      const { _count, password, ...userWithoutPassword } = c;
+      return {
+        ...userWithoutPassword,
+        count: _count ? _count.pesanan : 0,
+      };
+    });
+
+    // Calculate customer stats
+    const total = mappedCustomers.length;
+    const active = mappedCustomers.filter(c => c.statusUser === "Aktif").length;
+    const inactive = mappedCustomers.filter(c => c.statusUser === "Nonaktif").length;
+
+    // Calculate orders this month
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    const ordersThisMonth = await prisma.pesanan.count({
+      where: {
+        tanggalPesanan: {
+          gte: startOfMonth,
+        },
+      },
+    });
+
+    res.json({
+      customers: mappedCustomers,
+      stats: {
+        total,
+        active,
+        inactive,
+        ordersThisMonth,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+// PUT update customer info for Admin
+app.put("/api/admin/customers/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { namaUser, email, alamatPengiriman, statusUser } = req.body;
+
+    const updated = await prisma.user.update({
+      where: { idUser },
+      data: {
+        namaUser,
+        email,
+        alamatPengiriman,
+        statusUser,
+      },
+    });
+
+    const { password, ...resultData } = updated;
+    res.json(resultData);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // POST register user (User) with auto-increment ID
 app.post("/api/register", async (req, res, next) => {
   try {
@@ -212,8 +291,8 @@ app.post("/api/register", async (req, res, next) => {
           res.status(400).json({ error: `User at index ${index} must have email and password` });
           return;
         }
-        const role = item.role === "penjual" ? "penjual" : "pelanggan";
-        const prefix = role === "penjual" ? "S" : "P"; // S untuk Seller/Penjual, P untuk Pelanggan
+        const role = item.role === "admin" ? "admin" : "pelanggan";
+        const prefix = role === "admin" ? "A" : "P"; // A untuk Admin, P untuk Pelanggan
 
         if (prefixCounters[prefix] === undefined) {
           const maxUser = await prisma.user.findFirst({
@@ -254,8 +333,8 @@ app.post("/api/register", async (req, res, next) => {
       return;
     }
 
-    const finalRole = role === "penjual" ? "penjual" : "pelanggan";
-    const prefix = finalRole === "penjual" ? "S" : "P";
+    const finalRole = role === "admin" ? "admin" : "pelanggan";
+    const prefix = finalRole === "admin" ? "A" : "P";
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -720,6 +799,57 @@ app.post("/api/kategori", async (req, res, next) => {
     res.status(201).json(newKategori);
   } catch (error) {
     next(error);
+  }
+});
+
+// PUT update a category (KATEGORI)
+app.put("/api/kategori/:idKategori", async (req, res, next) => {
+  try {
+    const { idKategori } = req.params;
+    const { namaKategori } = req.body;
+
+    if (!namaKategori || namaKategori.trim() === "") {
+      res.status(400).json({ error: "Nama kategori tidak boleh kosong" });
+      return;
+    }
+
+    const updated = await prisma.kategori.update({
+      where: { idKategori },
+      data: { namaKategori: namaKategori.trim() },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE a category (KATEGORI)
+app.delete("/api/kategori/:idKategori", async (req, res, next) => {
+  try {
+    const { idKategori } = req.params;
+
+    const cat = await prisma.kategori.findUnique({
+      where: { idKategori },
+    });
+    if (!cat) {
+      res.status(404).json({ error: "Kategori tidak ditemukan" });
+      return;
+    }
+
+    const deleted = await prisma.kategori.delete({
+      where: { idKategori },
+    });
+
+    res.json(deleted);
+  } catch (error) {
+    if (error.code === "P2003") {
+      res.status(400).json({
+        error: "Gagal menghapus kategori. Kategori atau produk di dalamnya sedang digunakan oleh transaksi pesanan yang aktif."
+      });
+    } else {
+      next(error);
+    }
   }
 });
 

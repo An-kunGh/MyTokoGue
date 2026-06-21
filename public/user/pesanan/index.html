@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Pesanan Saya</title>
+  <meta name="description" content="Tinjau status pembayaran dan riwayat belanja Anda di MyTokoGue secara real-time.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Navbar -->
+  <header id="navbar" class="navbar">
+    <a href="../dashboard/index.html" id="logo-link" class="navbar-left-link">
+      <div class="navbar-left">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <!-- Cart Icon -->
+      <a href="../keranjang/index.html" id="cart-link" class="cart-btn" aria-label="Keranjang Belanja">
+        <svg class="cart-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+          stroke="currentColor" width="20" height="20">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+        </svg>
+      </a>
+      <!-- Profile Initials Badge -->
+      <div id="profile-badge-btn" class="profile-badge">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Profile Layout Wrapper -->
+  <main id="profile-layout" class="profile-layout-container">
+
+    <!-- Sidebar Navigation -->
+    <aside id="profile-sidebar" class="profile-sidebar">
+      <!-- User Summary Details -->
+      <div class="sidebar-user-card">
+        <div class="avatar-circle-wrapper">
+          <div class="avatar-circle">AZ</div>
+        </div>
+        <div class="user-meta-info">
+          <h2 class="user-display-name">Ahmad Zaki</h2>
+          <p class="user-display-email">ahmad.zaki@email.com</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="sidebar-nav-menu">
+        <a href="../dashboard/index.html" id="link-beranda" class="nav-item">
+          <span class="nav-icon">⬅️</span>
+          <span class="nav-label">Beranda</span>
+        </a>
+        <a href="index.html" id="link-pesanan" class="nav-item active">
+          <span class="nav-icon">🛍️</span>
+          <span class="nav-label">Pesanan Saya</span>
+        </a>
+        <a href="../profile/index.html" id="link-profil" class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profil</span>
+        </a>
+      </nav>
+
+      <!-- Logout Button Area -->
+      <div class="sidebar-footer">
+        <a href="/" id="btn-logout" class="logout-btn">
+          <span class="logout-icon">↩</span>
+          <span class="logout-label">Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section id="profile-content-area" class="profile-content-area">
+      <div class="content-header">
+        <h1 id="page-title" class="page-title">Pesanan Saya</h1>
+        <p id="page-subtitle" class="page-subtitle">Pantau status pesanan, pembayaran, dan riwayat belanja Anda di MyTokoGue</p>
+      </div>
+
+      <!-- Order History Container -->
+      <div id="orders-container" class="orders-container">
+        <!-- Loader / Spinner -->
+        <div class="loading-state" id="loading-state">
+          <div class="spinner"></div>
+          <p>Memuat data pesanan...</p>
+        </div>
+
+        <!-- Dynamic Content injected here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

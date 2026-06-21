@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Manajemen Kategori</title>
+  <meta name="description" content="Halaman Manajemen Kategori Produk MyTokoGue.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo Brand Section -->
+      <div class="brand-section">
+        <div class="brand-logo-card">
+          <div class="logo-shape-1"></div>
+          <div class="logo-shape-2"></div>
+          <div class="logo-shape-3"></div>
+          <div class="logo-shape-4"></div>
+          <div class="logo-shape-5"></div>
+          <div class="logo-shape-6"></div>
+          <div class="logo-shape-7"></div>
+          <div class="logo-shape-8"></div>
+          <div class="logo-shape-9"></div>
+          <div class="logo-shape-10"></div>
+          <div class="logo-shape-11"></div>
+          <div class="logo-shape-12"></div>
+          <div class="logo-shape-13"></div>
+          <div class="logo-shape-14"></div>
+          <div class="logo-shape-15"></div>
+        </div>
+        <div class="logo-text-wrapper">
+          <span class="logo-title">MyTokoGue</span>
+          <span class="logo-subtitle">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+          <span>📊</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span>📦</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Produk</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <span>🗂️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Kategori</span>
+        </a>
+        <a href="../pelanggan/index.html" class="nav-item">
+          <span>👥</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span>🛍️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Profile Section -->
+    <div class="sidebar-footer">
+      <div class="user-profile-card">
+        <div class="user-avatar-circle" id="sidebar-initials">ZM</div>
+        <div class="user-card-info">
+          <span class="user-card-name" id="sidebar-username">M. Zaki</span>
+          <span class="user-card-role" id="sidebar-userrole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <main class="main-content">
+
+    <!-- Top Header Panel -->
+    <header class="header-panel">
+      <div class="header-left">
+        <h1 class="header-title">Manajemen Kategori</h1>
+        <p class="header-subtitle">Kelola kategori produk</p>
+      </div>
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="category-search" class="search-input" placeholder="Cari...">
+        </div>
+        <!-- Profile badge -->
+        <div class="topbar-badge" id="topbar-avatar">ZM</div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <section class="page-body">
+
+      <!-- Control Bar Action -->
+      <div class="actions-bar">
+        <button type="button" class="btn-add-category" id="btn-open-add-modal">
+          <span>+</span> Tambah Kategori
+        </button>
+      </div>
+
+      <!-- Categories Grid Cards -->
+      <div class="categories-grid" id="categories-container">
+        <!-- Cards will be populated here dynamically -->
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Add Category Modal -->
+  <div class="modal-overlay" id="add-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Tambah Kategori Baru</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('add-modal-overlay')">&times;</button>
+      </header>
+      <form id="add-category-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="add-cat-id" class="form-label">ID Kategori (Otomatis)</label>
+            <input type="text" id="add-cat-id" class="form-input" placeholder="Misal: K0005" disabled>
+          </div>
+          <div class="form-group">
+            <label for="add-cat-name" class="form-label">Nama Kategori</label>
+            <input type="text" id="add-cat-name" class="form-input" placeholder="Masukkan nama kategori" required>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal btn-modal-cancel"
+            onclick="closeModal('add-modal-overlay')">Batal</button>
+          <button type="submit" class="btn-modal btn-modal-submit">Simpan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div class="modal-overlay" id="edit-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Ubah Kategori</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('edit-modal-overlay')">&times;</button>
+      </header>
+      <form id="edit-category-form">
+        <input type="hidden" id="edit-cat-index">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-cat-id" class="form-label">ID Kategori</label>
+            <input type="text" id="edit-cat-id" class="form-input" disabled>
+          </div>
+          <div class="form-group">
+            <label for="edit-cat-name" class="form-label">Nama Kategori</label>
+            <input type="text" id="edit-cat-name" class="form-input" required>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal btn-modal-cancel"
+            onclick="closeModal('edit-modal-overlay')">Batal</button>
+          <button type="submit" class="btn-modal btn-modal-submit">Simpan Perubahan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="delete-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Hapus Kategori</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('delete-modal-overlay')">&times;</button>
+      </header>
+      <div class="modal-body">
+        <p style="font-size: 13px; line-height: 1.5; color: var(--text-dark);" id="delete-modal-warning">
+          Apakah Anda yakin ingin menghapus kategori ini? Semua produk yang terhubung dengan kategori ini juga akan
+          terhapus.
+        </p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-modal btn-modal-cancel"
+          onclick="closeModal('delete-modal-overlay')">Batal</button>
+        <button type="button" class="btn-modal btn-modal-delete" id="btn-confirm-delete">Hapus</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div class="toast" id="toast-notif">Kategori berhasil ditambahkan!</div>
+
+  <script>
+    // State variables
+    let categories = [];
+    let products = [];
+    let deleteTargetId = null;
+
+    // Palette of accent and background colors for dynamic styling
+    const colorPalette = [
+      { accent: "#0F766E", light: "rgba(15, 118, 110, 0.13)" },
+      { accent: "#0EA5E9", light: "rgba(14, 165, 233, 0.13)" },
+      { accent: "#DC2626", light: "rgba(220, 38, 38, 0.13)" },
+      { accent: "#0D5752", light: "rgba(13, 87, 82, 0.13)" },
+      { accent: "#64748B", light: "rgba(100, 116, 139, 0.13)" },
+      { accent: "#8B5CF6", light: "rgba(139, 92, 246, 0.13)" },
+      { accent: "#EC4899", light: "rgba(236, 72, 153, 0.13)" },
+      { accent: "#F59E0B", light: "rgba(245, 158, 11, 0.13)" }
+    ];
+
+    // Helper: Map standard names or fallback to folders
+    function guessEmoji(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes("elektronik") || lower.includes("laptop") || lower.includes("komputer") || lower.includes("hp")) return "💻";
+      if (lower.includes("rumah") || lower.includes("peralatan") || lower.includes("dapur")) return "🏠";
+      if (lower.includes("pakaian") || lower.includes("baju") || lower.includes("fashion") || lower.includes("celana")) return "👗";
+      if (lower.includes("makanan") || lower.includes("minuman") || lower.includes("kuliner") || lower.includes("kopi")) return "🍜";
+      if (lower.includes("tulis") || lower.includes("buku") || lower.includes("pensil") || lower.includes("kertas")) return "📚";
+      if (lower.includes("sepatu") || lower.includes("olahraga")) return "👟";
+      if (lower.includes("kosmetik") || lower.includes("cantik") || lower.includes("make")) return "💄";
+      if (lower.includes("otomotif") || lower.includes("motor") || lower.includes("mobil")) return "🚗";
+      return "📁";
+    }
+
+    // Fetch categories and products from APIs and update UI
+    async function loadData() {
+      try {
+        // Fetch categories
+        const catRes = await fetch("/api/kategori");
+        const rawCats = await catRes.json();
+
+        // Fetch products to calculate count
+        const prodRes = await fetch("/api/produk");
+        products = await prodRes.json();
+
+        // Process and map categories
+        categories = rawCats.map((cat, index) => {
+          // Count products in this category
+          const count = products.filter(p => p.idKategori === cat.idKategori).length;
+
+          // Get theme colors based on index
+          const colors = colorPalette[index % colorPalette.length];
+
+          return {
+            idKategori: cat.idKategori,
+            namaKategori: cat.namaKategori,
+            emoji: guessEmoji(cat.namaKategori),
+            count: count,
+            accentColor: colors.accent,
+            lightColor: colors.light
+          };
+        });
+
+        // Trigger render
+        const searchQuery = document.getElementById("category-search").value.toLowerCase().trim();
+        const filtered = categories.filter(cat => cat.namaKategori.toLowerCase().includes(searchQuery));
+        renderCategories(filtered);
+
+      } catch (error) {
+        console.error("Gagal memuat data dari server:", error);
+        showToast("Gagal memuat data dari server");
+      }
+    }
+
+    // Load active session user if available
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user && user.namaUser) {
+            // Set name
+            document.getElementById("sidebar-username").textContent = user.namaUser;
+            // Set role
+            const roleFormatted = user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : "Administrator";
+            document.getElementById("sidebar-userrole").textContent = roleFormatted;
+            // Set initials
+            const names = user.namaUser.trim().split(" ");
+            let initials = "";
+            if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+            if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+            if (initials) {
+              document.getElementById("sidebar-initials").textContent = initials;
+              document.getElementById("topbar-avatar").textContent = initials;
+            }
+          }
+        } catch (e) {
+          console.error("Session load error:", e);
+        }
+      }
+
+      // Initial Data Load
+      loadData();
+
+      // Search Event Listener
+      document.getElementById("category-search").addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = categories.filter(cat => cat.namaKategori.toLowerCase().includes(query));
+        renderCategories(filtered);
+      });
+
+      // Add Category Modal trigger
+      document.getElementById("btn-open-add-modal").addEventListener("click", () => {
+        document.getElementById("add-cat-name").value = "";
+        openModal("add-modal-overlay");
+      });
+
+      // Add Category Form Handler
+      document.getElementById("add-category-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("add-cat-name").value.trim();
+
+        try {
+          const res = await fetch("/api/kategori", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ namaKategori: name })
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || "Gagal menambahkan kategori");
+          }
+
+          closeModal("add-modal-overlay");
+          showToast(`Kategori "${name}" berhasil ditambahkan!`);
+          await loadData();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Edit Category Form Handler
+      document.getElementById("edit-category-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("edit-cat-id").value;
+        const name = document.getElementById("edit-cat-name").value.trim();
+
+        try {
+          const res = await fetch(`/api/kategori/${id}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ namaKategori: name })
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || "Gagal memperbarui kategori");
+          }
+
+          closeModal("edit-modal-overlay");
+          showToast(`Kategori berhasil diubah menjadi "${name}"!`);
+          await loadData();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Confirm Delete Handler
+      document.getElementById("btn-confirm-delete").addEventListener("click", async () => {
+        if (deleteTargetId) {
+          try {
+            const res = await fetch(`/api/kategori/${deleteTargetId}`, {
+              method: "DELETE"
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+              throw new Error(data.error || "Gagal menghapus kategori");
+            }
+
+            closeModal("delete-modal-overlay");
+            showToast(`Kategori berhasil dihapus!`);
+            deleteTargetId = null;
+            await loadData();
+          } catch (err) {
+            closeModal("delete-modal-overlay");
+            alert(err.message);
+          }
+        }
+      });
+    });
+
+    // Render category cards dynamically
+    function renderCategories(list) {
+      const container = document.getElementById("categories-container");
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; background: white; border-radius: 12px; border: 1px dashed var(--border-gray); width: 100%;">
+            <span style="font-size: 40px; margin-bottom: 12px;">🔍</span>
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px; color: var(--text-slate);">Tidak ada kategori ditemukan</h3>
+            <p style="font-size: 13px; color: var(--text-gray-light);">Coba kata kunci pencarian yang lain.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(cat => {
+        const card = document.createElement("div");
+        card.className = "category-card";
+        card.innerHTML = `
+          <div class="card-top-bar" style="background-color: ${cat.accentColor};"></div>
+          <div class="card-content-top">
+            <div class="emoji-box" style="background-color: ${cat.lightColor};">${cat.emoji}</div>
+            <div class="category-meta">
+              <h2 class="category-name">${cat.namaKategori}</h2>
+              <span class="category-code">${cat.idKategori}</span>
+            </div>
+          </div>
+          <div class="card-content-bottom">
+            <div class="product-count-wrapper">
+              <span class="product-count-label">Jumlah Produk</span>
+              <span class="product-count-val">${cat.count}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-card btn-edit-category" onclick="openEditModal('${cat.idKategori}')">Edit</button>
+              <button type="button" class="btn-card btn-delete-category" onclick="openDeleteModal('${cat.idKategori}')">Hapus</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Modal Helpers
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add("active");
+    }
+
+    // Close Modal Helper
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("active");
+    }
+
+    // Edit Modal Loader
+    function openEditModal(idKategori) {
+      const cat = categories.find(c => c.idKategori === idKategori);
+      if (cat) {
+        document.getElementById("edit-cat-id").value = cat.idKategori;
+        document.getElementById("edit-cat-name").value = cat.namaKategori;
+        openModal("edit-modal-overlay");
+      }
+    }
+
+    // Delete Modal Loader
+    function openDeleteModal(idKategori) {
+      const cat = categories.find(c => c.idKategori === idKategori);
+      if (cat) {
+        deleteTargetId = idKategori;
+        document.getElementById("delete-modal-warning").innerHTML = `
+          Apakah Anda yakin ingin menghapus kategori <strong>${cat.namaKategori}</strong>? Semua produk yang terhubung dengan kategori ini juga akan terhapus.
+        `;
+        openModal("delete-modal-overlay");
+      }
+    }
+
+    // Show Notification Toast
+    function showToast(message) {
+      const toast = document.getElementById("toast-notif");
+      toast.textContent = message;
+      toast.classList.add("active");
+      setTimeout(() => {
+        toast.classList.remove("active");
+      }, 3000);
+    }
+  </script>
+</body>
+
+</html>

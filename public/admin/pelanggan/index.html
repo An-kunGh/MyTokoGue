@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Manajemen Pelanggan</title>
+  <meta name="description" content="Halaman Manajemen Pelanggan Terdaftar MyTokoGue.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo Brand Section -->
+      <div class="brand-section">
+        <div class="brand-logo-card">
+          <div class="logo-shape-1"></div>
+          <div class="logo-shape-2"></div>
+          <div class="logo-shape-3"></div>
+          <div class="logo-shape-4"></div>
+          <div class="logo-shape-5"></div>
+          <div class="logo-shape-6"></div>
+          <div class="logo-shape-7"></div>
+          <div class="logo-shape-8"></div>
+          <div class="logo-shape-9"></div>
+          <div class="logo-shape-10"></div>
+          <div class="logo-shape-11"></div>
+          <div class="logo-shape-12"></div>
+          <div class="logo-shape-13"></div>
+          <div class="logo-shape-14"></div>
+          <div class="logo-shape-15"></div>
+        </div>
+        <div class="logo-text-wrapper">
+          <span class="logo-title">MyTokoGue</span>
+          <span class="logo-subtitle">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+          <span>📊</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span>📦</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Produk</span>
+        </a>
+        <a href="../kategori/index.html" class="nav-item">
+          <span>🗂️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Kategori</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <span>👥</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span>🛍️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Profile Section -->
+    <div class="sidebar-footer">
+      <div class="user-profile-card">
+        <div class="user-avatar-circle" id="sidebar-initials">ZM</div>
+        <div class="user-card-info">
+          <span class="user-card-name" id="sidebar-username">M. Zaki</span>
+          <span class="user-card-role" id="sidebar-userrole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <main class="main-content">
+
+    <!-- Top Header Panel -->
+    <header class="header-panel">
+      <div class="header-left">
+        <h1 class="header-title">Manajemen Pelanggan</h1>
+        <p class="header-subtitle">Daftar semua pelanggan terdaftar</p>
+      </div>
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" class="search-input" placeholder="Cari...">
+        </div>
+        <!-- Profile badge -->
+        <div class="topbar-badge" id="topbar-avatar">ZM</div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <section class="page-body">
+
+      <!-- Stats Cards Row -->
+      <div class="stats-grid">
+        <!-- Stat Card 1 -->
+        <div class="stat-card">
+          <span class="stat-label">Total Pelanggan</span>
+          <span class="stat-val" id="stat-total">8</span>
+        </div>
+        <!-- Stat Card 2 -->
+        <div class="stat-card">
+          <span class="stat-label">Status Aktif</span>
+          <span class="stat-val color-active" id="stat-active">6</span>
+        </div>
+        <!-- Stat Card 3 -->
+        <div class="stat-card">
+          <span class="stat-label">Nonaktif</span>
+          <span class="stat-val color-inactive" id="stat-inactive">2</span>
+        </div>
+        <!-- Stat Card 4 -->
+        <div class="stat-card">
+          <span class="stat-label">Pesanan Bulan Ini</span>
+          <span class="stat-val color-orders" id="stat-orders">8</span>
+        </div>
+      </div>
+
+      <!-- Action Panel Row -->
+      <div class="actions-bar">
+        <div class="table-search-wrapper">
+          <span class="table-search-icon">🔍</span>
+          <input type="text" id="customer-search" class="table-search-input" placeholder="Cari nama / email...">
+        </div>
+      </div>
+
+      <!-- Customer Table Container -->
+      <div class="table-container">
+        <table class="customer-table">
+          <thead>
+            <tr>
+              <th style="width: 80px;">ID</th>
+              <th>Nama Pelanggan</th>
+              <th>Email</th>
+              <th>Alamat</th>
+              <th style="width: 100px;">Status</th>
+              <th style="width: 120px; text-align: center;">Jml Pesanan</th>
+              <th style="width: 100px; text-align: center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="customer-table-body">
+            <!-- Row 1 -->
+            <tr>
+              <td class="customer-id">C001</td>
+              <td class="customer-name">Andi Saputra</td>
+              <td class="customer-email">andi@gmail.com</td>
+              <td class="customer-address">Jakarta Selatan</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">3</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 2 -->
+            <tr>
+              <td class="customer-id">C002</td>
+              <td class="customer-name">Budi Hartono</td>
+              <td class="customer-email">budi@gmail.com</td>
+              <td class="customer-address">Bandung</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">2</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 3 -->
+            <tr>
+              <td class="customer-id">C003</td>
+              <td class="customer-name">Citra Lestari</td>
+              <td class="customer-email">citra@gmail.com</td>
+              <td class="customer-address">Surabaya</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">1</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 4 -->
+            <tr>
+              <td class="customer-id">C004</td>
+              <td class="customer-name">Dinda Ayu</td>
+              <td class="customer-email">dinda@gmail.com</td>
+              <td class="customer-address">Yogyakarta</td>
+              <td><span class="badge badge-inactive">Nonaktif</span></td>
+              <td class="customer-orders">1</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 5 -->
+            <tr>
+              <td class="customer-id">C005</td>
+              <td class="customer-name">Eko Pratama</td>
+              <td class="customer-email">eko@gmail.com</td>
+              <td class="customer-address">Medan</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">2</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 6 -->
+            <tr>
+              <td class="customer-id">C006</td>
+              <td class="customer-name">Farhan Maulana</td>
+              <td class="customer-email">farhan@gmail.com</td>
+              <td class="customer-address">Makassar</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">1</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 7 -->
+            <tr>
+              <td class="customer-id">C007</td>
+              <td class="customer-name">Gita Permata</td>
+              <td class="customer-email">gita@gmail.com</td>
+              <td class="customer-address">Palembang</td>
+              <td><span class="badge badge-active">Aktif</span></td>
+              <td class="customer-orders">1</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+            <!-- Row 8 -->
+            <tr>
+              <td class="customer-id">C008</td>
+              <td class="customer-name">Hendra Wijaya</td>
+              <td class="customer-email">hendra@gmail.com</td>
+              <td class="customer-address">Semarang</td>
+              <td><span class="badge badge-inactive">Nonaktif</span></td>
+              <td class="customer-orders">0</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- View Customer Modal -->
+  <div class="modal-overlay" id="view-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Detail Pelanggan</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('view-modal-overlay')">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="view-info-row">
+          <span class="view-info-label">ID Pelanggan</span>
+          <span class="view-info-value" id="view-cust-id">-</span>
+        </div>
+        <div class="view-info-row">
+          <span class="view-info-label">Nama Lengkap</span>
+          <span class="view-info-value" id="view-cust-name">-</span>
+        </div>
+        <div class="view-info-row">
+          <span class="view-info-label">Email</span>
+          <span class="view-info-value" id="view-cust-email">-</span>
+        </div>
+        <div class="view-info-row">
+          <span class="view-info-label">No. Telepon</span>
+          <span class="view-info-value" id="view-cust-phone">-</span>
+        </div>
+        <div class="view-info-row">
+          <span class="view-info-label">Status Akun</span>
+          <span class="view-info-value" id="view-cust-status">-</span>
+        </div>
+        <div class="view-address-block">
+          <span class="view-info-label">Alamat Pengiriman</span>
+          <span class="view-address-value" id="view-cust-address">-</span>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-modal btn-modal-cancel"
+          onclick="closeModal('view-modal-overlay')">Tutup</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Edit Customer Modal -->
+  <div class="modal-overlay" id="edit-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Ubah Data Pelanggan</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('edit-modal-overlay')">&times;</button>
+      </header>
+      <form id="edit-customer-form">
+        <input type="hidden" id="edit-cust-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-cust-name-input" class="form-label">Nama Pelanggan</label>
+            <input type="text" id="edit-cust-name-input" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-cust-email-input" class="form-label">Email</label>
+            <input type="email" id="edit-cust-email-input" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-cust-status-input" class="form-label">Status Akun</label>
+            <select id="edit-cust-status-input" class="form-input" required>
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-cust-address-input" class="form-label">Alamat Pengiriman</label>
+            <textarea id="edit-cust-address-input" class="form-input"
+              placeholder="Masukkan alamat pengiriman"></textarea>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal btn-modal-cancel"
+            onclick="closeModal('edit-modal-overlay')">Batal</button>
+          <button type="submit" class="btn-modal btn-modal-submit">Simpan Perubahan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div class="toast" id="toast-notif">Data pelanggan berhasil diubah!</div>
+
+  <script>
+    let customersList = [];
+
+    // Helper to format raw or JSON address safely
+    function formatAddress(alamat) {
+      if (!alamat) return "Belum diisi";
+      const trimmed = alamat.trim();
+      if (trimmed.startsWith("{")) {
+        try {
+          const obj = JSON.parse(trimmed);
+          return `${obj.fullAddress || ""}, ${obj.district || ""}, ${obj.city || ""}, ${obj.province || ""} ${obj.postalCode || ""}`;
+        } catch (e) {
+          return alamat;
+        }
+      }
+      return alamat;
+    }
+
+    // Helper to extract plain address or return raw if JSON
+    function getAddressForForm(alamat) {
+      if (!alamat) return "";
+      const trimmed = alamat.trim();
+      if (trimmed.startsWith("{")) {
+        try {
+          const obj = JSON.parse(trimmed);
+          return obj.fullAddress || "";
+        } catch (e) {
+          return alamat;
+        }
+      }
+      return alamat;
+    }
+
+    // Fetch and render customers list & stats dynamically
+    async function loadCustomers() {
+      try {
+        const res = await fetch("/api/admin/customers");
+        const data = await res.json();
+
+        customersList = data.customers || [];
+        const stats = data.stats || { total: 0, active: 0, inactive: 0, ordersThisMonth: 0 };
+
+        // Render Stats
+        document.getElementById("stat-total").textContent = stats.total;
+        document.getElementById("stat-active").textContent = stats.active;
+        document.getElementById("stat-inactive").textContent = stats.inactive;
+        document.getElementById("stat-orders").textContent = stats.ordersThisMonth;
+
+        // Render Table Rows
+        const searchQuery = document.getElementById("customer-search").value.toLowerCase().trim();
+        const filtered = customersList.filter(c => {
+          const name = (c.namaUser || "").toLowerCase();
+          const email = (c.email || "").toLowerCase();
+          const address = formatAddress(c.alamatPengiriman).toLowerCase();
+          return name.includes(searchQuery) || email.includes(searchQuery) || address.includes(searchQuery);
+        });
+
+        renderTableRows(filtered);
+
+      } catch (error) {
+        console.error("Gagal memuat data pelanggan:", error);
+        showToast("Gagal memuat data pelanggan");
+      }
+    }
+
+    // Render table rows
+    function renderTableRows(list) {
+      const tbody = document.getElementById("customer-table-body");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-gray-light);">
+              Tidak ada pelanggan ditemukan
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      list.forEach(c => {
+        const tr = document.createElement("tr");
+        const statusBadgeClass = c.statusUser === "Nonaktif" ? "badge-inactive" : "badge-active";
+        const statusLabel = c.statusUser || "Aktif";
+
+        tr.innerHTML = `
+          <td class="customer-id">${c.idUser}</td>
+          <td class="customer-name">${c.namaUser || "Tanpa Nama"}</td>
+          <td class="customer-email">${c.email || "-"}</td>
+          <td class="customer-address">${formatAddress(c.alamatPengiriman)}</td>
+          <td><span class="badge ${statusBadgeClass}">${statusLabel}</span></td>
+          <td class="customer-orders" style="text-align: center;">${c.count || 0}</td>
+          <td class="action-buttons">
+            <button type="button" class="btn-action btn-view" title="Detail" onclick="viewCustomer('${c.idUser}')">👁</button>
+            <button type="button" class="btn-action btn-edit" title="Edit" onclick="editCustomer('${c.idUser}')">✏</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Modal helpers
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add("active");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("active");
+    }
+
+    // View customer details modal loader
+    function viewCustomer(idUser) {
+      const c = customersList.find(cust => cust.idUser === idUser);
+      if (c) {
+        document.getElementById("view-cust-id").textContent = c.idUser;
+        document.getElementById("view-cust-name").textContent = c.namaUser || "Tanpa Nama";
+        document.getElementById("view-cust-email").textContent = c.email || "-";
+        document.getElementById("view-cust-phone").textContent = c.noTelepon || "Belum ada nomor";
+
+        const statusBadgeClass = c.statusUser === "Nonaktif" ? "badge-inactive" : "badge-active";
+        const statusLabel = c.statusUser || "Aktif";
+        document.getElementById("view-cust-status").innerHTML = `<span class="badge ${statusBadgeClass}">${statusLabel}</span>`;
+        document.getElementById("view-cust-address").textContent = formatAddress(c.alamatPengiriman);
+
+        openModal("view-modal-overlay");
+      }
+    }
+
+    // Edit customer details modal loader
+    function editCustomer(idUser) {
+      const c = customersList.find(cust => cust.idUser === idUser);
+      if (c) {
+        document.getElementById("edit-cust-id").value = c.idUser;
+        document.getElementById("edit-cust-name-input").value = c.namaUser || "";
+        document.getElementById("edit-cust-email-input").value = c.email || "";
+        document.getElementById("edit-cust-status-input").value = c.statusUser === "Nonaktif" ? "Nonaktif" : "Aktif";
+        document.getElementById("edit-cust-address-input").value = getAddressForForm(c.alamatPengiriman);
+
+        openModal("edit-modal-overlay");
+      }
+    }
+
+    // Toast Notification helper
+    function showToast(message) {
+      const toast = document.getElementById("toast-notif");
+      toast.textContent = message;
+      toast.classList.add("active");
+      setTimeout(() => {
+        toast.classList.remove("active");
+      }, 3000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load active session user details
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user && user.namaUser) {
+            document.getElementById("sidebar-username").textContent = user.namaUser;
+            const roleFormatted = user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : "Administrator";
+            document.getElementById("sidebar-userrole").textContent = roleFormatted;
+            const names = user.namaUser.trim().split(" ");
+            let initials = "";
+            if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+            if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+            if (initials) {
+              document.getElementById("sidebar-initials").textContent = initials;
+              document.getElementById("topbar-avatar").textContent = initials;
+            }
+          }
+        } catch (e) {
+          console.error("Session load error:", e);
+        }
+      }
+
+      // Initial load
+      loadCustomers();
+
+      // Search filters
+      const customerSearch = document.getElementById("customer-search");
+      const globalSearch = document.getElementById("global-search");
+
+      function executeSearch(query) {
+        const lowerQuery = query.toLowerCase().trim();
+        const filtered = customersList.filter(c => {
+          const name = (c.namaUser || "").toLowerCase();
+          const email = (c.email || "").toLowerCase();
+          const address = formatAddress(c.alamatPengiriman).toLowerCase();
+          return name.includes(lowerQuery) || email.includes(lowerQuery) || address.includes(lowerQuery);
+        });
+        renderTableRows(filtered);
+      }
+
+      customerSearch.addEventListener("input", (e) => {
+        executeSearch(e.target.value);
+        globalSearch.value = e.target.value;
+      });
+
+      globalSearch.addEventListener("input", (e) => {
+        executeSearch(e.target.value);
+        customerSearch.value = e.target.value;
+      });
+
+      // Submit changes for Edit customer form
+      document.getElementById("edit-customer-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idUser = document.getElementById("edit-cust-id").value;
+        const namaUser = document.getElementById("edit-cust-name-input").value.trim();
+        const email = document.getElementById("edit-cust-email-input").value.trim();
+        const statusUser = document.getElementById("edit-cust-status-input").value;
+        const rawAddress = document.getElementById("edit-cust-address-input").value.trim();
+
+        // Let's preserve address schema: if it was JSON, keep it JSON format. If it wasn't, save as raw string
+        const oldCust = customersList.find(cust => cust.idUser === idUser);
+        let finalAddress = rawAddress;
+        if (oldCust && oldCust.alamatPengiriman && oldCust.alamatPengiriman.trim().startsWith("{")) {
+          try {
+            const oldObj = JSON.parse(oldCust.alamatPengiriman);
+            oldObj.fullAddress = rawAddress;
+            oldObj.recipientName = namaUser;
+            finalAddress = JSON.stringify(oldObj);
+          } catch (err) {
+            finalAddress = rawAddress;
+          }
+        }
+
+        try {
+          const res = await fetch(`/api/admin/customers/${idUser}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              namaUser,
+              email,
+              statusUser,
+              alamatPengiriman: finalAddress
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Gagal mengubah data pelanggan");
+          }
+
+          closeModal("edit-modal-overlay");
+          showToast(`Data pelanggan "${namaUser}" berhasil diubah!`);
+          await loadCustomers();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
