@@ -101,7 +101,7 @@ function generateNextId(lastId, prefix = "P", length = 4) {
 
 // Welcome Route (Serves the Login Page HTML)
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../public/auth/index.html"));
+  res.sendFile(path.join(__dirname, "../public/auth/login-register/index.html"));
 });
 
 // GET all users (USERS)
@@ -476,8 +476,8 @@ app.post("/api/kategori", async (req, res, next) => {
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
     const { idKategori, namaKategori } = req.body;
-    const finalId = idKategori !== undefined && idKategori !== null 
-      ? String(idKategori) 
+    const finalId = idKategori !== undefined && idKategori !== null
+      ? String(idKategori)
       : generateNextId(lastId, "K", 4);
 
     const newKategori = await prisma.kategori.create({
@@ -602,8 +602,8 @@ app.post("/api/produk", async (req, res, next) => {
       return;
     }
 
-    const finalKode = kodeProduk !== undefined && kodeProduk !== null 
-      ? String(kodeProduk) 
+    const finalKode = kodeProduk !== undefined && kodeProduk !== null
+      ? String(kodeProduk)
       : generateNextId(lastId, "P", 4);
 
     const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
@@ -688,8 +688,8 @@ app.post("/api/pesanan", async (req, res, next) => {
       const { idKategori, kodeProduk, jumlah } = item;
 
       if (!idKategori || !kodeProduk || !jumlah || jumlah <= 0) {
-        res.status(400).json({ 
-          error: `Each item must have idKategori, kodeProduk, and a positive jumlah (item at index ${i})` 
+        res.status(400).json({
+          error: `Each item must have idKategori, kodeProduk, and a positive jumlah (item at index ${i})`
         });
         return;
       }
@@ -701,8 +701,8 @@ app.post("/api/pesanan", async (req, res, next) => {
       });
 
       if (!product) {
-        res.status(404).json({ 
-          error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (item at index ${i})` 
+        res.status(404).json({
+          error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (item at index ${i})`
         });
         return;
       }
