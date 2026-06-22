@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Manajemen Produk</title>
+  <meta name="description" content="Halaman Manajemen Produk MyTokoGue untuk Admin.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo Brand Section -->
+      <div class="brand-section">
+        <div class="brand-logo-card">
+          <div class="logo-shape-1"></div>
+          <div class="logo-shape-2"></div>
+          <div class="logo-shape-3"></div>
+          <div class="logo-shape-4"></div>
+          <div class="logo-shape-5"></div>
+          <div class="logo-shape-6"></div>
+          <div class="logo-shape-7"></div>
+          <div class="logo-shape-8"></div>
+          <div class="logo-shape-9"></div>
+          <div class="logo-shape-10"></div>
+          <div class="logo-shape-11"></div>
+          <div class="logo-shape-12"></div>
+          <div class="logo-shape-13"></div>
+          <div class="logo-shape-14"></div>
+          <div class="logo-shape-15"></div>
+        </div>
+        <div class="logo-text-wrapper">
+          <span class="logo-title">MyTokoGue</span>
+          <span class="logo-subtitle">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+          <span>📊</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <span>📦</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Produk</span>
+        </a>
+        <a href="../kategori/index.html" class="nav-item">
+          <span>🗂️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Kategori</span>
+        </a>
+        <a href="../pelanggan/index.html" class="nav-item">
+          <span>👥</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span>🛍️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Profile Section -->
+    <div class="sidebar-footer">
+      <div class="user-profile-card">
+        <div class="user-avatar-circle" id="sidebar-initials">ZM</div>
+        <div class="user-card-info">
+          <span class="user-card-name" id="sidebar-username">M. Zaki</span>
+          <span class="user-card-role" id="sidebar-userrole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <main class="main-content">
+
+    <!-- Top Header Panel -->
+    <header class="header-panel">
+      <div class="header-left">
+        <h1 class="header-title">Manajemen Produk</h1>
+        <p class="header-subtitle">Kelola semua produk toko Anda</p>
+      </div>
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" class="search-input" placeholder="Cari...">
+        </div>
+        <!-- Profile badge -->
+        <div class="topbar-badge" id="topbar-avatar">ZM</div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <section class="page-body">
+
+      <!-- Stats Cards Row -->
+      <div class="stats-grid">
+        <!-- Stat Card 1 -->
+        <div class="stat-card">
+          <span class="stat-label">Total Produk</span>
+          <span class="stat-val" id="stat-total">40</span>
+        </div>
+        <!-- Stat Card 2 -->
+        <div class="stat-card">
+          <span class="stat-label">Stok Tersedia</span>
+          <span class="stat-val color-active" id="stat-available">38</span>
+        </div>
+        <!-- Stat Card 3 -->
+        <div class="stat-card">
+          <span class="stat-label">Stok Habis</span>
+          <span class="stat-val color-inactive" id="stat-outofstock">2</span>
+        </div>
+        <!-- Stat Card 4 -->
+        <div class="stat-card">
+          <span class="stat-label">Kategori</span>
+          <span class="stat-val color-orders" id="stat-categories">5</span>
+        </div>
+      </div>
+
+      <!-- Action Panel Row -->
+      <div class="actions-bar">
+        <!-- Filter Tabs -->
+        <div class="filter-tabs-wrapper">
+          <button type="button" class="filter-tab active" data-category="all">Semua</button>
+          <button type="button" class="filter-tab" data-category="elektronik">Elektronik</button>
+          <button type="button" class="filter-tab" data-category="pakaian">Pakaian & Fashion</button>
+          <button type="button" class="filter-tab" data-category="makanan">Makanan & Minuman</button>
+          <button type="button" class="filter-tab" data-category="tulis">Alat Tulis</button>
+          <button type="button" class="filter-tab" data-category="rt">Peralatan Rumah Tangga</button>
+        </div>
+        
+        <!-- Add Product Button -->
+        <button type="button" class="btn-add-product" onclick="openModal('add-modal-overlay')">
+          <span>+ Tambah Produk</span>
+        </button>
+      </div>
+
+      <!-- Product Table Container -->
+      <div class="table-container">
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th style="width: 80px;">Kode</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th style="width: 80px; text-align: center;">Stok</th>
+              <th style="width: 100px;">Status</th>
+              <th style="width: 100px;">Kondisi</th>
+              <th style="width: 100px; text-align: center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="product-table-body">
+            <!-- Row 1 -->
+            <tr>
+              <td class="product-code">P001</td>
+              <td class="product-name">Powerbank</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 150.000</td>
+              <td class="product-stock" style="text-align: center;">20</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 2 -->
+            <tr>
+              <td class="product-code">P002</td>
+              <td class="product-name">Charger</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 50.000</td>
+              <td class="product-stock" style="text-align: center;">35</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-used">Bekas</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 3 -->
+            <tr>
+              <td class="product-code">P003</td>
+              <td class="product-name">Kamera</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 2.500.000</td>
+              <td class="product-stock" style="text-align: center;">8</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 4 -->
+            <tr>
+              <td class="product-code">P004</td>
+              <td class="product-name">Layar Monitor</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 1.800.000</td>
+              <td class="product-stock" style="text-align: center;">10</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 5 -->
+            <tr>
+              <td class="product-code">P005</td>
+              <td class="product-name">Kipas Mini</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 75.000</td>
+              <td class="product-stock" style="text-align: center;">25</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 6 -->
+            <tr>
+              <td class="product-code">P026</td>
+              <td class="product-name">Headphone</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 250.000</td>
+              <td class="product-stock" style="text-align: center;">15</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 7 -->
+            <tr>
+              <td class="product-code">P027</td>
+              <td class="product-name">Speaker Mini</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 180.000</td>
+              <td class="product-stock" style="text-align: center;">12</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-used">Bekas</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 8 -->
+            <tr>
+              <td class="product-code">P028</td>
+              <td class="product-name">Flash Disk</td>
+              <td class="product-cat">Elektronik</td>
+              <td class="product-price">Rp 85.000</td>
+              <td class="product-stock" style="text-align: center;">30</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 9 -->
+            <tr>
+              <td class="product-code">P006</td>
+              <td class="product-name">Ember</td>
+              <td class="product-cat">Peralatan RT</td>
+              <td class="product-price">Rp 30.000</td>
+              <td class="product-stock" style="text-align: center;">40</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-used">Bekas</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 10 -->
+            <tr>
+              <td class="product-code">P007</td>
+              <td class="product-name">Gayung</td>
+              <td class="product-cat">Peralatan RT</td>
+              <td class="product-price">Rp 10.000</td>
+              <td class="product-stock" style="text-align: center;">50</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-used">Bekas</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 11 -->
+            <tr>
+              <td class="product-code">P008</td>
+              <td class="product-name">Jam Dinding</td>
+              <td class="product-cat">Peralatan RT</td>
+              <td class="product-price">Rp 85.000</td>
+              <td class="product-stock" style="text-align: center;">15</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-used">Bekas</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 12 -->
+            <tr>
+              <td class="product-code">P011</td>
+              <td class="product-name">Anting</td>
+              <td class="product-cat">Aksesoris</td>
+              <td class="product-price">Rp 25.000</td>
+              <td class="product-stock" style="text-align: center;">30</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+            <!-- Row 13 -->
+            <tr>
+              <td class="product-code">P016</td>
+              <td class="product-name">Daster</td>
+              <td class="product-cat">Pakaian</td>
+              <td class="product-price">Rp 65.000</td>
+              <td class="product-stock" style="text-align: center;">20</td>
+              <td><span class="badge badge-available">Tersedia</span></td>
+              <td><span class="badge badge-new">Baru</span></td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-edit" title="Edit" onclick="openModal('edit-modal-overlay')">✏</button>
+                <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openModal('delete-modal-overlay')">🗑</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Table Footer / Pagination -->
+        <footer class="table-pagination-footer">
+          <span class="pagination-info">Menampilkan 1–13 dari 40 produk</span>
+          <div class="pagination-nav">
+            <button type="button" class="btn-page" disabled>‹</button>
+            <button type="button" class="btn-page active">1</button>
+            <button type="button" class="btn-page">2</button>
+            <button type="button" class="btn-page">3</button>
+            <button type="button" class="btn-page">4</button>
+            <button type="button" class="btn-page">›</button>
+          </div>
+        </footer>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Add Product Modal Overlay -->
+  <div class="modal-overlay" id="add-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Tambah Produk Baru</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('add-modal-overlay')">&times;</button>
+      </header>
+      <form id="add-product-form" onsubmit="event.preventDefault(); closeModal('add-modal-overlay');">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="add-prod-name" class="form-label">Nama Produk</label>
+            <input type="text" id="add-prod-name" class="form-input" required placeholder="Masukkan nama produk">
+          </div>
+          <div class="form-group">
+            <label for="add-prod-cat" class="form-label">Kategori</label>
+            <select id="add-prod-cat" class="form-input" required>
+              <option value="">Pilih Kategori</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Pakaian & Fashion">Pakaian & Fashion</option>
+              <option value="Makanan & Minuman">Makanan & Minuman</option>
+              <option value="Alat Tulis">Alat Tulis</option>
+              <option value="Peralatan Rumah Tangga">Peralatan Rumah Tangga</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="add-prod-price" class="form-label">Harga (Rp)</label>
+            <input type="number" id="add-prod-price" class="form-input" required placeholder="Contoh: 150000">
+          </div>
+          <div class="form-group">
+            <label for="add-prod-stock" class="form-label">Stok</label>
+            <input type="number" id="add-prod-stock" class="form-input" required placeholder="Contoh: 10">
+          </div>
+          <div class="form-group">
+            <label for="add-prod-cond" class="form-label">Kondisi</label>
+            <select id="add-prod-cond" class="form-input" required>
+              <option value="baru">Baru</option>
+              <option value="bekas">Bekas</option>
+            </select>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('add-modal-overlay')">Batal</button>
+          <button type="submit" class="btn-modal btn-modal-submit">Simpan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Product Modal Overlay -->
+  <div class="modal-overlay" id="edit-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Ubah Data Produk</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('edit-modal-overlay')">&times;</button>
+      </header>
+      <form id="edit-product-form" onsubmit="event.preventDefault(); closeModal('edit-modal-overlay');">
+        <input type="hidden" id="edit-prod-code">
+        <input type="hidden" id="edit-prod-orig-cat">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-prod-name" class="form-label">Nama Produk</label>
+            <input type="text" id="edit-prod-name" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-cat" class="form-label">Kategori</label>
+            <select id="edit-prod-cat" class="form-input" required>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Pakaian & Fashion">Pakaian & Fashion</option>
+              <option value="Makanan & Minuman">Makanan & Minuman</option>
+              <option value="Alat Tulis">Alat Tulis</option>
+              <option value="Peralatan Rumah Tangga">Peralatan Rumah Tangga</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-price" class="form-label">Harga (Rp)</label>
+            <input type="number" id="edit-prod-price" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-stock" class="form-label">Stok</label>
+            <input type="number" id="edit-prod-stock" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-cond" class="form-label">Kondisi</label>
+            <select id="edit-prod-cond" class="form-input" required>
+              <option value="baru">Baru</option>
+              <option value="bekas">Bekas</option>
+            </select>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('edit-modal-overlay')">Batal</button>
+          <button type="submit" class="btn-modal btn-modal-submit">Simpan Perubahan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Product Confirmation Modal -->
+  <div class="modal-overlay" id="delete-modal-overlay">
+    <div class="modal-container">
+      <header class="modal-header">
+        <h3 class="modal-title">Hapus Produk</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('delete-modal-overlay')">&times;</button>
+      </header>
+      <div class="modal-body">
+        <p id="delete-modal-warning" style="font-size: 13px; line-height: 1.5; color: var(--text-dark);">
+          Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan.
+        </p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('delete-modal-overlay')">Batal</button>
+        <button type="button" id="btn-confirm-delete" class="btn-modal btn-modal-delete">Hapus</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notification Element -->
+  <div class="toast" id="toast-notif">Produk berhasil ditambahkan!</div>
+
+  <!-- Dynamic Admin Products Application JavaScript -->
+  <script>
+    // State variables
+    let products = [];
+    let categories = [];
+    let currentCategoryFilter = "all";
+    let searchQuery = "";
+    
+    // Pagination state
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    
+    let deleteTargetIdKategori = null;
+    let deleteTargetKode = null;
+
+    // Toast helper
+    function showToast(message) {
+      const toast = document.getElementById("toast-notif");
+      toast.textContent = message;
+      toast.classList.add("active");
+      setTimeout(() => {
+        toast.classList.remove("active");
+      }, 3000);
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Fetch and Load everything
+    async function loadData() {
+      try {
+        // Fetch Categories
+        const catRes = await fetch("/api/kategori");
+        categories = await catRes.json();
+        
+        // Fetch Products
+        const prodRes = await fetch("/api/produk");
+        products = await prodRes.json();
+
+        // Populate Dropdowns
+        populateCategoryDropdowns();
+        
+        // Populate Filter Tabs
+        renderFilterTabs();
+
+        // Update statistics cards
+        updateStats();
+
+        // Render Table Rows
+        filterAndRenderTable();
+      } catch (err) {
+        console.error("Gagal mengambil data:", err);
+        showToast("Gagal memuat data dari server");
+      }
+    }
+
+    // Populate Kategori Dropdowns (Add and Edit form select elements)
+    function populateCategoryDropdowns() {
+      const addSelect = document.getElementById("add-prod-cat");
+      const editSelect = document.getElementById("edit-prod-cat");
+
+      // Keep only first element ("Pilih Kategori" or placeholder)
+      addSelect.innerHTML = '<option value="">Pilih Kategori</option>';
+      editSelect.innerHTML = '<option value="">Pilih Kategori</option>';
+
+      categories.forEach(cat => {
+        const optAdd = document.createElement("option");
+        optAdd.value = cat.idKategori;
+        optAdd.textContent = cat.namaKategori;
+        addSelect.appendChild(optAdd);
+
+        const optEdit = document.createElement("option");
+        optEdit.value = cat.idKategori;
+        optEdit.textContent = cat.namaKategori;
+        editSelect.appendChild(optEdit);
+      });
+    }
+
+    // Render Filter Tabs dynamically based on Category table data
+    function renderFilterTabs() {
+      const tabWrapper = document.querySelector(".filter-tabs-wrapper");
+      tabWrapper.innerHTML = "";
+
+      // 1. Create "Semua" tab
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `filter-tab ${currentCategoryFilter === "all" ? "active" : ""}`;
+      allBtn.textContent = "Semua";
+      allBtn.dataset.category = "all";
+      allBtn.addEventListener("click", () => selectCategoryFilter("all"));
+      tabWrapper.appendChild(allBtn);
+
+      // 2. Create tab for each category in DB
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `filter-tab ${currentCategoryFilter === cat.idKategori ? "active" : ""}`;
+        btn.textContent = cat.namaKategori;
+        btn.dataset.category = cat.idKategori;
+        btn.addEventListener("click", () => selectCategoryFilter(cat.idKategori));
+        tabWrapper.appendChild(btn);
+      });
+    }
+
+    function selectCategoryFilter(catId) {
+      currentCategoryFilter = catId;
+      currentPage = 1;
+      
+      // Update UI active class
+      document.querySelectorAll(".filter-tab").forEach(tab => {
+        if (tab.dataset.category === catId) {
+          tab.classList.add("active");
+        } else {
+          tab.classList.remove("active");
+        }
+      });
+
+      filterAndRenderTable();
+    }
+
+    // Update Statistics Row
+    function updateStats() {
+      document.getElementById("stat-total").textContent = products.length;
+      
+      const available = products.filter(p => p.stok > 0).length;
+      document.getElementById("stat-available").textContent = available;
+      
+      const outOfStock = products.filter(p => p.stok <= 0).length;
+      document.getElementById("stat-outofstock").textContent = outOfStock;
+      
+      document.getElementById("stat-categories").textContent = categories.length;
+    }
+
+    // Filter products list and render target page
+    function filterAndRenderTable() {
+      let filtered = [...products];
+
+      // A. Category Filter
+      if (currentCategoryFilter !== "all") {
+        filtered = filtered.filter(p => p.idKategori === currentCategoryFilter);
+      }
+
+      // B. Search Query Filter
+      if (searchQuery) {
+        filtered = filtered.filter(p => {
+          const code = (p.kodeProduk || "").toLowerCase();
+          const name = (p.namaProduk || "").toLowerCase();
+          const catName = p.kategori && p.kategori.namaKategori ? p.kategori.namaKategori.toLowerCase() : "";
+          return code.includes(searchQuery) || name.includes(searchQuery) || catName.includes(searchQuery);
+        });
+      }
+
+      // Pagination limits
+      const totalItems = filtered.length;
+      const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+      
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+      const pageItems = filtered.slice(startIndex, endIndex);
+
+      // Render table rows
+      renderTableRows(pageItems);
+
+      // Render pagination footer info and buttons
+      renderPaginationFooter(totalItems, startIndex, endIndex, totalPages);
+    }
+
+    // Format Number to Indonesian Rupiah (e.g. 150.000)
+    function formatRupiah(num) {
+      if (num === null || num === undefined) return "Rp 0";
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    // Render filtered product row tags
+    function renderTableRows(pageItems) {
+      const tbody = document.getElementById("product-table-body");
+      tbody.innerHTML = "";
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-gray-light);">
+              Tidak ada produk ditemukan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      pageItems.forEach(p => {
+        const tr = document.createElement("tr");
+
+        const statusClass = p.stok > 0 ? "badge-available" : "badge-outofstock";
+        const statusLabel = p.stok > 0 ? "Tersedia" : "Habis";
+        
+        const condClass = p.kondisi === "baru" ? "badge-new" : "badge-used";
+        const condLabel = p.kondisi === "baru" ? "Baru" : "Bekas";
+
+        const catName = p.kategori ? p.kategori.namaKategori : "Tidak Ada";
+
+        tr.innerHTML = `
+          <td class="product-code">${p.kodeProduk}</td>
+          <td class="product-name" style="font-weight: 500;">${p.namaProduk || "-"}</td>
+          <td class="product-cat">${catName}</td>
+          <td class="product-price">${formatRupiah(p.harga)}</td>
+          <td class="product-stock" style="text-align: center;">${p.stok ?? 0}</td>
+          <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+          <td><span class="badge ${condClass}">${condLabel}</span></td>
+          <td class="action-buttons">
+            <button type="button" class="btn-action btn-edit" title="Edit" onclick="openEditModal('${p.idKategori}', '${p.kodeProduk}')">✏</button>
+            <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openDeleteModal('${p.idKategori}', '${p.kodeProduk}')">🗑</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render dynamic pagination UI
+    function renderPaginationFooter(totalItems, startIndex, endIndex, totalPages) {
+      const infoSpan = document.querySelector(".pagination-info");
+      if (totalItems === 0) {
+        infoSpan.textContent = "Menampilkan 0-0 dari 0 produk";
+      } else {
+        infoSpan.textContent = `Menampilkan ${startIndex + 1}–${endIndex} dari ${totalItems} produk`;
+      }
+
+      const navWrapper = document.querySelector(".pagination-nav");
+      navWrapper.innerHTML = "";
+
+      // Previous button
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn-page";
+      prevBtn.textContent = "‹";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          filterAndRenderTable();
+        }
+      });
+      navWrapper.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        const pgBtn = document.createElement("button");
+        pgBtn.type = "button";
+        pgBtn.className = `btn-page ${i === currentPage ? "active" : ""}`;
+        pgBtn.textContent = i;
+        pgBtn.addEventListener("click", () => {
+          currentPage = i;
+          filterAndRenderTable();
+        });
+        navWrapper.appendChild(pgBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn-page";
+      nextBtn.textContent = "›";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          filterAndRenderTable();
+        }
+      });
+      navWrapper.appendChild(nextBtn);
+    }
+
+    // Load active edit values
+    function openEditModal(idKategori, kodeProduk) {
+      const p = products.find(prod => prod.idKategori === idKategori && prod.kodeProduk === kodeProduk);
+      if (p) {
+        document.getElementById("edit-prod-orig-cat").value = p.idKategori;
+        document.getElementById("edit-prod-code").value = p.kodeProduk;
+        document.getElementById("edit-prod-name").value = p.namaProduk || "";
+        document.getElementById("edit-prod-cat").value = p.idKategori;
+        document.getElementById("edit-prod-price").value = p.harga ? Math.round(Number(p.harga)) : "";
+        document.getElementById("edit-prod-stock").value = p.stok ?? 0;
+        document.getElementById("edit-prod-cond").value = p.kondisi === "bekas" ? "bekas" : "baru";
+
+        openModal("edit-modal-overlay");
+      }
+    }
+
+    // Open confirmation for delete product
+    function openDeleteModal(idKategori, kodeProduk) {
+      const p = products.find(prod => prod.idKategori === idKategori && prod.kodeProduk === kodeProduk);
+      if (p) {
+        deleteTargetIdKategori = idKategori;
+        deleteTargetKode = kodeProduk;
+        
+        document.getElementById("delete-modal-warning").innerHTML = `
+          Apakah Anda yakin ingin menghapus produk <strong>${p.namaProduk || p.kodeProduk}</strong>? Tindakan ini tidak dapat dibatalkan.
+        `;
+        openModal("delete-modal-overlay");
+      }
+    }
+
+    // Event Listeners DOM Setup
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Session Loading
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user && user.namaUser) {
+            document.getElementById("sidebar-username").textContent = user.namaUser;
+            const roleFormatted = user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : "Administrator";
+            document.getElementById("sidebar-userrole").textContent = roleFormatted;
+            const names = user.namaUser.trim().split(" ");
+            let initials = "";
+            if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+            if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+            if (initials) {
+              document.getElementById("sidebar-initials").textContent = initials;
+              document.getElementById("topbar-avatar").textContent = initials;
+            }
+          }
+        } catch (e) {
+          console.error("Session load error:", e);
+        }
+      }
+
+      // 2. Fetch and Load initial database list
+      loadData();
+
+      // 3. Search inputs
+      document.getElementById("global-search").addEventListener("input", (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        currentPage = 1;
+        filterAndRenderTable();
+      });
+
+      // 4. Form submit Add Product (POST)
+      document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById("add-prod-name").value.trim();
+        const idCat = document.getElementById("add-prod-cat").value;
+        const price = document.getElementById("add-prod-price").value;
+        const stock = document.getElementById("add-prod-stock").value;
+        const cond = document.getElementById("add-prod-cond").value;
+
+        try {
+          const res = await fetch("/api/produk", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              idKategori: idCat,
+              namaProduk: name,
+              harga: price ? Number(price) : null,
+              stok: stock ? Number(stock) : 0,
+              kondisi: cond
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Gagal menambahkan produk");
+          }
+
+          closeModal("add-modal-overlay");
+          showToast(`Produk "${name}" berhasil ditambahkan!`);
+          
+          // Clear inputs
+          document.getElementById("add-product-form").reset();
+          
+          // Reload
+          await loadData();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // 5. Form submit Edit Product (PUT)
+      document.getElementById("edit-product-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const origCat = document.getElementById("edit-prod-orig-cat").value;
+        const code = document.getElementById("edit-prod-code").value;
+        
+        const name = document.getElementById("edit-prod-name").value.trim();
+        const newCat = document.getElementById("edit-prod-cat").value;
+        const price = document.getElementById("edit-prod-price").value;
+        const stock = document.getElementById("edit-prod-stock").value;
+        const cond = document.getElementById("edit-prod-cond").value;
+
+        try {
+          const res = await fetch(`/api/produk/${origCat}/${code}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              idKategori: newCat,
+              namaProduk: name,
+              harga: price ? Number(price) : null,
+              stok: stock ? Number(stock) : 0,
+              kondisi: cond
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Gagal mengubah produk");
+          }
+
+          closeModal("edit-modal-overlay");
+          showToast(`Produk "${name}" berhasil diubah!`);
+          
+          await loadData();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // 6. Confirm Delete Click Handler (DELETE)
+      document.getElementById("btn-confirm-delete").addEventListener("click", async () => {
+        if (deleteTargetIdKategori && deleteTargetKode) {
+          try {
+            const res = await fetch(`/api/produk/${deleteTargetIdKategori}/${deleteTargetKode}`, {
+              method: "DELETE"
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+              throw new Error(data.error || "Gagal menghapus produk");
+            }
+
+            closeModal("delete-modal-overlay");
+            showToast("Produk berhasil dihapus!");
+            
+            deleteTargetIdKategori = null;
+            deleteTargetKode = null;
+
+            await loadData();
+          } catch (err) {
+            closeModal("delete-modal-overlay");
+            showToast(err.message);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

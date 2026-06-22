@@ -981,8 +981,154 @@ app.post("/api/produk", async (req, res, next) => {
       },
     });
 
+    res.status(201).json(newProduk);
   } catch (error) {
     next(error);
+  }
+});
+
+// GET a single product by composite ID (PRODUK)
+app.get("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idKategori, kodeProduk } = req.params;
+
+    const prod = await prisma.produk.findUnique({
+      where: {
+        idKategori_kodeProduk: { idKategori, kodeProduk }
+      },
+      include: {
+        kategori: true
+      }
+    });
+
+    if (!prod) {
+      res.status(404).json({ error: "Produk tidak ditemukan" });
+      return;
+    }
+
+    res.json(prod);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update a product (PRODUK)
+app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idKategori, kodeProduk } = req.params;
+    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi } = req.body;
+
+    // Check if product exists
+    const existing = await prisma.produk.findUnique({
+      where: {
+        idKategori_kodeProduk: { idKategori, kodeProduk }
+      }
+    });
+
+    if (!existing) {
+      res.status(404).json({ error: "Produk tidak ditemukan" });
+      return;
+    }
+
+    const finalIdKategori = newIdKategori || idKategori;
+
+    // Check category if it changed
+    if (finalIdKategori !== idKategori) {
+      const catExists = await prisma.kategori.findUnique({
+        where: { idKategori: finalIdKategori }
+      });
+      if (!catExists) {
+        res.status(400).json({ error: `Kategori dengan ID '${finalIdKategori}' tidak ditemukan` });
+        return;
+      }
+
+      // Check if duplicate combination exists
+      const duplicate = await prisma.produk.findUnique({
+        where: {
+          idKategori_kodeProduk: { idKategori: finalIdKategori, kodeProduk }
+        }
+      });
+      if (duplicate) {
+        res.status(400).json({ error: `Produk dengan kode '${kodeProduk}' sudah ada di kategori '${finalIdKategori}'` });
+        return;
+      }
+    }
+
+    const finalStok = stok !== undefined && stok !== null ? Number(stok) : existing.stok;
+    const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
+
+    // Perform update
+    let updated;
+    if (finalIdKategori !== idKategori) {
+      // Recreate record inside transaction to handle key change
+      updated = await prisma.$transaction(async (tx) => {
+        await tx.produk.delete({
+          where: { idKategori_kodeProduk: { idKategori, kodeProduk } }
+        });
+        return tx.produk.create({
+          data: {
+            idKategori: finalIdKategori,
+            kodeProduk,
+            namaProduk: namaProduk !== undefined ? namaProduk : existing.namaProduk,
+            harga: harga !== undefined && harga !== null ? Number(harga) : existing.harga,
+            stok: finalStok,
+            statusStok: finalStatus,
+            kondisi: kondisi !== undefined ? kondisi : existing.kondisi
+          }
+        });
+      });
+    } else {
+      updated = await prisma.produk.update({
+        where: {
+          idKategori_kodeProduk: { idKategori, kodeProduk }
+        },
+        data: {
+          namaProduk: namaProduk !== undefined ? namaProduk : undefined,
+          harga: harga !== undefined && harga !== null ? Number(harga) : undefined,
+          stok: finalStok,
+          statusStok: finalStatus,
+          kondisi: kondisi !== undefined ? kondisi : undefined
+        }
+      });
+    }
+
+    res.json(updated);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE a product (PRODUK)
+app.delete("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idKategori, kodeProduk } = req.params;
+
+    const prod = await prisma.produk.findUnique({
+      where: {
+        idKategori_kodeProduk: { idKategori, kodeProduk }
+      }
+    });
+
+    if (!prod) {
+      res.status(404).json({ error: "Produk tidak ditemukan" });
+      return;
+    }
+
+    const deleted = await prisma.produk.delete({
+      where: {
+        idKategori_kodeProduk: { idKategori, kodeProduk }
+      }
+    });
+
+    res.json(deleted);
+  } catch (error) {
+    if (error.code === "P2003") {
+      res.status(400).json({
+        error: "Gagal menghapus produk. Produk sedang digunakan oleh transaksi pesanan yang aktif."
+      });
+    } else {
+      next(error);
+    }
   }
 });
 
