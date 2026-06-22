@@ -143,6 +143,13 @@
             <!-- Dynamic rows loaded from API -->
           </tbody>
         </table>
+        <!-- Pagination Footer -->
+        <div class="table-pagination-footer">
+          <span class="pagination-info">Menampilkan 0–0 dari 0 pesanan</span>
+          <div class="pagination-nav">
+            <!-- Dynamic pagination buttons -->
+          </div>
+        </div>
       </div>
 
     </section>
@@ -229,6 +236,8 @@
     let orders = [];
     let currentFilter = "Semua";
     let searchQuery = "";
+    let currentPage = 1;
+    const limit = 10;
 
     function openModal(id) {
       document.getElementById(id).classList.add("active");
@@ -320,6 +329,59 @@
       });
     }
 
+    function renderPaginationFooter(totalItems, startIndex, endIndex, totalPages) {
+      const infoSpan = document.querySelector(".pagination-info");
+      if (totalItems === 0) {
+        infoSpan.textContent = "Menampilkan 0–0 dari 0 pesanan";
+      } else {
+        infoSpan.textContent = `Menampilkan ${startIndex + 1}–${endIndex} dari ${totalItems} pesanan`;
+      }
+
+      const navWrapper = document.querySelector(".pagination-nav");
+      navWrapper.innerHTML = "";
+
+      // Previous button
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn-page";
+      prevBtn.textContent = "‹";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          filterAndRenderTable();
+        }
+      });
+      navWrapper.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        const pgBtn = document.createElement("button");
+        pgBtn.type = "button";
+        pgBtn.className = `btn-page ${i === currentPage ? "active" : ""}`;
+        pgBtn.textContent = i;
+        pgBtn.addEventListener("click", () => {
+          currentPage = i;
+          filterAndRenderTable();
+        });
+        navWrapper.appendChild(pgBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn-page";
+      nextBtn.textContent = "›";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          filterAndRenderTable();
+        }
+      });
+      navWrapper.appendChild(nextBtn);
+    }
+
     function filterAndRenderTable() {
       const tbody = document.getElementById("orders-table-body");
       tbody.innerHTML = "";
@@ -340,12 +402,22 @@
         });
       }
 
-      if (filtered.length === 0) {
+      const totalItems = filtered.length;
+      if (totalItems === 0) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-gray-light); padding: 24px;">Tidak ada data pesanan yang cocok</td></tr>`;
+        renderPaginationFooter(0, 0, 0, 0);
         return;
       }
 
-      filtered.forEach(order => {
+      const totalPages = Math.ceil(totalItems / limit);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * limit;
+      const endIndex = Math.min(startIndex + limit, totalItems);
+      const paginated = filtered.slice(startIndex, endIndex);
+
+      paginated.forEach(order => {
         const tr = document.createElement("tr");
 
         const formattedTotal = formatRupiah(order.totalHarga);
@@ -374,6 +446,8 @@
         `;
         tbody.appendChild(tr);
       });
+
+      renderPaginationFooter(totalItems, startIndex, endIndex, totalPages);
     }
 
     function viewOrderDetails(idUser, idPesanan) {
@@ -479,6 +553,7 @@
           tabs.forEach(t => t.classList.remove("active"));
           tab.classList.add("active");
           currentFilter = tab.getAttribute("data-status");
+          currentPage = 1;
           filterAndRenderTable();
         });
       });
@@ -486,6 +561,7 @@
       // 4. Search bar event setup
       document.getElementById("global-search").addEventListener("input", (e) => {
         searchQuery = e.target.value.toLowerCase().trim();
+        currentPage = 1;
         filterAndRenderTable();
       });
 

@@ -233,6 +233,13 @@
             </tr>
           </tbody>
         </table>
+        <!-- Pagination Footer -->
+        <div class="table-pagination-footer">
+          <span class="pagination-info">Menampilkan 0–0 dari 0 pelanggan</span>
+          <div class="pagination-nav">
+            <!-- Dynamic pagination buttons -->
+          </div>
+        </div>
       </div>
 
     </section>
@@ -283,6 +290,9 @@
 
   <script>
     let customersList = [];
+    let currentFilteredList = [];
+    let currentPage = 1;
+    const limit = 10;
 
     // Helper to format raw or JSON address safely
     function formatAddress(alamat) {
@@ -323,7 +333,8 @@
           return name.includes(searchQuery) || email.includes(searchQuery) || address.includes(searchQuery);
         });
 
-        renderTableRows(filtered);
+        currentFilteredList = filtered;
+        renderTableRows();
 
       } catch (error) {
         console.error("Gagal memuat data pelanggan:", error);
@@ -331,12 +342,68 @@
       }
     }
 
+    function renderPaginationFooter(totalItems, startIndex, endIndex, totalPages) {
+      const infoSpan = document.querySelector(".pagination-info");
+      if (totalItems === 0) {
+        infoSpan.textContent = "Menampilkan 0–0 dari 0 pelanggan";
+      } else {
+        infoSpan.textContent = `Menampilkan ${startIndex + 1}–${endIndex} dari ${totalItems} pelanggan`;
+      }
+
+      const navWrapper = document.querySelector(".pagination-nav");
+      navWrapper.innerHTML = "";
+
+      // Previous button
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn-page";
+      prevBtn.textContent = "‹";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTableRows();
+        }
+      });
+      navWrapper.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        const pgBtn = document.createElement("button");
+        pgBtn.type = "button";
+        pgBtn.className = `btn-page ${i === currentPage ? "active" : ""}`;
+        pgBtn.textContent = i;
+        pgBtn.addEventListener("click", () => {
+          currentPage = i;
+          renderTableRows();
+        });
+        navWrapper.appendChild(pgBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn-page";
+      nextBtn.textContent = "›";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTableRows();
+        }
+      });
+      navWrapper.appendChild(nextBtn);
+    }
+
     // Render table rows
-    function renderTableRows(list) {
+    function renderTableRows() {
       const tbody = document.getElementById("customer-table-body");
       tbody.innerHTML = "";
 
-      if (list.length === 0) {
+      const list = currentFilteredList;
+      const totalItems = list.length;
+
+      if (totalItems === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-gray-light);">
@@ -344,10 +411,19 @@
             </td>
           </tr>
         `;
+        renderPaginationFooter(0, 0, 0, 0);
         return;
       }
 
-      list.forEach(c => {
+      const totalPages = Math.ceil(totalItems / limit);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * limit;
+      const endIndex = Math.min(startIndex + limit, totalItems);
+      const paginated = list.slice(startIndex, endIndex);
+
+      paginated.forEach(c => {
         const tr = document.createElement("tr");
         const statusBadgeClass = c.statusUser === "Nonaktif" ? "badge-inactive" : "badge-active";
         const statusLabel = c.statusUser || "Aktif";
@@ -365,6 +441,8 @@
         `;
         tbody.appendChild(tr);
       });
+
+      renderPaginationFooter(totalItems, startIndex, endIndex, totalPages);
     }
 
     // Modal helpers
@@ -444,7 +522,9 @@
           const address = formatAddress(c.alamatPengiriman).toLowerCase();
           return name.includes(lowerQuery) || email.includes(lowerQuery) || address.includes(lowerQuery);
         });
-        renderTableRows(filtered);
+        currentFilteredList = filtered;
+        currentPage = 1;
+        renderTableRows();
       }
 
       customerSearch.addEventListener("input", (e) => {
