@@ -46,7 +46,7 @@
           <span>👥</span>
           <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
         </a>
-        <a href="#" class="nav-item">
+        <a href="../pesanan/index.html" class="nav-item">
           <span>🛍️</span>
           <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
         </a>
@@ -145,7 +145,6 @@
               <td class="customer-orders">3</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 2 -->
@@ -158,7 +157,6 @@
               <td class="customer-orders">2</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 3 -->
@@ -171,7 +169,6 @@
               <td class="customer-orders">1</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 4 -->
@@ -184,7 +181,6 @@
               <td class="customer-orders">1</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 5 -->
@@ -197,7 +193,6 @@
               <td class="customer-orders">2</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 6 -->
@@ -210,7 +205,6 @@
               <td class="customer-orders">1</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 7 -->
@@ -223,7 +217,6 @@
               <td class="customer-orders">1</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
             <!-- Row 8 -->
@@ -236,7 +229,6 @@
               <td class="customer-orders">0</td>
               <td class="action-buttons">
                 <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-                <button type="button" class="btn-action btn-edit" title="Edit">✏</button>
               </td>
             </tr>
           </tbody>
@@ -286,46 +278,6 @@
     </div>
   </div>
 
-  <!-- Edit Customer Modal -->
-  <div class="modal-overlay" id="edit-modal-overlay">
-    <div class="modal-container">
-      <header class="modal-header">
-        <h3 class="modal-title">Ubah Data Pelanggan</h3>
-        <button type="button" class="btn-close-modal" onclick="closeModal('edit-modal-overlay')">&times;</button>
-      </header>
-      <form id="edit-customer-form">
-        <input type="hidden" id="edit-cust-id">
-        <div class="modal-body">
-          <div class="form-group">
-            <label for="edit-cust-name-input" class="form-label">Nama Pelanggan</label>
-            <input type="text" id="edit-cust-name-input" class="form-input" required>
-          </div>
-          <div class="form-group">
-            <label for="edit-cust-email-input" class="form-label">Email</label>
-            <input type="email" id="edit-cust-email-input" class="form-input" required>
-          </div>
-          <div class="form-group">
-            <label for="edit-cust-status-input" class="form-label">Status Akun</label>
-            <select id="edit-cust-status-input" class="form-input" required>
-              <option value="Aktif">Aktif</option>
-              <option value="Nonaktif">Nonaktif</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="edit-cust-address-input" class="form-label">Alamat Pengiriman</label>
-            <textarea id="edit-cust-address-input" class="form-input"
-              placeholder="Masukkan alamat pengiriman"></textarea>
-          </div>
-        </div>
-        <footer class="modal-footer">
-          <button type="button" class="btn-modal btn-modal-cancel"
-            onclick="closeModal('edit-modal-overlay')">Batal</button>
-          <button type="submit" class="btn-modal btn-modal-submit">Simpan Perubahan</button>
-        </footer>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast Notification Wrapper -->
   <div class="toast" id="toast-notif">Data pelanggan berhasil diubah!</div>
 
@@ -340,21 +292,6 @@
         try {
           const obj = JSON.parse(trimmed);
           return `${obj.fullAddress || ""}, ${obj.district || ""}, ${obj.city || ""}, ${obj.province || ""} ${obj.postalCode || ""}`;
-        } catch (e) {
-          return alamat;
-        }
-      }
-      return alamat;
-    }
-
-    // Helper to extract plain address or return raw if JSON
-    function getAddressForForm(alamat) {
-      if (!alamat) return "";
-      const trimmed = alamat.trim();
-      if (trimmed.startsWith("{")) {
-        try {
-          const obj = JSON.parse(trimmed);
-          return obj.fullAddress || "";
         } catch (e) {
           return alamat;
         }
@@ -424,7 +361,6 @@
           <td class="customer-orders" style="text-align: center;">${c.count || 0}</td>
           <td class="action-buttons">
             <button type="button" class="btn-action btn-view" title="Detail" onclick="viewCustomer('${c.idUser}')">👁</button>
-            <button type="button" class="btn-action btn-edit" title="Edit" onclick="editCustomer('${c.idUser}')">✏</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -436,6 +372,7 @@
       document.getElementById(modalId).classList.add("active");
     }
 
+    // Close Modal Helper
     function closeModal(modalId) {
       document.getElementById(modalId).classList.remove("active");
     }
@@ -455,20 +392,6 @@
         document.getElementById("view-cust-address").textContent = formatAddress(c.alamatPengiriman);
 
         openModal("view-modal-overlay");
-      }
-    }
-
-    // Edit customer details modal loader
-    function editCustomer(idUser) {
-      const c = customersList.find(cust => cust.idUser === idUser);
-      if (c) {
-        document.getElementById("edit-cust-id").value = c.idUser;
-        document.getElementById("edit-cust-name-input").value = c.namaUser || "";
-        document.getElementById("edit-cust-email-input").value = c.email || "";
-        document.getElementById("edit-cust-status-input").value = c.statusUser === "Nonaktif" ? "Nonaktif" : "Aktif";
-        document.getElementById("edit-cust-address-input").value = getAddressForForm(c.alamatPengiriman);
-
-        openModal("edit-modal-overlay");
       }
     }
 
@@ -532,56 +455,6 @@
       globalSearch.addEventListener("input", (e) => {
         executeSearch(e.target.value);
         customerSearch.value = e.target.value;
-      });
-
-      // Submit changes for Edit customer form
-      document.getElementById("edit-customer-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const idUser = document.getElementById("edit-cust-id").value;
-        const namaUser = document.getElementById("edit-cust-name-input").value.trim();
-        const email = document.getElementById("edit-cust-email-input").value.trim();
-        const statusUser = document.getElementById("edit-cust-status-input").value;
-        const rawAddress = document.getElementById("edit-cust-address-input").value.trim();
-
-        // Let's preserve address schema: if it was JSON, keep it JSON format. If it wasn't, save as raw string
-        const oldCust = customersList.find(cust => cust.idUser === idUser);
-        let finalAddress = rawAddress;
-        if (oldCust && oldCust.alamatPengiriman && oldCust.alamatPengiriman.trim().startsWith("{")) {
-          try {
-            const oldObj = JSON.parse(oldCust.alamatPengiriman);
-            oldObj.fullAddress = rawAddress;
-            oldObj.recipientName = namaUser;
-            finalAddress = JSON.stringify(oldObj);
-          } catch (err) {
-            finalAddress = rawAddress;
-          }
-        }
-
-        try {
-          const res = await fetch(`/api/admin/customers/${idUser}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              namaUser,
-              email,
-              statusUser,
-              alamatPengiriman: finalAddress
-            })
-          });
-
-          const data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error || "Gagal mengubah data pelanggan");
-          }
-
-          closeModal("edit-modal-overlay");
-          showToast(`Data pelanggan "${namaUser}" berhasil diubah!`);
-          await loadCustomers();
-        } catch (err) {
-          showToast(err.message);
-        }
       });
     });
   </script>

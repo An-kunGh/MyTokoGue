@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Manajemen Pesanan</title>
+  <meta name="description" content="Halaman Manajemen Pesanan MyTokoGue.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo Brand Section -->
+      <div class="brand-section">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-title">MyTokoGue</span>
+          <span class="logo-subtitle">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+          <span>📊</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
+        </a>
+        <a href="../produk/index.html" class="nav-item">
+          <span>📦</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Produk</span>
+        </a>
+        <a href="../kategori/index.html" class="nav-item">
+          <span>🗂️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Kategori</span>
+        </a>
+        <a href="../pelanggan/index.html" class="nav-item">
+          <span>👥</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
+        </a>
+        <a href="index.html" class="nav-item active">
+          <span>🛍️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Profile Section -->
+    <div class="sidebar-footer">
+      <div class="user-profile-card">
+        <div class="user-avatar-circle" id="sidebar-initials">ZM</div>
+        <div class="user-card-info">
+          <span class="user-card-name" id="sidebar-username">M. Zaki</span>
+          <span class="user-card-role" id="sidebar-userrole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <main class="main-content">
+
+    <!-- Top Header Panel -->
+    <header class="header-panel">
+      <div class="header-left">
+        <h1 class="header-title">Manajemen Pesanan</h1>
+        <p class="header-subtitle">Pantau dan kelola semua transaksi</p>
+      </div>
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" class="search-input" placeholder="Cari...">
+        </div>
+        <!-- Profile badge -->
+        <div class="topbar-badge" id="topbar-avatar">ZM</div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <section class="page-body">
+
+      <!-- Stats Cards Row -->
+      <div class="stats-grid">
+        <!-- Stat Card 1 -->
+        <div class="stat-card">
+          <span class="stat-label">Total Pesanan</span>
+          <span class="stat-val" id="stat-total">8</span>
+        </div>
+        <!-- Stat Card 2 -->
+        <div class="stat-card">
+          <span class="stat-label">Diproses</span>
+          <span class="stat-val color-orders" id="stat-processed">3</span>
+        </div>
+        <!-- Stat Card 3 -->
+        <div class="stat-card">
+          <span class="stat-label">Dikirim</span>
+          <span class="stat-val color-shipping" id="stat-shipping">1</span>
+        </div>
+        <!-- Stat Card 4 -->
+        <div class="stat-card">
+          <span class="stat-label">Selesai</span>
+          <span class="stat-val color-active" id="stat-completed">1</span>
+        </div>
+      </div>
+
+      <!-- Action Panel / Filter Tabs Row -->
+      <div class="actions-bar">
+        <div class="filter-tabs-wrapper">
+          <button class="filter-tab active" data-status="Semua">Semua (8)</button>
+          <button class="filter-tab" data-status="Diproses">Diproses (3)</button>
+          <button class="filter-tab" data-status="Dikirim">Dikirim (1)</button>
+          <button class="filter-tab" data-status="Menunggu">Menunggu (1)</button>
+          <button class="filter-tab" data-status="Selesai">Selesai (1)</button>
+        </div>
+      </div>
+
+      <!-- Orders Table Container -->
+      <div class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th style="width: 110px;">ID Pesanan</th>
+              <th>Pelanggan</th>
+              <th>Total Harga</th>
+              <th>Ongkir</th>
+              <th>Status</th>
+              <th>Pembayaran</th>
+              <th>Tanggal</th>
+              <th style="width: 80px; text-align: center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <!-- Row 1 -->
+            <tr>
+              <td class="order-id">O001</td>
+              <td class="customer-name">Andi Saputra</td>
+              <td class="price-val">Rp 200.000</td>
+              <td class="shipping-val">Rp 15.000</td>
+              <td><span class="badge badge-processed">Diproses</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">17/04/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 2 -->
+            <tr>
+              <td class="order-id">O002</td>
+              <td class="customer-name">Budi Hartono</td>
+              <td class="price-val">Rp 95.000</td>
+              <td class="shipping-val">Rp 12.000</td>
+              <td><span class="badge badge-shipping">Dikirim</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">17/04/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 3 -->
+            <tr>
+              <td class="order-id">O003</td>
+              <td class="customer-name">Citra Lestari</td>
+              <td class="price-val">Rp 300.000</td>
+              <td class="shipping-val">Rp 18.000</td>
+              <td><span class="badge badge-waiting">Menunggu</span></td>
+              <td class="payment-status text-unpaid">Belum Bayar</td>
+              <td class="date-val">17/04/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 4 -->
+            <tr>
+              <td class="order-id">O004</td>
+              <td class="customer-name">Dinda Ayu</td>
+              <td class="price-val">Rp 175.000</td>
+              <td class="shipping-val">Rp 15.000</td>
+              <td><span class="badge badge-completed">Selesai</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">16/04/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 5 -->
+            <tr>
+              <td class="order-id">O005</td>
+              <td class="customer-name">Eko Pratama</td>
+              <td class="price-val">Rp 120.000</td>
+              <td class="shipping-val">Rp 10.000</td>
+              <td><span class="badge badge-processed">Diproses</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">17/04/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 6 -->
+            <tr>
+              <td class="order-id">O006</td>
+              <td class="customer-name">Farhan Maulana</td>
+              <td class="price-val">Rp 250.000</td>
+              <td class="shipping-val">Rp 15.000</td>
+              <td><span class="badge badge-shipping">Dikirim</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">01/05/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 7 -->
+            <tr>
+              <td class="order-id">O007</td>
+              <td class="customer-name">Gita Permata</td>
+              <td class="price-val">Rp 145.000</td>
+              <td class="shipping-val">Rp 12.000</td>
+              <td><span class="badge badge-waiting">Menunggu</span></td>
+              <td class="payment-status text-unpaid">Belum Bayar</td>
+              <td class="date-val">02/05/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+            <!-- Row 8 -->
+            <tr>
+              <td class="order-id">O008</td>
+              <td class="customer-name">Hendra Wijaya</td>
+              <td class="price-val">Rp 95.000</td>
+              <td class="shipping-val">Rp 10.000</td>
+              <td><span class="badge badge-processed">Diproses</span></td>
+              <td class="payment-status">Lunas</td>
+              <td class="date-val">02/05/2026</td>
+              <td class="action-buttons">
+                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load active session user details
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user && user.namaUser) {
+            document.getElementById("sidebar-username").textContent = user.namaUser;
+            const roleFormatted = user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : "Administrator";
+            document.getElementById("sidebar-userrole").textContent = roleFormatted;
+            const names = user.namaUser.trim().split(" ");
+            let initials = "";
+            if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+            if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+            if (initials) {
+              document.getElementById("sidebar-initials").textContent = initials;
+              document.getElementById("topbar-avatar").textContent = initials;
+            }
+          }
+        } catch (e) {
+          console.error("Session load error:", e);
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
