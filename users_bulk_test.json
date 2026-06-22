@@ -1,5 +1,13 @@
 [
   {
+    "namaUser": "Budi",
+    "email": "budi.hartono@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081398765432",
+    "alamatPengiriman": "{\"recipientName\":\"Budi Hartono\",\"phone\":\"081398765432\",\"province\":\"Jawa Tengah\",\"city\":\"Semarang\",\"district\":\"Semarang Tengah\",\"postalCode\":\"50134\",\"fullAddress\":\"Jl. Pemuda No. 12\"}"
+  },
+  {
     "namaUser": "Citra Lestari",
     "email": "citra.lestari@email.com",
     "password": "password123",
