@@ -1,13 +1,5 @@
 [
   {
-    "namaUser": "Andi Saputra",
-    "email": "andi.saputra@email.com",
-    "password": "password123",
-    "role": "pelanggan",
-    "noTelepon": "081234567890",
-    "alamatPengiriman": "{\"recipientName\":\"Andi Saputra\",\"phone\":\"081234567890\",\"province\":\"DKI Jakarta\",\"city\":\"Jakarta Selatan\",\"district\":\"Kebayoran Baru\",\"postalCode\":\"12110\",\"fullAddress\":\"Jl. Senopati No. 45\"}"
-  },
-  {
     "namaUser": "Budi Hartono",
     "email": "budi.hartono@email.com",
     "password": "password123",
