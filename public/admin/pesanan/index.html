@@ -21,7 +21,8 @@
     <div class="sidebar-top">
       <!-- Logo Brand Section -->
       <div class="brand-section">
-        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo"
+          style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
         <div class="logo-text-wrapper">
           <span class="logo-title">MyTokoGue</span>
           <span class="logo-subtitle">Belanja Online Terpercaya</span>
@@ -139,110 +140,7 @@
             </tr>
           </thead>
           <tbody id="orders-table-body">
-            <!-- Row 1 -->
-            <tr>
-              <td class="order-id">O001</td>
-              <td class="customer-name">Andi Saputra</td>
-              <td class="price-val">Rp 200.000</td>
-              <td class="shipping-val">Rp 15.000</td>
-              <td><span class="badge badge-processed">Diproses</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">17/04/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 2 -->
-            <tr>
-              <td class="order-id">O002</td>
-              <td class="customer-name">Budi Hartono</td>
-              <td class="price-val">Rp 95.000</td>
-              <td class="shipping-val">Rp 12.000</td>
-              <td><span class="badge badge-shipping">Dikirim</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">17/04/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 3 -->
-            <tr>
-              <td class="order-id">O003</td>
-              <td class="customer-name">Citra Lestari</td>
-              <td class="price-val">Rp 300.000</td>
-              <td class="shipping-val">Rp 18.000</td>
-              <td><span class="badge badge-waiting">Menunggu</span></td>
-              <td class="payment-status text-unpaid">Belum Bayar</td>
-              <td class="date-val">17/04/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 4 -->
-            <tr>
-              <td class="order-id">O004</td>
-              <td class="customer-name">Dinda Ayu</td>
-              <td class="price-val">Rp 175.000</td>
-              <td class="shipping-val">Rp 15.000</td>
-              <td><span class="badge badge-completed">Selesai</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">16/04/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 5 -->
-            <tr>
-              <td class="order-id">O005</td>
-              <td class="customer-name">Eko Pratama</td>
-              <td class="price-val">Rp 120.000</td>
-              <td class="shipping-val">Rp 10.000</td>
-              <td><span class="badge badge-processed">Diproses</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">17/04/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 6 -->
-            <tr>
-              <td class="order-id">O006</td>
-              <td class="customer-name">Farhan Maulana</td>
-              <td class="price-val">Rp 250.000</td>
-              <td class="shipping-val">Rp 15.000</td>
-              <td><span class="badge badge-shipping">Dikirim</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">01/05/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 7 -->
-            <tr>
-              <td class="order-id">O007</td>
-              <td class="customer-name">Gita Permata</td>
-              <td class="price-val">Rp 145.000</td>
-              <td class="shipping-val">Rp 12.000</td>
-              <td><span class="badge badge-waiting">Menunggu</span></td>
-              <td class="payment-status text-unpaid">Belum Bayar</td>
-              <td class="date-val">02/05/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
-            <!-- Row 8 -->
-            <tr>
-              <td class="order-id">O008</td>
-              <td class="customer-name">Hendra Wijaya</td>
-              <td class="price-val">Rp 95.000</td>
-              <td class="shipping-val">Rp 10.000</td>
-              <td><span class="badge badge-processed">Diproses</span></td>
-              <td class="payment-status">Lunas</td>
-              <td class="date-val">02/05/2026</td>
-              <td class="action-buttons">
-                <button type="button" class="btn-action btn-view" title="Detail">👁</button>
-              </td>
-            </tr>
+            <!-- Dynamic rows loaded from API -->
           </tbody>
         </table>
       </div>
@@ -250,9 +148,305 @@
     </section>
   </main>
 
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Status pesanan berhasil diperbarui!</div>
+
+  <!-- Order Details Modal -->
+  <div id="detail-modal-overlay" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Detail Pesanan</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('detail-modal-overlay')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Order & Customer Info Grid -->
+        <div class="order-info-section">
+          <div class="info-column">
+            <span class="info-label">ID Pesanan</span>
+            <span class="info-value" id="detail-order-id">-</span>
+            <span class="info-label" style="margin-top: 8px;">Tanggal Pesanan</span>
+            <span class="info-value" id="detail-order-date">-</span>
+          </div>
+          <div class="info-column">
+            <span class="info-label">Pelanggan</span>
+            <span class="info-value" id="detail-customer-name">-</span>
+            <span class="info-label" style="margin-top: 8px;">Kontak & Alamat</span>
+            <span class="info-value" id="detail-customer-contact">-</span>
+          </div>
+        </div>
+
+        <!-- Order Items List -->
+        <div>
+          <h4 class="items-list-title">Produk yang Dipesan</h4>
+          <table class="modal-items-table">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th style="text-align: right; width: 100px;">Harga Satuan</th>
+                <th style="text-align: center; width: 60px;">Jumlah</th>
+                <th style="text-align: right; width: 100px;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="detail-items-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Form Status and Payment Update -->
+        <form id="edit-order-form">
+          <input type="hidden" id="edit-order-id-user">
+          <input type="hidden" id="edit-order-id-pesanan">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="edit-order-status">Status Pesanan</label>
+              <select id="edit-order-status" class="form-input">
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Dikirim">Dikirim</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-order-payment">Status Pembayaran</label>
+              <select id="edit-order-payment" class="form-input">
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal btn-modal-cancel"
+          onclick="closeModal('detail-modal-overlay')">Batal</button>
+        <button type="submit" form="edit-order-form" class="btn-modal btn-modal-submit">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    let orders = [];
+    let currentFilter = "Semua";
+    let searchQuery = "";
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("active");
+      setTimeout(() => {
+        toast.classList.remove("active");
+      }, 3000);
+    }
+
+    function formatRupiah(amount) {
+      if (amount === undefined || amount === null) return "Rp 0";
+      return "Rp " + Number(amount).toLocaleString("id-ID", { minimumFractionDigits: 0 });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function parseAddress(alamat) {
+      if (!alamat) return "-";
+      try {
+        const addr = JSON.parse(alamat);
+        if (addr && typeof addr === "object") {
+          return `${escapeHtml(addr.recipientName || '')} (${escapeHtml(addr.phone || '')})<br>${escapeHtml(addr.fullAddress || '')}, ${escapeHtml(addr.district || '')}, ${escapeHtml(addr.city || '')}, ${escapeHtml(addr.province || '')} ${escapeHtml(addr.postalCode || '')}`;
+        }
+      } catch (e) {
+        // Not a JSON string
+      }
+      return escapeHtml(alamat);
+    }
+
+    async function loadData() {
+      try {
+        const response = await fetch("/api/admin/pesanan");
+        if (!response.ok) {
+          throw new Error("Gagal memuat data pesanan");
+        }
+        orders = await response.json();
+        updateStats();
+        filterAndRenderTable();
+      } catch (error) {
+        console.error(error);
+        showToast("Error: " + error.message);
+      }
+    }
+
+    function updateStats() {
+      const totalCount = orders.length;
+      const processedCount = orders.filter(o => o.statusPesanan === "Diproses").length;
+      const shippingCount = orders.filter(o => o.statusPesanan === "Dikirim").length;
+      const completedCount = orders.filter(o => o.statusPesanan === "Selesai").length;
+      const waitingCount = orders.filter(o => o.statusPesanan === "Menunggu").length;
+
+      document.getElementById("stat-total").textContent = totalCount;
+      document.getElementById("stat-processed").textContent = processedCount;
+      document.getElementById("stat-shipping").textContent = shippingCount;
+      document.getElementById("stat-completed").textContent = completedCount;
+
+      // Update Filter Tab labels
+      const tabs = document.querySelectorAll(".filter-tab");
+      tabs.forEach(tab => {
+        const status = tab.getAttribute("data-status");
+        if (status === "Semua") {
+          tab.textContent = `Semua (${totalCount})`;
+        } else if (status === "Diproses") {
+          tab.textContent = `Diproses (${processedCount})`;
+        } else if (status === "Dikirim") {
+          tab.textContent = `Dikirim (${shippingCount})`;
+        } else if (status === "Menunggu") {
+          tab.textContent = `Menunggu (${waitingCount})`;
+        } else if (status === "Selesai") {
+          tab.textContent = `Selesai (${completedCount})`;
+        }
+      });
+    }
+
+    function filterAndRenderTable() {
+      const tbody = document.getElementById("orders-table-body");
+      tbody.innerHTML = "";
+
+      let filtered = orders;
+
+      // Apply status filter
+      if (currentFilter !== "Semua") {
+        filtered = filtered.filter(o => o.statusPesanan === currentFilter);
+      }
+
+      // Apply search query filter
+      if (searchQuery) {
+        filtered = filtered.filter(o => {
+          const matchId = o.idPesanan.toLowerCase().includes(searchQuery);
+          const matchUser = (o.user?.namaUser || "").toLowerCase().includes(searchQuery);
+          return matchId || matchUser;
+        });
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-gray-light); padding: 24px;">Tidak ada data pesanan yang cocok</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(order => {
+        const tr = document.createElement("tr");
+
+        const formattedTotal = formatRupiah(order.totalHarga);
+        const formattedOngkir = formatRupiah(order.ongkir);
+        const dateObj = new Date(order.tanggalPesanan);
+        const formattedDate = dateObj.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+        let badgeClass = "badge-waiting";
+        if (order.statusPesanan === "Diproses") badgeClass = "badge-processed";
+        else if (order.statusPesanan === "Dikirim") badgeClass = "badge-shipping";
+        else if (order.statusPesanan === "Selesai") badgeClass = "badge-completed";
+
+        let paymentClass = order.statusPembayaran === "Belum Bayar" ? "text-unpaid" : "";
+
+        tr.innerHTML = `
+          <td class="order-id">${order.idPesanan}</td>
+          <td class="customer-name">${escapeHtml(order.user?.namaUser || 'Tamu')}</td>
+          <td class="price-val">${formattedTotal}</td>
+          <td class="shipping-val">${formattedOngkir}</td>
+          <td><span class="badge ${badgeClass}">${order.statusPesanan}</span></td>
+          <td class="payment-status ${paymentClass}">${order.statusPembayaran}</td>
+          <td class="date-val">${formattedDate}</td>
+          <td class="action-buttons">
+            <button type="button" class="btn-action btn-view" title="Detail" onclick="viewOrderDetails('${order.idUser}', '${order.idPesanan}')">👁</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function viewOrderDetails(idUser, idPesanan) {
+      const order = orders.find(o => o.idUser === idUser && o.idPesanan === idPesanan);
+      if (!order) return;
+
+      document.getElementById("detail-order-id").textContent = order.idPesanan;
+      document.getElementById("detail-order-date").textContent = new Date(order.tanggalPesanan).toLocaleString("id-ID");
+      document.getElementById("detail-customer-name").textContent = order.user?.namaUser || '-';
+      document.getElementById("detail-customer-contact").innerHTML = `
+        <strong>Email:</strong> ${escapeHtml(order.user?.email || '-')}<br>
+        <strong>Telepon:</strong> ${escapeHtml(order.user?.noTelepon || '-')}<br>
+        <strong>Alamat Kirim:</strong><br>
+        ${parseAddress(order.user?.alamatPengiriman)}
+      `;
+
+      // Render items
+      const itemsBody = document.getElementById("detail-items-body");
+      itemsBody.innerHTML = "";
+
+      let subtotalSum = 0;
+      if (order.detailPesanan && order.detailPesanan.length > 0) {
+        order.detailPesanan.forEach(item => {
+          const subtotal = Number(item.hargaPerProduk) * item.jumlah;
+          subtotalSum += subtotal;
+
+          const itemRow = document.createElement("tr");
+          itemRow.innerHTML = `
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(item.produk?.namaProduk || item.kodeProduk)}</div>
+              <div style="font-size: 10px; color: var(--text-gray-light);">Kode: ${item.kodeProduk} | Kat: ${item.idKategori}</div>
+            </td>
+            <td style="text-align: right;">${formatRupiah(item.hargaPerProduk)}</td>
+            <td style="text-align: center;">${item.jumlah}</td>
+            <td style="text-align: right; font-weight: 600;">${formatRupiah(subtotal)}</td>
+          `;
+          itemsBody.appendChild(itemRow);
+        });
+      }
+
+      // Add summary row for subtotal, shipping, and total
+      const subtotalRow = document.createElement("tr");
+      subtotalRow.innerHTML = `
+        <td colspan="3" style="text-align: right; font-weight: 600; background: #F8FAFC;">Subtotal Produk:</td>
+        <td style="text-align: right; font-weight: 600; background: #F8FAFC;">${formatRupiah(subtotalSum)}</td>
+      `;
+      itemsBody.appendChild(subtotalRow);
+
+      const ongkirRow = document.createElement("tr");
+      ongkirRow.innerHTML = `
+        <td colspan="3" style="text-align: right; font-weight: 600; background: #F8FAFC;">Ongkos Kirim:</td>
+        <td style="text-align: right; font-weight: 600; background: #F8FAFC;">${formatRupiah(order.ongkir)}</td>
+      `;
+      itemsBody.appendChild(ongkirRow);
+
+      const totalRow = document.createElement("tr");
+      totalRow.innerHTML = `
+        <td colspan="3" style="text-align: right; font-weight: 700; color: var(--medium-teal); background: #F0FDFA;">Total Akhir:</td>
+        <td style="text-align: right; font-weight: 700; color: var(--medium-teal); background: #F0FDFA;">${formatRupiah(order.totalHarga)}</td>
+      `;
+      itemsBody.appendChild(totalRow);
+
+      // Set forms inputs
+      document.getElementById("edit-order-id-user").value = order.idUser;
+      document.getElementById("edit-order-id-pesanan").value = order.idPesanan;
+      document.getElementById("edit-order-status").value = order.statusPesanan;
+      document.getElementById("edit-order-payment").value = order.statusPembayaran;
+
+      openModal("detail-modal-overlay");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      // Load active session user details
+      // 1. Session user info
       const savedUser = localStorage.getItem("user");
       if (savedUser) {
         try {
@@ -274,6 +468,58 @@
           console.error("Session load error:", e);
         }
       }
+
+      // 2. Fetch and Load initial orders
+      loadData();
+
+      // 3. Filter tabs event setup
+      const tabs = document.querySelectorAll(".filter-tab");
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          currentFilter = tab.getAttribute("data-status");
+          filterAndRenderTable();
+        });
+      });
+
+      // 4. Search bar event setup
+      document.getElementById("global-search").addEventListener("input", (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        filterAndRenderTable();
+      });
+
+      // 5. Save order updates form setup
+      document.getElementById("edit-order-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const idUser = document.getElementById("edit-order-id-user").value;
+        const idPesanan = document.getElementById("edit-order-id-pesanan").value;
+        const statusPesanan = document.getElementById("edit-order-status").value;
+        const statusPembayaran = document.getElementById("edit-order-payment").value;
+
+        try {
+          const response = await fetch(`/api/admin/pesanan/${idUser}/${idPesanan}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ statusPesanan, statusPembayaran })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Gagal memperbarui status pesanan");
+          }
+
+          closeModal("detail-modal-overlay");
+          showToast("Status pesanan berhasil diperbarui!");
+          await loadData();
+        } catch (error) {
+          console.error(error);
+          showToast(error.message);
+        }
+      });
     });
   </script>
 </body>

@@ -1,0 +1,417 @@
+[
+  {
+    "idUser": "P0001",
+    "ongkir": 15000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T08:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 2 },
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0001",
+    "ongkir": 12000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T08:30:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0002",
+    "ongkir": 10000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T09:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0002",
+    "ongkir": 15000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-21T10:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0003",
+    "ongkir": 15000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T10:15:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0003", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0003",
+    "ongkir": 10000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T11:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0004",
+    "ongkir": 20000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T11:30:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0004",
+    "ongkir": 12000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-21T12:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 3 }
+    ]
+  },
+  {
+    "idUser": "P0005",
+    "ongkir": 15000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T12:15:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0021", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0005",
+    "ongkir": 10000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T12:45:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0006",
+    "ongkir": 18000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T13:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0006",
+    "ongkir": 15000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-20T14:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 2 }
+    ]
+  },
+  {
+    "idUser": "P0007",
+    "ongkir": 12000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T14:15:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0007",
+    "ongkir": 10000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T14:45:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0008",
+    "ongkir": 15000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T15:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0021", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0008",
+    "ongkir": 12000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-20T15:30:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 4 }
+    ]
+  },
+  {
+    "idUser": "P0009",
+    "ongkir": 10000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T16:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0009",
+    "ongkir": 15000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T16:30:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0010",
+    "ongkir": 12000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T17:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0010",
+    "ongkir": 10000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-19T10:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0011",
+    "ongkir": 15000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T17:15:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0003", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0011",
+    "ongkir": 12000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T17:45:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 2 }
+    ]
+  },
+  {
+    "idUser": "P0012",
+    "ongkir": 10000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T18:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0012",
+    "ongkir": 15000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-19T11:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0013",
+    "ongkir": 12000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T18:15:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 3 }
+    ]
+  },
+  {
+    "idUser": "P0013",
+    "ongkir": 10000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T18:30:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0014",
+    "ongkir": 15000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T18:45:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0021", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0014",
+    "ongkir": 12000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-18T10:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0015",
+    "ongkir": 10000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T19:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0015",
+    "ongkir": 15000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T19:15:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 2 },
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0016",
+    "ongkir": 12000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T19:30:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0016",
+    "ongkir": 10000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-18T11:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0021", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0017",
+    "ongkir": 15000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T19:45:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0017",
+    "ongkir": 12000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T20:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0018",
+    "ongkir": 10000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T20:15:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0007", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0018",
+    "ongkir": 15000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-17T10:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 2 }
+    ]
+  },
+  {
+    "idUser": "P0019",
+    "ongkir": 12000,
+    "statusPesanan": "Diproses",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T20:30:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0003", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0019",
+    "ongkir": 10000,
+    "statusPesanan": "Menunggu",
+    "statusPembayaran": "Belum Bayar",
+    "tanggalPesanan": "2026-06-22T20:45:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0008", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0020",
+    "ongkir": 15000,
+    "statusPesanan": "Dikirim",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-22T21:00:00.000Z",
+    "items": [
+      { "idKategori": "K0001", "kodeProduk": "P0005", "jumlah": 1 },
+      { "idKategori": "K0002", "kodeProduk": "P0006", "jumlah": 1 }
+    ]
+  },
+  {
+    "idUser": "P0020",
+    "ongkir": 12000,
+    "statusPesanan": "Selesai",
+    "statusPembayaran": "Lunas",
+    "tanggalPesanan": "2026-06-17T11:00:00.000Z",
+    "items": [
+      { "idKategori": "K0002", "kodeProduk": "P0009", "jumlah": 1 }
+    ]
+  }
+]

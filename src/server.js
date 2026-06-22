@@ -1132,6 +1132,85 @@ app.delete("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   }
 });
 
+// GET all orders for Admin (PESANAN)
+app.get("/api/admin/pesanan", async (req, res, next) => {
+  try {
+    const pesanan = await prisma.pesanan.findMany({
+      include: {
+        user: {
+          select: {
+            idUser: true,
+            namaUser: true,
+            email: true,
+            noTelepon: true,
+            alamatPengiriman: true,
+          }
+        },
+        detailPesanan: {
+          include: {
+            produk: true,
+          },
+        },
+      },
+      orderBy: {
+        tanggalPesanan: "desc",
+      },
+    });
+    res.json(pesanan);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update order status for Admin (PESANAN)
+app.put("/api/admin/pesanan/:idUser/:idPesanan", async (req, res, next) => {
+  try {
+    const { idUser, idPesanan } = req.params;
+    const { statusPesanan, statusPembayaran } = req.body;
+
+    const orderExists = await prisma.pesanan.findUnique({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan },
+      },
+    });
+
+    if (!orderExists) {
+      res.status(404).json({ error: `Pesanan tidak ditemukan` });
+      return;
+    }
+
+    const updated = await prisma.pesanan.update({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan },
+      },
+      data: {
+        statusPesanan: statusPesanan !== undefined ? statusPesanan : undefined,
+        statusPembayaran: statusPembayaran !== undefined ? statusPembayaran : undefined,
+      },
+      include: {
+        user: {
+          select: {
+            idUser: true,
+            namaUser: true,
+            email: true,
+            noTelepon: true,
+            alamatPengiriman: true,
+          }
+        },
+        detailPesanan: {
+          include: {
+            produk: true,
+          },
+        },
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET orders for a specific user (PESANAN)
 app.get("/api/pesanan/:idUser", async (req, res, next) => {
   try {
@@ -1164,6 +1243,161 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
 // POST a new order/cart (PESANAN & DETAIL_PESANAN)
 app.post("/api/pesanan", async (req, res, next) => {
   try {
+    // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
+    if (Array.isArray(req.body)) {
+      const userNextIdMap = {};
+      const getNextIdForUser = async (idUser) => {
+        if (userNextIdMap[idUser] === undefined) {
+          const maxPesanan = await prisma.pesanan.findFirst({
+            where: { idUser },
+            orderBy: { idPesanan: "desc" },
+          });
+          userNextIdMap[idUser] = maxPesanan ? maxPesanan.idPesanan : null;
+        }
+        userNextIdMap[idUser] = generateNextId(userNextIdMap[idUser], "PSN", 4);
+        return userNextIdMap[idUser];
+      };
+
+      const ordersToCreate = [];
+      const detailsToCreate = [];
+      const stockDecrements = [];
+
+      for (let index = 0; index < req.body.length; index++) {
+        const orderData = req.body[index];
+        const { idUser, idDiskon, ongkir, items, statusPesanan, statusPembayaran, tanggalPesanan } = orderData;
+
+        if (!idUser) {
+          res.status(400).json({ error: `idUser is required for order at index ${index}` });
+          return;
+        }
+
+        const userExists = await prisma.user.findUnique({
+          where: { idUser },
+        });
+        if (!userExists) {
+          res.status(404).json({ error: `User with ID '${idUser}' not found for order at index ${index}` });
+          return;
+        }
+
+        if (!Array.isArray(items) || items.length === 0) {
+          res.status(400).json({ error: `items must be a non-empty array for order at index ${index}` });
+          return;
+        }
+
+        let calculatedTotal = 0;
+        let currentDetailId = null;
+
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const { idKategori, kodeProduk, jumlah } = item;
+
+          if (!idKategori || !kodeProduk || !jumlah || jumlah <= 0) {
+            res.status(400).json({
+              error: `Each item must have idKategori, kodeProduk, and a positive jumlah (order index ${index}, item index ${i})`
+            });
+            return;
+          }
+
+          const product = await prisma.produk.findUnique({
+            where: {
+              idKategori_kodeProduk: { idKategori, kodeProduk }
+            }
+          });
+
+          if (!product) {
+            res.status(404).json({
+              error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (order index ${index}, item index ${i})`
+            });
+            return;
+          }
+
+          if (product.stok < jumlah) {
+            res.status(400).json({
+              error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (order index ${index}, item index ${i})`
+            });
+            return;
+          }
+
+          const itemTotal = Number(product.harga) * jumlah;
+          calculatedTotal += itemTotal;
+
+          currentDetailId = generateNextId(currentDetailId, "DET", 4);
+
+          detailsToCreate.push({
+            idUser,
+            idKategori,
+            kodeProduk,
+            idDetail: currentDetailId,
+            jumlah: Number(jumlah),
+            hargaPerProduk: product.harga
+          });
+
+          stockDecrements.push({
+            idKategori,
+            kodeProduk,
+            jumlah: Number(jumlah)
+          });
+        }
+
+        const nextIdPesanan = await getNextIdForUser(idUser);
+        const finalTotal = calculatedTotal;
+        const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+
+        ordersToCreate.push({
+          idUser,
+          idPesanan: nextIdPesanan,
+          idDiskon: idDiskon || null,
+          totalHarga: finalTotal,
+          ongkir: finalOngkir,
+          statusPesanan: statusPesanan || "Diproses",
+          statusPembayaran: statusPembayaran || "Belum Bayar",
+          tanggalPesanan: tanggalPesanan ? new Date(tanggalPesanan) : new Date()
+        });
+
+        // Map the details' idPesanan to the generated one
+        const startIdx = detailsToCreate.length - items.length;
+        for (let k = startIdx; k < detailsToCreate.length; k++) {
+          detailsToCreate[k].idPesanan = nextIdPesanan;
+        }
+      }
+
+      // Execute transaction for bulk insert
+      await prisma.$transaction([
+        ...ordersToCreate.map(order => prisma.pesanan.create({ data: order })),
+        prisma.detailPesanan.createMany({ data: detailsToCreate }),
+        ...stockDecrements.map(item => prisma.produk.update({
+          where: {
+            idKategori_kodeProduk: { idKategori: item.idKategori, kodeProduk: item.kodeProduk }
+          },
+          data: {
+            stok: {
+              decrement: item.jumlah
+            }
+          }
+        }))
+      ]);
+
+      // Stock clamp & update statusStok
+      await prisma.produk.updateMany({
+        where: {
+          stok: {
+            lte: 0
+          }
+        },
+        data: {
+          stok: 0,
+          statusStok: "Habis"
+        }
+      });
+
+      res.status(201).json({
+        message: "Bulk orders successfully created",
+        count: ordersToCreate.length
+      });
+      return;
+    }
+
+    // B. JIKA REQUEST BERUPA SINGLE OBJECT
     const { idUser, idDiskon, ongkir, items } = req.body;
 
     if (!idUser) {

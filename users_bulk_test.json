@@ -1,0 +1,162 @@
+[
+  {
+    "namaUser": "Andi Saputra",
+    "email": "andi.saputra@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081234567890",
+    "alamatPengiriman": "{\"recipientName\":\"Andi Saputra\",\"phone\":\"081234567890\",\"province\":\"DKI Jakarta\",\"city\":\"Jakarta Selatan\",\"district\":\"Kebayoran Baru\",\"postalCode\":\"12110\",\"fullAddress\":\"Jl. Senopati No. 45\"}"
+  },
+  {
+    "namaUser": "Budi Hartono",
+    "email": "budi.hartono@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081398765432",
+    "alamatPengiriman": "{\"recipientName\":\"Budi Hartono\",\"phone\":\"081398765432\",\"province\":\"Jawa Tengah\",\"city\":\"Semarang\",\"district\":\"Semarang Tengah\",\"postalCode\":\"50134\",\"fullAddress\":\"Jl. Pemuda No. 12\"}"
+  },
+  {
+    "namaUser": "Citra Lestari",
+    "email": "citra.lestari@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081928374650",
+    "alamatPengiriman": "{\"recipientName\":\"Citra Lestari\",\"phone\":\"081928374650\",\"province\":\"Jawa Barat\",\"city\":\"Bandung\",\"district\":\"Coblong\",\"postalCode\":\"40135\",\"fullAddress\":\"Jl. Dago No. 102\"}"
+  },
+  {
+    "namaUser": "Dewi Sartika",
+    "email": "dewi.sartika@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081122334455",
+    "alamatPengiriman": "{\"recipientName\":\"Dewi Sartika\",\"phone\":\"081122334455\",\"province\":\"Jawa Timur\",\"city\":\"Surabaya\",\"district\":\"Gubeng\",\"postalCode\":\"60281\",\"fullAddress\":\"Jl. Kertajaya Indah No. 8\"}"
+  },
+  {
+    "namaUser": "Eko Prasetyo",
+    "email": "eko.prasetyo@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "085299887766",
+    "alamatPengiriman": "{\"recipientName\":\"Eko Prasetyo\",\"phone\":\"085299887766\",\"province\":\"D.I. Yogyakarta\",\"city\":\"Yogyakarta\",\"district\":\"Danurejan\",\"postalCode\":\"55211\",\"fullAddress\":\"Jl. Malioboro No. 67\"}"
+  },
+  {
+    "namaUser": "Fajar Nugraha",
+    "email": "fajar.nugraha@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "085711223344",
+    "alamatPengiriman": "{\"recipientName\":\"Fajar Nugraha\",\"phone\":\"085711223344\",\"province\":\"Banten\",\"city\":\"Tangerang\",\"district\":\"Serpong\",\"postalCode\":\"15310\",\"fullAddress\":\"Ruko Gading Serpong Blok A No. 12\"}"
+  },
+  {
+    "namaUser": "Gita Gutawa",
+    "email": "gita.gutawa@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "087788990011",
+    "alamatPengiriman": "{\"recipientName\":\"Gita Gutawa\",\"phone\":\"087788990011\",\"province\":\"DKI Jakarta\",\"city\":\"Jakarta Pusat\",\"district\":\"Menteng\",\"postalCode\":\"10310\",\"fullAddress\":\"Jl. Cikini Raya No. 89\"}"
+  },
+  {
+    "namaUser": "Hendra Wijaya",
+    "email": "hendra.wijaya@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "089988776655",
+    "alamatPengiriman": "{\"recipientName\":\"Hendra Wijaya\",\"phone\":\"089988776655\",\"province\":\"Sumatera Utara\",\"city\":\"Medan\",\"district\":\"Medan Baru\",\"postalCode\":\"20153\",\"fullAddress\":\"Jl. Padang Bulan No. 4\"}"
+  },
+  {
+    "namaUser": "Indah Permatasari",
+    "email": "indah.permatasari@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081299887766",
+    "alamatPengiriman": "{\"recipientName\":\"Indah Permatasari\",\"phone\":\"081299887766\",\"province\":\"Sulawesi Selatan\",\"city\":\"Makassar\",\"district\":\"Panakkukang\",\"postalCode\":\"90231\",\"fullAddress\":\"Jl. Boulevard No. 18\"}"
+  },
+  {
+    "namaUser": "Joko Widodo",
+    "email": "joko.widodo@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081377889900",
+    "alamatPengiriman": "{\"recipientName\":\"Joko Widodo\",\"phone\":\"081377889900\",\"province\":\"Jawa Tengah\",\"city\":\"Solo\",\"district\":\"Laweyan\",\"postalCode\":\"57141\",\"fullAddress\":\"Jl. Slamet Riyadi No. 200\"}"
+  },
+  {
+    "namaUser": "Kartika Putri",
+    "email": "kartika.putri@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "085311223344",
+    "alamatPengiriman": "{\"recipientName\":\"Kartika Putri\",\"phone\":\"085311223344\",\"province\":\"Bali\",\"city\":\"Denpasar\",\"district\":\"Denpasar Barat\",\"postalCode\":\"80119\",\"fullAddress\":\"Jl. Teuku Umar No. 15\"}"
+  },
+  {
+    "namaUser": "Lukman Hakim",
+    "email": "lukman.hakim@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "087811223344",
+    "alamatPengiriman": "{\"recipientName\":\"Lukman Hakim\",\"phone\":\"087811223344\",\"province\":\"Riau\",\"city\":\"Pekanbaru\",\"district\":\"Tampan\",\"postalCode\":\"28293\",\"fullAddress\":\"Jl. H.R. Subrantas No. 42\"}"
+  },
+  {
+    "namaUser": "Mega Utami",
+    "email": "mega.utami@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081211223344",
+    "alamatPengiriman": "{\"recipientName\":\"Mega Utami\",\"phone\":\"081211223344\",\"province\":\"Sumatera Barat\",\"city\":\"Padang\",\"district\":\"Padang Barat\",\"postalCode\":\"25115\",\"fullAddress\":\"Jl. Ahmad Yani No. 5\"}"
+  },
+  {
+    "namaUser": "Naufal Abdi",
+    "email": "naufal.abdi@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081311223344",
+    "alamatPengiriman": "{\"recipientName\":\"Naufal Abdi\",\"phone\":\"081311223344\",\"province\":\"Kalimantan Timur\",\"city\":\"Samarinda\",\"district\":\"Samarinda Ulu\",\"postalCode\":\"75123\",\"fullAddress\":\"Jl. M. Yamin No. 19\"}"
+  },
+  {
+    "namaUser": "Olivia Sandra",
+    "email": "olivia.sandra@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081911223344",
+    "alamatPengiriman": "{\"recipientName\":\"Olivia Sandra\",\"phone\":\"081911223344\",\"province\":\"Sulawesi Utara\",\"city\":\"Manado\",\"district\":\"Wanea\",\"postalCode\":\"95117\",\"fullAddress\":\"Jl. Sam Ratulangi No. 142\"}"
+  },
+  {
+    "namaUser": "Prabowo Subianto",
+    "email": "prabowo.subianto@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081199887766",
+    "alamatPengiriman": "{\"recipientName\":\"Prabowo Subianto\",\"phone\":\"081199887766\",\"province\":\"Jawa Barat\",\"city\":\"Bogor\",\"district\":\"Babakan Madang\",\"postalCode\":\"16810\",\"fullAddress\":\"Hambalang No. 1\"}"
+  },
+  {
+    "namaUser": "Rian Adi",
+    "email": "rian.adi@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "085211223344",
+    "alamatPengiriman": "{\"recipientName\":\"Rian Adi\",\"phone\":\"085211223344\",\"province\":\"Kalimantan Barat\",\"city\":\"Pontianak\",\"district\":\"Pontianak Selatan\",\"postalCode\":\"78121\",\"fullAddress\":\"Jl. Gajah Mada No. 88\"}"
+  },
+  {
+    "namaUser": "Siti Aminah",
+    "email": "siti.aminah@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "085799887766",
+    "alamatPengiriman": "{\"recipientName\":\"Siti Aminah\",\"phone\":\"085799887766\",\"province\":\"Nusa Tenggara Barat\",\"city\":\"Mataram\",\"district\":\"Ampenan\",\"postalCode\":\"83111\",\"fullAddress\":\"Jl. Saleh Sungkar No. 25\"}"
+  },
+  {
+    "namaUser": "Taufik Hidayat",
+    "email": "taufik.hidayat@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "087711223344",
+    "alamatPengiriman": "{\"recipientName\":\"Taufik Hidayat\",\"phone\":\"087711223344\",\"province\":\"DKI Jakarta\",\"city\":\"Jakarta Timur\",\"district\":\"Cipayung\",\"postalCode\":\"13840\",\"fullAddress\":\"Jl. Raya Hankam No. 7\"}"
+  },
+  {
+    "namaUser": "Utami Lestari",
+    "email": "utami.lestari@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "089911223344",
+    "alamatPengiriman": "{\"recipientName\":\"Utami Lestari\",\"phone\":\"089911223344\",\"province\":\"Sumatera Selatan\",\"city\":\"Palembang\",\"district\":\"Ilir Barat I\",\"postalCode\":\"30137\",\"fullAddress\":\"Jl. Demang Lebar Daun No. 3A\"}"
+  }
+]
