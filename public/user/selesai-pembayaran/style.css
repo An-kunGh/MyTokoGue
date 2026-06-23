@@ -609,6 +609,7 @@ body {
   justify-content: center;
   align-items: center;
   gap: 8px;
+  text-decoration: none;
 }
 
 .action-primary {

@@ -124,20 +124,6 @@ function updatePage(order) {
 }
 
 function setupActions(order) {
-  if (orderDetailButton) {
-    orderDetailButton.addEventListener("click", () => {
-      alert(
-        `Detail pesanan ${order.idPesanan} akan ditampilkan di halaman berikutnya.`,
-      );
-    });
-  }
-
-  if (continueShoppingButton) {
-    continueShoppingButton.addEventListener("click", () => {
-      window.location.href = "/";
-    });
-  }
-
   if (orderIdCopyButton) {
     orderIdCopyButton.addEventListener("click", async () => {
       try {
