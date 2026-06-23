@@ -1639,7 +1639,7 @@ app.post("/api/pesanan", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const orderData = req.body[index];
-        const { idUser, idDiskon, ongkir, items, statusPesanan, statusPembayaran, tanggalPesanan } = orderData;
+        const { idUser, ongkir, diskon, items, statusPesanan, statusPembayaran, tanggalPesanan } = orderData;
 
         if (!idUser) {
           res.status(400).json({ error: `idUser is required for order at index ${index}` });
@@ -1715,13 +1715,12 @@ app.post("/api/pesanan", async (req, res, next) => {
         }
 
         const nextIdPesanan = await getNextIdForUser(idUser);
-        const finalTotal = calculatedTotal;
+        const finalTotal = Math.max(0, calculatedTotal - Number(diskon || 0));
         const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
 
         ordersToCreate.push({
           idUser,
           idPesanan: nextIdPesanan,
-          idDiskon: idDiskon || null,
           totalHarga: finalTotal,
           ongkir: finalOngkir,
           statusPesanan: statusPesanan || "Diproses",
@@ -1773,7 +1772,7 @@ app.post("/api/pesanan", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idUser, idDiskon, ongkir, items } = req.body;
+    const { idUser, ongkir, diskon, items } = req.body;
 
     if (!idUser) {
       res.status(400).json({ error: "idUser is required" });
@@ -1852,7 +1851,7 @@ app.post("/api/pesanan", async (req, res, next) => {
     const lastId = maxPesanan ? maxPesanan.idPesanan : null;
     const nextIdPesanan = generateNextId(lastId, "PSN", 4);
 
-    const finalTotal = calculatedTotal;
+    const finalTotal = Math.max(0, calculatedTotal - Number(diskon || 0));
     const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
 
     // Run inside database transaction to ensure atomicity
@@ -1862,7 +1861,6 @@ app.post("/api/pesanan", async (req, res, next) => {
         data: {
           idUser,
           idPesanan: nextIdPesanan,
-          idDiskon: idDiskon || null,
           totalHarga: finalTotal,
           ongkir: finalOngkir,
           statusPesanan: "Diproses",

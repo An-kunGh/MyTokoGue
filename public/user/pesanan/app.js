@@ -204,7 +204,6 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="order-price-breakdown">
               <span>Subtotal: ${formatRupiah(subtotal)}</span>
               <span>Ongkos Kirim: ${formatRupiah(order.ongkir)}</span>
-              ${order.idDiskon ? `<span>Diskon (Loyalti): -${formatRupiah(subtotal * 0.1)}</span>` : ""}
             </div>
             <div class="order-total-block">
               <span class="total-label">Total Belanja</span>

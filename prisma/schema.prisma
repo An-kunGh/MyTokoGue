@@ -49,9 +49,6 @@ model User {
 model Pesanan {
   idUser               String          @map("ID_USER") @db.VarChar(50)
   idPesanan            String          @map("ID_PESANAN") @db.VarChar(50)
-  disIdUser            String?         @map("DIS_ID_USER") @db.VarChar(50)
-  disIdPesanan         String?         @map("DIS_ID_PESANAN") @db.VarChar(50)
-  idDiskon             String?         @map("ID_DISKON") @db.VarChar(50)
   totalHarga           Decimal?        @map("TOTAL_HARGA") @db.Decimal(10, 2)
   ongkir               Decimal?        @map("ONGKIR") @db.Decimal(10, 2)
   statusPesanan        String?         @map("STATUS_PESANAN") @db.VarChar(20)

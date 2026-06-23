@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   // DOM Elements
   const placeOrderBtn = document.querySelector(".place-order-btn");
   const changeBtn = document.querySelector(".change-btn");
+  const promoInput = document.getElementById("promoInput");
+  const applyPromoBtn = document.getElementById("applyPromoBtn");
+  const promoFeedback = document.getElementById("promoFeedback");
 
   // Load active user from localStorage
   const savedUser = localStorage.getItem("user");
@@ -220,6 +223,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  let appliedPromo = null;
+
   // Calculate Subtotal, Ongkir, Diskon, and Total
   function calculateTotals() {
     subtotal = checkoutItems.reduce((sum, item) => sum + (item.harga * item.jumlah), 0);
@@ -227,16 +232,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     const activeExpeditionRadio = document.querySelector('input[name="expedition"]:checked');
     ongkir = activeExpeditionRadio ? parseInt(activeExpeditionRadio.value, 10) : 0;
 
-    // Diskon is 0 by default unless logic exists
+    // Hitung diskon secara dinamis berdasarkan promo yang diterapkan
     diskon = 0;
+    if (appliedPromo === "DISKON10") {
+      diskon = Math.round(subtotal * 0.1);
+    } else if (appliedPromo === "HEMAT50") {
+      diskon = Math.round(subtotal * 0.5);
+    } else if (appliedPromo === "TOKOGUE") {
+      diskon = Math.min(20000, subtotal);
+    }
 
-    total = subtotal + ongkir - diskon;
+    total = Math.max(0, subtotal + ongkir - diskon);
 
     const subtotalLabel = document.querySelector(".summary-row:nth-of-type(1) .summary-label");
     const subtotalValue = document.querySelector(".summary-row:nth-of-type(1) .summary-value");
     const shippingLabel = document.querySelector(".summary-row:nth-of-type(2) .summary-label");
     const shippingValue = document.querySelector(".summary-row:nth-of-type(2) .summary-value");
-    const discountValue = document.querySelector(".summary-row:nth-of-type(3) .summary-value");
+    const discountValue = document.getElementById("discountSummaryValue");
     const totalValue = document.querySelector(".summary-total-value");
 
     const totalCount = checkoutItems.reduce((sum, item) => sum + item.jumlah, 0);
@@ -323,6 +335,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const payload = {
       idUser: user.idUser,
       ongkir: ongkir,
+      diskon: diskon,
       items: checkoutItems.map(item => ({
         idKategori: item.idKategori,
         kodeProduk: item.kodeProduk,
@@ -435,6 +448,46 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 3000);
   }
 
+  // Promo code event handler
+  function initPromoListener() {
+    if (!applyPromoBtn || !promoInput || !promoFeedback) return;
+
+    applyPromoBtn.addEventListener("click", () => {
+      const code = promoInput.value.trim().toUpperCase();
+      
+      if (!code) {
+        promoFeedback.style.display = "block";
+        promoFeedback.style.color = "#EF4444";
+        promoFeedback.textContent = "Masukkan kode promo terlebih dahulu.";
+        return;
+      }
+
+      if (code === "DISKON10") {
+        appliedPromo = "DISKON10";
+        promoFeedback.style.display = "block";
+        promoFeedback.style.color = "#16A34A";
+        promoFeedback.textContent = "Kode DISKON10 berhasil diterapkan! (Diskon 10%)";
+      } else if (code === "HEMAT50") {
+        appliedPromo = "HEMAT50";
+        promoFeedback.style.display = "block";
+        promoFeedback.style.color = "#16A34A";
+        promoFeedback.textContent = "Kode HEMAT50 berhasil diterapkan! (Diskon 50%)";
+      } else if (code === "TOKOGUE") {
+        appliedPromo = "TOKOGUE";
+        promoFeedback.style.display = "block";
+        promoFeedback.style.color = "#16A34A";
+        promoFeedback.textContent = "Kode TOKOGUE berhasil diterapkan! (Potongan Rp 20.000)";
+      } else {
+        appliedPromo = null;
+        promoFeedback.style.display = "block";
+        promoFeedback.style.color = "#EF4444";
+        promoFeedback.textContent = "Kode promo tidak valid.";
+      }
+
+      calculateTotals();
+    });
+  }
+
   // Initialization Flow
   const userProfile = await fetchUserProfile();
   renderProfileInitials(userProfile);
@@ -442,6 +495,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCheckoutItems();
   calculateTotals();
   initRadioListeners();
+  initPromoListener();
 
   if (placeOrderBtn) {
     placeOrderBtn.addEventListener("click", handleOrderPlacement);

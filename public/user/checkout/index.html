@@ -232,8 +232,18 @@
             <span class="summary-value">GRATIS</span>
           </div>
           <div class="summary-row font-green">
-            <span class="summary-label">Diskon Loyalitas</span>
-            <span class="summary-value">−Rp 289.000</span>
+            <span class="summary-label">Diskon Promo</span>
+            <span class="summary-value" id="discountSummaryValue">−Rp 0</span>
+          </div>
+
+          <!-- Promo Code Form -->
+          <div class="promo-code-section">
+            <label for="promoInput" class="promo-label">Kode Promo</label>
+            <div class="promo-input-group">
+              <input type="text" id="promoInput" class="promo-input" placeholder="Contoh: DISKON10">
+              <button type="button" id="applyPromoBtn" class="promo-btn">Terapkan</button>
+            </div>
+            <p id="promoFeedback" class="promo-feedback"></p>
           </div>
 
           <hr class="summary-divider">

@@ -777,3 +777,64 @@ body {
     text-align: right;
   }
 }
+
+/* 5. Promo Code Section */
+.promo-code-section {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.promo-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-gray-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.promo-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.promo-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-gray);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: var(--transition-smooth);
+}
+
+.promo-input:focus {
+  border-color: var(--medium-teal);
+}
+
+.promo-btn {
+  padding: 10px 16px;
+  background-color: var(--medium-teal);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.promo-btn:hover {
+  background-color: var(--primary-teal);
+}
+
+.promo-feedback {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 2px;
+  display: none;
+}
+
