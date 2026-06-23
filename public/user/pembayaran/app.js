@@ -98,6 +98,46 @@ function loadOrderFromStorage() {
   }
 }
 
+function generateQRCode(text) {
+  const canvas = document.getElementById("qrcodeCanvas");
+  if (!canvas) return;
+
+  const encodedText = encodeURIComponent(text);
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodedText}`;
+
+  const img = new Image();
+  img.onload = function () {
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+  };
+  img.onerror = function () {
+    console.warn("Gagal memuat QR code dari API");
+    generateQRCodeFallback(text, canvas);
+  };
+  img.src = qrImageUrl;
+}
+
+function generateQRCodeFallback(text, canvas) {
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "14px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  
+  const lines = text.match(/.{1,16}/g) || [];
+  const lineHeight = 20;
+  const startY = (size - (lines.length * lineHeight)) / 2;
+
+  lines.forEach((line, index) => {
+    ctx.fillText(line, size / 2, startY + index * lineHeight);
+  });
+}
+
 function downloadInvoice(order) {
   const lines = [
     "MyTokoGue - Bukti Pembayaran",
@@ -129,6 +169,9 @@ function initializePage() {
   let orderData = loadOrderFromStorage() || defaultOrder;
   saveOrderToStorage(orderData);
   updateOrderSummary(orderData);
+
+  const qrText = `QRIS|ORDER:${orderData.idPesanan}|AMOUNT:${orderData.totalBayar}`;
+  generateQRCode(qrText);
 
   const downloadButton = document.getElementById("downloadButton");
   if (downloadButton) {
