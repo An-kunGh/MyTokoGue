@@ -1314,7 +1314,7 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
       }
     });
 
-    let revenueGrowthStr = "↑ 12% bulan ini"; // Fallback default growth
+    let revenueGrowthStr = "↑ 0% bulan ini"; // Fallback default growth
     if (revenueLastMonth > 0) {
       const growthPercent = Math.round(((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100);
       revenueGrowthStr = (growthPercent >= 0 ? "↑ " : "↓ ") + Math.abs(growthPercent) + "% bulan ini";
@@ -1348,7 +1348,7 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
         statusUser: "Aktif"
       }
     });
-    const customersGrowthStr = `↑ ${activeCustomers > 0 ? 3 : 0} pelanggan baru`;
+    const customersGrowthStr = `↑ ${activeCustomers} pelanggan aktif`;
 
     // 4. Active Products (stok > 0)
     const totalProducts = await prisma.produk.count({
@@ -1423,12 +1423,7 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
 
     // Fallback if topProducts is empty
     if (topProducts.length === 0) {
-      topProducts.push(
-        { namaProduk: "Powerbank", kategori: "Elektronik", harga: 150000, terjual: 47 },
-        { namaProduk: "Kamera", kategori: "Elektronik", harga: 2500000, terjual: 33 },
-        { namaProduk: "Serum Wajah", kategori: "Skincare", harga: 85000, terjual: 31 },
-        { namaProduk: "Dress", kategori: "Pakaian", harga: 120000, terjual: 18 }
-      );
+      // No fallback data dummy
     }
 
     // 7. Last 7 Days Revenue
@@ -1469,19 +1464,10 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
       };
     });
 
-    // Check if chart has only 0 values. If so, fall back to Figma default data
+    // Check if chart has only 0 values.
     const hasData = chartData.some(d => d.value > 0);
     if (!hasData) {
-      const figmaChart = [
-        { label: "Sen", value: 320000 },
-        { label: "Sel", value: 480000 },
-        { label: "Rab", value: 260000 },
-        { label: "Kam", value: 710000 },
-        { label: "Jum", value: 540000 },
-        { label: "Sab", value: 820000 },
-        { label: "Min", value: 490000 }
-      ];
-      chartData.splice(0, chartData.length, ...figmaChart);
+      // No fallback data dummy
     }
 
     res.json({
@@ -1495,13 +1481,7 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
         totalProducts,
         productsInfoStr
       },
-      latestOrders: formattedLatestOrders.length > 0 ? formattedLatestOrders : [
-        { idPesanan: "O006", customerName: "Farhan Maulana", totalHarga: 265000, statusPesanan: "Dikirim", statusPembayaran: "Lunas" },
-        { idPesanan: "O007", customerName: "Gita Permata", totalHarga: 157000, statusPesanan: "Menunggu", statusPembayaran: "Belum Bayar" },
-        { idPesanan: "O008", customerName: "Hendra Wijaya", totalHarga: 105000, statusPesanan: "Diproses", statusPembayaran: "Lunas" },
-        { idPesanan: "O005", customerName: "Eko Pratama", totalHarga: 130000, statusPesanan: "Diproses", statusPembayaran: "Lunas" },
-        { idPesanan: "O004", customerName: "Dinda Ayu", totalHarga: 190000, statusPesanan: "Selesai", statusPembayaran: "Lunas" }
-      ],
+      latestOrders: formattedLatestOrders,
       topProducts,
       chartData
     });
@@ -1748,7 +1728,13 @@ app.post("/api/pesanan", async (req, res, next) => {
               decrement: item.jumlah
             }
           }
-        }))
+        })),
+        ...[...new Set(ordersToCreate.map(o => o.idUser))].map(idUser =>
+          prisma.user.update({
+            where: { idUser },
+            data: { isDiskon: true }
+          })
+        )
       ]);
 
       // Stock clamp & update statusStok
@@ -1882,7 +1868,12 @@ app.post("/api/pesanan", async (req, res, next) => {
             decrement: Number(item.jumlah)
           }
         }
-      }))
+      })),
+      // 4. Update user's isDiskon status to true
+      prisma.user.update({
+        where: { idUser },
+        data: { isDiskon: true }
+      })
     ]);
 
     // Post-transaction check: clamp stock at 0 and update statusStok if depleted

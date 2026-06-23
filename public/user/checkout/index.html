@@ -88,62 +88,7 @@
           </div>
 
           <div class="checkout-items-container">
-            <!-- Item 1: Headphone -->
-            <article class="checkout-item">
-              <div class="item-product-info">
-                <div class="item-image-wrapper" style="background-color: #F0FFFE;">
-                  <span class="item-emoji">🎧</span>
-                </div>
-                <div class="item-details">
-                  <h3 class="item-name">Headphone Bluetooth Pro Max</h3>
-                  <span class="item-unit-price">Rp 299.000</span>
-                </div>
-              </div>
-              <div class="item-quantity-display">
-                <button class="qty-btn" disabled>−</button>
-                <span class="qty-value">1</span>
-                <button class="qty-btn" disabled>+</button>
-              </div>
-              <div class="item-total-price">Rp 299.000</div>
-            </article>
-
-            <!-- Item 2: Sepatu -->
-            <article class="checkout-item">
-              <div class="item-product-info">
-                <div class="item-image-wrapper" style="background-color: #FFFBEB;">
-                  <span class="item-emoji">👟</span>
-                </div>
-                <div class="item-details">
-                  <h3 class="item-name">Sepatu Lari Sport — Ukuran 42</h3>
-                  <span class="item-unit-price">Rp 450.000</span>
-                </div>
-              </div>
-              <div class="item-quantity-display">
-                <button class="qty-btn" disabled>−</button>
-                <span class="qty-value">1</span>
-                <button class="qty-btn" disabled>+</button>
-              </div>
-              <div class="item-total-price">Rp 450.000</div>
-            </article>
-
-            <!-- Item 3: Lipstik -->
-            <article class="checkout-item">
-              <div class="item-product-info">
-                <div class="item-image-wrapper" style="background-color: #FEF2F2;">
-                  <span class="item-emoji">💄</span>
-                </div>
-                <div class="item-details">
-                  <h3 class="item-name">Lipstik Matte Premium — Shade No. 07</h3>
-                  <span class="item-unit-price">Rp 178.000 <small class="text-muted">(2 pcs × Rp 89.000)</small></span>
-                </div>
-              </div>
-              <div class="item-quantity-display">
-                <button class="qty-btn" disabled>−</button>
-                <span class="qty-value">2</span>
-                <button class="qty-btn" disabled>+</button>
-              </div>
-              <div class="item-total-price">Rp 178.000</div>
-            </article>
+            <!-- Item produk akan dimuat secara dinamis dari keranjang belanja -->
           </div>
         </section>
 
@@ -193,18 +138,9 @@
           <h2 class="card-title">💳 Metode Pembayaran</h2>
           <div class="options-container">
             
-            <!-- Option 1: Selected QRIS -->
+            <!-- Option 1: COD -->
             <label class="custom-radio-option selected">
-              <input type="radio" name="payment_method" value="qris" checked>
-              <span class="radio-marker"></span>
-              <div class="option-details">
-                <span class="option-name">💳 QRIS — All Payment QRIS</span>
-              </div>
-            </label>
-
-            <!-- Option 2: COD -->
-            <label class="custom-radio-option">
-              <input type="radio" name="payment_method" value="cod">
+              <input type="radio" name="payment_method" value="cod" checked>
               <span class="radio-marker"></span>
               <div class="option-details">
                 <span class="option-name">📦 COD — Bayar di Tempat (area Surabaya)</span>
@@ -224,8 +160,8 @@
           <h2 class="summary-title">Ringkasan Pesanan</h2>
 
           <div class="summary-row">
-            <span class="summary-label">Subtotal (4 produk)</span>
-            <span class="summary-value">Rp 927.000</span>
+            <span class="summary-label">Subtotal</span>
+            <span class="summary-value">-</span>
           </div>
           <div class="summary-row font-green">
             <span class="summary-label">Ongkos Kirim (JNE REG)</span>
@@ -250,7 +186,7 @@
 
           <div class="summary-row summary-total-row">
             <span class="summary-total-label">Total Bayar</span>
-            <span class="summary-total-value">Rp 638.000</span>
+            <span class="summary-total-value">-</span>
           </div>
 
           <button class="place-order-btn">🔒 Pesan Sekarang</button>
@@ -269,9 +205,7 @@
         <div class="items-summary-card">
           <h2 class="items-summary-title">📦 Ringkasan Item</h2>
           <ul class="items-summary-list">
-            <li>• Headphone BT Pro Max (Hitam) ×1</li>
-            <li>• Sepatu Lari Sport (42/Putih) ×1</li>
-            <li>• Lipstik Matte Premium (Red Velvet) ×2</li>
+            <!-- Ringkasan item akan dimuat secara dinamis dari API -->
           </ul>
         </div>
 

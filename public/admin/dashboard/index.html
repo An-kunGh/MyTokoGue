@@ -121,11 +121,11 @@
             </div>
             <div class="stat-label-val">
               <span class="stat-label">Total Pendapatan</span>
-              <span class="stat-val" id="stat-revenue">Rp 4.820.000</span>
+              <span class="stat-val" id="stat-revenue">-</span>
             </div>
           </div>
           <div class="stat-card-footer">
-            <span class="stat-change text-green" id="stat-revenue-growth">↑ 12% bulan ini</span>
+            <span class="stat-change text-green" id="stat-revenue-growth">-</span>
           </div>
         </div>
 
@@ -137,11 +137,11 @@
             </div>
             <div class="stat-label-val">
               <span class="stat-label">Total Pesanan</span>
-              <span class="stat-val" id="stat-orders">142</span>
+              <span class="stat-val" id="stat-orders">-</span>
             </div>
           </div>
           <div class="stat-card-footer">
-            <span class="stat-change text-blue" id="stat-orders-growth">↑ 8 pesanan baru</span>
+            <span class="stat-change text-blue" id="stat-orders-growth">-</span>
           </div>
         </div>
 
@@ -153,11 +153,11 @@
             </div>
             <div class="stat-label-val">
               <span class="stat-label">Total Pelanggan</span>
-              <span class="stat-val" id="stat-customers">58</span>
+              <span class="stat-val" id="stat-customers">-</span>
             </div>
           </div>
           <div class="stat-card-footer">
-            <span class="stat-change text-green" id="stat-customers-growth">↑ 3 pelanggan baru</span>
+            <span class="stat-change text-green" id="stat-customers-growth">-</span>
           </div>
         </div>
 
@@ -169,11 +169,11 @@
             </div>
             <div class="stat-label-val">
               <span class="stat-label">Produk Aktif</span>
-              <span class="stat-val" id="stat-products">40</span>
+              <span class="stat-val" id="stat-products">-</span>
             </div>
           </div>
           <div class="stat-card-footer">
-            <span class="stat-change text-amber" id="stat-products-info">dari 5 kategori</span>
+            <span class="stat-change text-amber" id="stat-products-info">-</span>
           </div>
         </div>
       </div>
@@ -197,41 +197,7 @@
                 </tr>
               </thead>
               <tbody id="latest-orders-tbody">
-                <tr>
-                  <td class="order-id">O006</td>
-                  <td class="customer-name">Farhan Maulana</td>
-                  <td class="order-total">Rp 265.000</td>
-                  <td><span class="badge badge-shipping">Dikirim</span></td>
-                  <td class="payment-status text-green">Lunas</td>
-                </tr>
-                <tr>
-                  <td class="order-id">O007</td>
-                  <td class="customer-name">Gita Permata</td>
-                  <td class="order-total">Rp 157.000</td>
-                  <td><span class="badge badge-waiting">Menunggu</span></td>
-                  <td class="payment-status text-red">Belum Bayar</td>
-                </tr>
-                <tr>
-                  <td class="order-id">O008</td>
-                  <td class="customer-name">Hendra Wijaya</td>
-                  <td class="order-total">Rp 105.000</td>
-                  <td><span class="badge badge-processed">Diproses</span></td>
-                  <td class="payment-status text-green">Lunas</td>
-                </tr>
-                <tr>
-                  <td class="order-id">O005</td>
-                  <td class="customer-name">Eko Pratama</td>
-                  <td class="order-total">Rp 130.000</td>
-                  <td><span class="badge badge-processed">Diproses</span></td>
-                  <td class="payment-status text-green">Lunas</td>
-                </tr>
-                <tr>
-                  <td class="order-id">O004</td>
-                  <td class="customer-name">Dinda Ayu</td>
-                  <td class="order-total">Rp 190.000</td>
-                  <td><span class="badge badge-completed">Selesai</span></td>
-                  <td class="payment-status text-green">Lunas</td>
-                </tr>
+                <!-- Pesanan terbaru akan dimuat secara dinamis -->
               </tbody>
             </table>
           </div>
@@ -243,61 +209,7 @@
             <h2 class="card-title">Produk Terlaris</h2>
           </div>
           <div class="products-list" id="top-products-list">
-            <!-- Product Item 1 -->
-            <div class="product-item">
-              <div class="product-avatar-wrapper">
-                <span>📦</span>
-              </div>
-              <div class="product-details">
-                <span class="product-title">Powerbank</span>
-                <span class="product-subtitle">Elektronik · Rp 150.000</span>
-              </div>
-              <div class="product-stats">
-                <span class="sales-count text-green">47 terjual</span>
-              </div>
-            </div>
-
-            <!-- Product Item 2 -->
-            <div class="product-item">
-              <div class="product-avatar-wrapper">
-                <span>📦</span>
-              </div>
-              <div class="product-details">
-                <span class="product-title">Kamera</span>
-                <span class="product-subtitle">Elektronik · Rp 2.500.000</span>
-              </div>
-              <div class="product-stats">
-                <span class="sales-count text-green">33 terjual</span>
-              </div>
-            </div>
-
-            <!-- Product Item 3 -->
-            <div class="product-item">
-              <div class="product-avatar-wrapper">
-                <span>📦</span>
-              </div>
-              <div class="product-details">
-                <span class="product-title">Serum Wajah</span>
-                <span class="product-subtitle">Skincare · Rp 85.000</span>
-              </div>
-              <div class="product-stats">
-                <span class="sales-count text-green">31 terjual</span>
-              </div>
-            </div>
-
-            <!-- Product Item 4 -->
-            <div class="product-item">
-              <div class="product-avatar-wrapper">
-                <span>📦</span>
-              </div>
-              <div class="product-details">
-                <span class="product-title">Dress</span>
-                <span class="product-subtitle">Pakaian · Rp 120.000</span>
-              </div>
-              <div class="product-stats">
-                <span class="sales-count text-green">18 terjual</span>
-              </div>
-            </div>
+            <!-- Produk terlaris akan dimuat secara dinamis -->
           </div>
         </div>
       </div>
@@ -309,54 +221,7 @@
         </div>
         <div class="chart-wrapper">
           <div class="chart-bars-container" id="chart-bars-container">
-            <!-- Monday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 320k</span>
-              <div class="bar" style="height: 42px;" data-val="Rp 320.000"></div>
-              <span class="bar-label">Sen</span>
-            </div>
-
-            <!-- Tuesday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 480k</span>
-              <div class="bar" style="height: 64px;" data-val="Rp 480.000"></div>
-              <span class="bar-label">Sel</span>
-            </div>
-
-            <!-- Wednesday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 260k</span>
-              <div class="bar" style="height: 34px;" data-val="Rp 260.000"></div>
-              <span class="bar-label">Rab</span>
-            </div>
-
-            <!-- Thursday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 710k</span>
-              <div class="bar" style="height: 95px;" data-val="Rp 710.000"></div>
-              <span class="bar-label">Kam</span>
-            </div>
-
-            <!-- Friday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 540k</span>
-              <div class="bar" style="height: 72px;" data-val="Rp 540.000"></div>
-              <span class="bar-label">Jum</span>
-            </div>
-
-            <!-- Saturday Bar (Highlighted) -->
-            <div class="chart-bar-column highlighted">
-              <span class="bar-val">Rp 820k</span>
-              <div class="bar" style="height: 110px;" data-val="Rp 820.000"></div>
-              <span class="bar-label">Sab</span>
-            </div>
-
-            <!-- Sunday Bar -->
-            <div class="chart-bar-column">
-              <span class="bar-val">Rp 490k</span>
-              <div class="bar" style="height: 65px;" data-val="Rp 490.000"></div>
-              <span class="bar-label">Min</span>
-            </div>
+            <!-- Grafik pendapatan akan dimuat secara dinamis -->
           </div>
         </div>
       </div>

@@ -40,75 +40,39 @@
 
     <main class="content">
       <section class="payment-header">
-        <h1>Selesaikan Pembayaran</h1>
-        <p>Pesanan <strong id="orderNumberSubtitle">#ORD-20250620-0091</strong> telah dibuat. Selesaikan pembayaran sebelum batas waktu.</p>
+        <h1>Pesanan Berhasil Dibuat</h1>
+        <p>Pesanan <strong id="orderNumberSubtitle">#ORD-20250620-0091</strong> telah dikonfirmasi menggunakan metode Cash on Delivery (COD).</p>
       </section>
 
-      <article class="countdown-card">
-        <div class="countdown-info">
-          <span class="clock-icon">⏰</span>
-          <div>
-            <p class="countdown-title">Selesaikan pembayaran dalam:</p>
-          </div>
-        </div>
-        <div class="countdown-timer">
-          <div class="timer-box">23</div>
-          <span>:</span>
-          <div class="timer-box">58</div>
-          <span>:</span>
-          <div class="timer-box">42</div>
-        </div>
-        <div class="deadline">
-          <span>Batas waktu:</span>
-          <strong>21 Jun 2025, 14:32 WIB</strong>
-        </div>
-      </article>
-
       <article class="payment-panel">
-        <div class="payment-qr-section">
-          <div class="section-header">
-            <h2>📱 QRIS — Bayar dengan Scan QR</h2>
-            <span id="paymentStatusBadge" class="status-badge">⏳ Menunggu Bayar</span>
+        <div class="payment-qr-section" style="padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+          <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="font-size: 16px; font-weight: 700; color: #1F2937; margin: 0;">📦 Cash on Delivery (COD)</h2>
+            <span id="paymentStatusBadge" class="status-badge" style="background-color: #FEF3C7; color: #D97706; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">⏳ Menunggu Pengiriman</span>
           </div>
-          <div class="qr-card">
-            <canvas id="qrcodeCanvas" width="240" height="240" aria-label="QR Code Pembayaran"></canvas>
-            <div class="qr-tag">QRIS</div>
+          
+          <div style="background-color: #F0FDFA; border: 1.5px solid #5EEAD4; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+            <p style="font-size: 13px; line-height: 1.5; color: #0F766E; font-weight: 600; margin: 0;">
+              Pesanan Anda telah berhasil dibuat dengan metode pembayaran Cash on Delivery (COD) dan saat ini sedang diproses.
+            </p>
+            <p style="font-size: 12px; line-height: 1.5; color: #1F2937; margin: 0;">
+              Silakan siapkan pembayaran uang tunai pas sebesar <strong id="totalAmount" style="color: #0F766E; font-size: 15px;">Rp 0</strong> pada saat kurir mengantarkan barang ke alamat Anda.
+            </p>
           </div>
-          <div class="payment-total">
-            <span class="total-label">Total yang harus dibayar</span>
-            <strong id="totalAmount" class="total-amount">Rp 638.000</strong>
-          </div>
-          <div class="payment-actions">
-            <input type="file" id="uploadProofInput" accept=".jpg,.jpeg,.png" />
-            <button id="uploadProofButton" class="confirm-payment-button">📤 Upload Bukti Pembayaran</button>
-            <div class="upload-help">Format: .jpg, .png — Maks 10MB</div>
-          </div>
-          <div class="payment-note">
-            <p>✓ Berlaku untuk semua e-wallet & mobile banking</p>
-            <p>yang mendukung QRIS (GPN)</p>
-          </div>
-          <div class="supported-by">
-            <span>Didukung oleh:</span>
-            <div class="supported-list">
-              <span>GoPay</span>
-              <span>OVO</span>
-              <span>Dana</span>
-              <span>ShopeePay</span>
-              <span>LinkAja</span>
-            </div>
-            <span class="banking">M-Banking</span>
-          </div>
-          <p class="qr-expiry">QR otomatis kedaluwarsa sesuai batas waktu pembayaran di atas</p>
 
-          <div class="how-to-pay">
-            <h3>Cara Pembayaran dengan QRIS</h3>
-            <div class="how-step">
-              <span class="step-number">1</span>
-              <p>Buka aplikasi e-wallet atau m-banking favorit Anda</p>
+          <div class="payment-actions" style="margin-top: 10px;">
+            <button id="viewOrdersBtn" class="confirm-payment-button" style="width: 100%; height: 48px; background-color: #0F766E; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color 0.2s;">Kembali ke Daftar Pesanan</button>
+          </div>
+
+          <div class="how-to-pay" style="margin-top: 15px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: #1F2937; margin-bottom: 12px;">Petunjuk Pembayaran COD</h3>
+            <div class="how-step" style="display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start;">
+              <span class="step-number" style="width: 20px; height: 20px; background-color: #0F766E; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">1</span>
+              <p style="font-size: 12px; color: #4B5563; margin: 0; line-height: 1.4;">Pantau terus status pengiriman pesanan Anda melalui menu <strong>Pesanan Saya</strong>.</p>
             </div>
-            <div class="how-step">
-              <span class="step-number">2</span>
-              <p>Pilih menu <strong>Scan QR / QRIS</strong>, lalu arahkan kamera ke kode di atas</p>
+            <div class="how-step" style="display: flex; gap: 12px; align-items: flex-start;">
+              <span class="step-number" style="width: 20px; height: 20px; background-color: #0F766E; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">2</span>
+              <p style="font-size: 12px; color: #4B5563; margin: 0; line-height: 1.4;">Siapkan dana pas saat kurir menghubungi Anda untuk mengirimkan paket.</p>
             </div>
           </div>
         </div>
@@ -163,13 +127,11 @@
             <p id="paymentStatusText">🔄 Memeriksa status pembayaran secara otomatis...</p>
           </div>
           <div class="summary-note">
-            <p>🛡️ Dijamin oleh Bank Indonesia (GPN)</p>
-            <span>Standar QRIS resmi untuk semua transaksi digital</span>
+            <p>📦 Pembayaran COD</p>
+            <span>Bayar tunai dengan uang pas langsung ke kurir saat menerima barang.</span>
           </div>
         </aside>
       </article>
-
-      <button id="cancelButton" class="cancel-button">✕  Batalkan Pesanan Ini</button>
     </main>
   </div>
   <script src="app.js"></script>
