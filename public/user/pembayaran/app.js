@@ -1,6 +1,7 @@
 // public/user/pembayaran/app.js
 
 const defaultOrder = {
+  idUser: "USER001",
   idPesanan: "ORD-20250620-0091",
   statusPembayaran: "Menunggu Bayar",
   totalBayar: 638000,
@@ -195,10 +196,50 @@ function initializePage() {
   const qrText = `QRIS|ORDER:${orderData.idPesanan}|AMOUNT:${orderData.totalBayar}`;
   generateQRCode(qrText);
 
-  const downloadButton = document.getElementById("downloadButton");
-  if (downloadButton) {
-    downloadButton.addEventListener("click", () => {
-      downloadInvoice(orderData);
+  // Upload proof of payment
+  const uploadInput = document.getElementById("uploadProofInput");
+  const uploadButton = document.getElementById("uploadProofButton");
+
+  if (uploadButton && uploadInput) {
+    uploadButton.addEventListener("click", () => {
+      const file = uploadInput.files && uploadInput.files[0];
+      if (!file) {
+        alert("Pilih file gambar (.jpg atau .png) terlebih dahulu.");
+        return;
+      }
+
+      const validTypes = ["image/jpeg", "image/png"];
+      if (!validTypes.includes(file.type)) {
+        alert("Format tidak didukung. Gunakan file .jpg atau .png.");
+        return;
+      }
+
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      if (file.size > maxSize) {
+        alert("Ukuran file terlalu besar. Maksimal 10MB.");
+        return;
+      }
+
+      const reader = new FileReader();
+      uploadButton.disabled = true;
+      uploadButton.textContent = "Mengunggah...";
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        // Simpan bukti pembayaran ke localStorage (untuk halaman selesai)
+        const finishedOrder = { ...orderData, statusPembayaran: "Lunas", proofOfPayment: dataUrl };
+        localStorage.setItem("selesaiPembayaranOrder", JSON.stringify(finishedOrder));
+
+        const orderId = orderData.idPesanan;
+        const userId = orderData.idUser || "USER001";
+        // Redirect to selesai-pembayaran page
+        window.location.href = `/selesai-pembayaran/${encodeURIComponent(userId)}/${encodeURIComponent(orderId)}`;
+      };
+      reader.onerror = function () {
+        alert("Gagal membaca file. Silakan coba lagi.");
+        uploadButton.disabled = false;
+        uploadButton.textContent = "📤 Upload Bukti Pembayaran";
+      };
+      reader.readAsDataURL(file);
     });
   }
 

@@ -348,17 +348,51 @@ body {
   font-weight: 700;
 }
 
-.download-button {
+.payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 18px;
-  width: 90px;
-  height: 28px;
+}
+
+#uploadProofInput {
+  display: inline-block;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
   background: #ffffff;
-  border: 1px solid #d1d5db;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.upload-help {
+  align-self: center;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.download-button,
+.confirm-payment-button {
+  min-width: 120px;
+  height: 36px;
   border-radius: 10px;
-  color: #374151;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  border: none;
+}
+
+.download-button {
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.confirm-payment-button {
+  padding: 0 16px;
+  background: #0f766e;
+  color: #ffffff;
 }
 
 .payment-note {
