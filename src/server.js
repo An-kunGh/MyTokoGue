@@ -898,7 +898,7 @@ app.post("/api/produk", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const item = req.body[index];
-        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = item;
+        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = item;
 
         if (!idKategori) {
           res.status(400).json({ error: `idKategori is required for item at index ${index}` });
@@ -935,6 +935,7 @@ app.post("/api/produk", async (req, res, next) => {
           stok: finalStok,
           statusStok: finalStatus,
           kondisi: kondisi || null,
+          deskripsi: deskripsi || null,
         });
       }
 
@@ -944,7 +945,7 @@ app.post("/api/produk", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = req.body;
+    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
 
     if (!idKategori) {
       res.status(400).json({ error: "idKategori is required" });
@@ -978,6 +979,7 @@ app.post("/api/produk", async (req, res, next) => {
         stok: finalStok,
         statusStok: finalStatus,
         kondisi: kondisi || null,
+        deskripsi: deskripsi || null,
       },
     });
 
@@ -1058,7 +1060,7 @@ app.get("/api/detail-produk/:idKategori/:kodeProduk", async (req, res, next) => 
 app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   try {
     const { idKategori, kodeProduk } = req.params;
-    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi } = req.body;
+    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
 
     // Check if product exists
     const existing = await prisma.produk.findUnique({
@@ -1115,7 +1117,8 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
             harga: harga !== undefined && harga !== null ? Number(harga) : existing.harga,
             stok: finalStok,
             statusStok: finalStatus,
-            kondisi: kondisi !== undefined ? kondisi : existing.kondisi
+            kondisi: kondisi !== undefined ? kondisi : existing.kondisi,
+            deskripsi: deskripsi !== undefined ? deskripsi : existing.deskripsi
           }
         });
       });
@@ -1129,7 +1132,8 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
           harga: harga !== undefined && harga !== null ? Number(harga) : undefined,
           stok: finalStok,
           statusStok: finalStatus,
-          kondisi: kondisi !== undefined ? kondisi : undefined
+          kondisi: kondisi !== undefined ? kondisi : undefined,
+          deskripsi: deskripsi !== undefined ? deskripsi : undefined
         }
       });
     }
