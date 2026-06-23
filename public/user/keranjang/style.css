@@ -12,7 +12,7 @@
   --light-teal: #CCFBF1;
   --nav-darker: #0F3330;
   --bg-trust-bar: #E6FFFE;
-  --bg-body: #F9FAFB; /* Mockup light gray background */
+  --bg-body: #F9FAFB;
   --text-gray: #9CA3AF;
   --text-dark: #374151;
   --text-slate: #0F172A;
@@ -32,7 +32,9 @@ body {
   flex-direction: column;
 }
 
-/* Primary Header Navbar */
+/* ===========================
+   NAVBAR
+=========================== */
 .navbar {
   width: 100%;
   height: 52px;
@@ -65,6 +67,19 @@ body {
   color: white;
   font-weight: 700;
   font-size: 16px;
+}
+
+/* FIX: logo-emoji juga perlu styling yang sama dengan logo-box */
+.logo-emoji {
+  width: 32px;
+  height: 32px;
+  background-color: var(--primary-teal);
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  flex-shrink: 0;
 }
 
 .logo-text-wrapper {
@@ -132,7 +147,9 @@ body {
   font-weight: 700;
 }
 
-/* Progress Tracker Bar */
+/* ===========================
+   PROGRESS BAR
+=========================== */
 .progress-bar-section {
   width: 100%;
   height: 52px;
@@ -147,7 +164,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 0;
   width: 100%;
   max-width: 1200px;
   padding: 0 24px;
@@ -156,7 +173,8 @@ body {
 .progress-step {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .step-number {
@@ -171,6 +189,7 @@ body {
   justify-content: center;
   align-items: center;
   transition: var(--transition-smooth);
+  flex-shrink: 0;
 }
 
 .step-label {
@@ -178,9 +197,9 @@ body {
   font-size: 13px;
   font-weight: 400;
   transition: var(--transition-smooth);
+  white-space: nowrap;
 }
 
-/* Active Step Styling */
 .progress-step.active .step-number {
   background-color: var(--medium-teal);
   color: white;
@@ -191,23 +210,28 @@ body {
   font-weight: 700;
 }
 
+/* FIX: progress-line pakai flex: 1 supaya mengisi ruang antar step */
 .progress-line {
   height: 1px;
   background-color: #E5E7EB;
   flex: 1;
-  max-width: 100px;
+  min-width: 24px;
+  max-width: 80px;
+  margin: 0 8px;
 }
 
-/* Main Layout Grid */
+/* ===========================
+   MAIN LAYOUT
+=========================== */
 .cart-main {
   flex: 1;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 40px 24px;
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .page-title {
@@ -216,25 +240,27 @@ body {
   font-weight: 700;
 }
 
+/* FIX: align-items: start supaya sticky di cart-right bekerja */
 .cart-layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 20px;
   align-items: start;
 }
 
 @media (min-width: 1024px) {
   .cart-layout {
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: 1fr 360px;
   }
 }
 
-/* Custom Checkbox Design */
+/* ===========================
+   CUSTOM CHECKBOX
+=========================== */
 .custom-checkbox-container {
-  display: block;
+  display: inline-flex;
+  align-items: center;
   position: relative;
-  width: 16px;
-  height: 16px;
   cursor: pointer;
   user-select: none;
 }
@@ -248,15 +274,16 @@ body {
 }
 
 .checkmark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 16px;
+  height: 16px;
   background-color: white;
-  border: 1px solid var(--medium-teal);
+  border: 1.5px solid var(--medium-teal);
   border-radius: 3px;
   transition: var(--transition-smooth);
+  flex-shrink: 0;
 }
 
 .custom-checkbox-container input:checked ~ .checkmark {
@@ -264,116 +291,129 @@ body {
   border-color: var(--medium-teal);
 }
 
-.checkmark:after {
+.checkmark::after {
   content: "";
-  position: absolute;
   display: none;
-}
-
-.custom-checkbox-container input:checked ~ .checkmark:after {
-  display: block;
-}
-
-.custom-checkbox-container .checkmark:after {
-  left: 5px;
-  top: 2px;
   width: 4px;
   height: 8px;
   border: solid white;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
+  margin-top: -2px;
 }
 
-/* Left Section: Product lists */
+.custom-checkbox-container input:checked ~ .checkmark::after {
+  display: block;
+}
+
+/* ===========================
+   SELECT ALL BAR
+   FIX: select-all-label pakai flex bukan block,
+   select-all-text tidak lagi pakai margin-left hacky
+=========================== */
 .cart-left {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
-/* Select All Header */
 .select-all-bar {
   background-color: white;
-  outline: 1px solid var(--border-gray);
-  border-radius: 6px;
+  border: 1px solid var(--border-gray);
+  border-radius: 6px 6px 0 0;
   height: 44px;
   padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid var(--border-gray);
 }
 
+/* FIX: select-all-label harus display flex supaya gap bekerja */
 .select-all-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  width: auto;
-  height: auto;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* FIX: hapus margin-left hacky, cukup andalkan gap dari flex parent */
+.select-all-text {
   font-weight: 700;
   font-size: 13px;
   color: var(--text-dark);
-}
-
-.select-all-text {
-  margin-left: 20px; /* offset checkbox */
   white-space: nowrap;
 }
 
+/* FIX: grid-headers column width diselaraskan dengan kolom cart-item desktop */
 .grid-headers {
-  display: none; /* hidden on small screen */
+  display: none;
 }
 
 @media (min-width: 768px) {
   .grid-headers {
-    display: grid;
-    grid-template-columns: 100px 140px 60px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-dark);
+    display: flex;
     align-items: center;
   }
-  
+
   .header-col {
-    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
   }
+
+  .header-quantity { width: 100px; }
+  .header-total    { width: 130px; }
+  .header-action   { width: 56px; }
 }
 
-/* Cart Items */
+/* ===========================
+   CART ITEMS CONTAINER
+=========================== */
 .cart-items-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  border: 1px solid var(--border-gray);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  background-color: white;
 }
 
+/* FIX: cart-item pakai border-bottom antar item, bukan gap di container */
 .cart-item {
   background-color: white;
-  outline: 1px solid var(--border-gray);
-  border-radius: 6px;
   padding: 16px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 16px;
+  display: flex;
   align-items: center;
-  transition: var(--transition-smooth);
+  gap: 12px;
+  border-bottom: 1px solid var(--border-gray);
+  transition: background-color 0.15s ease;
 }
 
-@media (min-width: 768px) {
-  .cart-item {
-    grid-template-columns: auto 1fr 100px 140px 60px;
-  }
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-item:hover {
+  background-color: #F9FAFB;
 }
 
 .item-selection {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
+/* FIX: item-product-info pakai flex: 1 supaya mendorong kolom kanan ke ujung */
 .item-product-info {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
 }
 
 .item-image-wrapper {
@@ -383,6 +423,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .item-emoji {
@@ -393,6 +434,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .item-name {
@@ -400,44 +442,53 @@ body {
   font-weight: 700;
   color: var(--text-slate);
   line-height: 1.4;
+  /* FIX: text overflow supaya nama panjang tidak merusak layout */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .item-unit-price {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--medium-teal);
 }
 
-/* Quantity Control Box */
+/* ===========================
+   QUANTITY CONTROL
+   FIX: width tetap, flex-shrink: 0, dan text-align center
+=========================== */
 .item-quantity-control {
   display: flex;
   align-items: center;
-  width: 80px;
-  height: 26px;
-  background-color: white;
-  outline: 1px solid #D1D5DB;
+  width: 88px;
+  height: 28px;
+  border: 1px solid #D1D5DB;
   border-radius: 4px;
   overflow: hidden;
-  justify-self: center;
+  flex-shrink: 0;
 }
 
 .qty-btn {
-  width: 25px;
+  width: 28px;
   height: 100%;
   border: none;
   background: none;
   color: var(--text-dark);
   font-size: 15px;
-  font-weight: 400;
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: var(--transition-smooth);
+  transition: background-color 0.15s;
+  flex-shrink: 0;
 }
 
 .qty-btn:hover {
-  background-color: #F3F4F6;
+  background-color: var(--light-teal);
+  color: var(--medium-teal);
 }
 
 .qty-value {
@@ -446,25 +497,37 @@ body {
   font-size: 13px;
   font-weight: 700;
   color: var(--text-slate);
+  border-left: 1px solid #D1D5DB;
+  border-right: 1px solid #D1D5DB;
 }
 
-/* Pricing Display */
+/* ===========================
+   ITEM TOTAL PRICE
+   FIX: width tetap dan text-align center supaya sejajar dengan header
+=========================== */
 .item-total-price {
+  width: 130px;
   font-size: 14px;
   font-weight: 700;
   color: var(--medium-teal);
   text-align: center;
+  flex-shrink: 0;
 }
 
 .item-total-price.text-muted {
   color: var(--text-gray-light);
 }
 
-/* Delete Button */
+/* ===========================
+   DELETE BUTTON
+   FIX: width sesuai header-action
+=========================== */
 .item-action {
+  width: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .delete-btn {
@@ -476,34 +539,40 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 6px;
+  border-radius: 4px;
 }
 
 .delete-btn:hover {
   color: #EF4444;
-  transform: scale(1.1);
+  background-color: #FEF2F2;
 }
 
-/* Summary Card Sidebar */
+/* ===========================
+   SUMMARY CARD
+   FIX: cart-right sticky dengan align-self: start di grid
+   FIX: summary-card gap dihapus, spacing dikelola per-elemen
+=========================== */
 .cart-right {
   position: sticky;
   top: 24px;
+  align-self: start;
 }
 
 .summary-card {
   background-color: white;
-  outline: 1px solid var(--border-gray);
+  border: 1px solid var(--border-gray);
   border-radius: 6px;
-  padding: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
 .summary-title {
   color: var(--text-slate);
   font-size: 15px;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin-bottom: 16px;
 }
 
 .summary-row {
@@ -512,14 +581,16 @@ body {
   align-items: center;
   font-size: 13px;
   color: var(--text-gray-light);
+  margin-bottom: 10px;
+}
+
+.summary-label {
+  color: var(--text-gray-light);
 }
 
 .summary-value {
   color: var(--text-slate);
-}
-
-.font-green {
-  color: var(--text-gray-light);
+  font-weight: 500;
 }
 
 .font-green .summary-value {
@@ -530,61 +601,66 @@ body {
 .summary-divider {
   border: none;
   border-top: 1px solid var(--border-gray);
-  margin: 4px 0;
+  margin: 8px 0 14px;
 }
 
 .summary-total-row {
-  color: var(--text-slate);
-  font-weight: 700;
+  margin-bottom: 4px;
 }
 
 .summary-total-label {
   font-size: 15px;
+  font-weight: 700;
+  color: var(--text-slate);
 }
 
 .summary-total-value {
   color: var(--medium-teal);
   font-size: 20px;
+  font-weight: 700;
 }
 
 .selected-summary-text {
   font-size: 11px;
   color: var(--text-gray-light);
   text-align: right;
-  margin-top: -8px;
+  display: block;
+  margin-bottom: 16px;
 }
 
-/* Checkout Button */
+/* ===========================
+   CHECKOUT BUTTON
+=========================== */
 .checkout-btn {
   background-color: var(--medium-teal);
   color: white;
   border-radius: 4px;
-  height: 50px;
+  height: 48px;
   display: flex;
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   transition: var(--transition-smooth);
-  box-shadow: 0 2px 4px rgba(15, 118, 110, 0.15);
+  margin-bottom: 14px;
 }
 
 .checkout-btn:hover {
   background-color: var(--primary-teal);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(20, 184, 166, 0.25);
 }
 
-/* Trust Card Badge */
+/* ===========================
+   TRUST BADGE
+=========================== */
 .trust-badge-card {
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-gray);
+  background-color: var(--bg-trust-bar);
+  border: 1px solid #A7F3D0;
   border-radius: 4px;
   padding: 12px;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
 .badge-icon-wrapper {
@@ -592,13 +668,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2px;
+  margin-top: 1px;
+  flex-shrink: 0;
 }
 
 .badge-text-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .badge-title {
@@ -610,13 +687,15 @@ body {
 .badge-subtitle {
   color: var(--text-gray-light);
   font-size: 10px;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
-/* Footer Section */
+/* ===========================
+   FOOTER
+=========================== */
 .footer {
   width: 100%;
-  padding: 24px;
+  padding: 20px 24px;
   text-align: center;
   margin-top: auto;
   border-top: 1px solid var(--border-gray);
@@ -628,33 +707,40 @@ body {
   font-size: 11px;
 }
 
-/* Responsive Overrides for Mobile view card layout */
+/* ===========================
+   RESPONSIVE — MOBILE
+   FIX: layout mobile lebih rapi dengan flex wrap
+=========================== */
 @media (max-width: 767px) {
-  .cart-item {
-    grid-template-columns: auto 1fr;
-    row-gap: 16px;
-  }
-  
-  .item-product-info {
-    grid-column: 2 / -1;
+  .cart-main {
+    padding: 20px 12px;
   }
 
+  /* Pada mobile: checkbox | info produk (baris 1)
+                 qty | total | hapus (baris 2) */
+  .cart-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .item-product-info {
+    /* Ambil sisa lebar setelah checkbox */
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Baris bawah: qty, total, hapus rata kanan */
   .item-quantity-control {
-    grid-column: 2;
-    justify-self: start;
-    margin-top: 8px;
+    margin-left: 28px; /* sejajar dengan product-info (lebar checkbox + gap) */
   }
 
   .item-total-price {
-    grid-column: 2;
-    justify-self: end;
+    flex: 1;
+    width: auto;
     text-align: right;
-    align-self: center;
   }
 
   .item-action {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: center;
+    width: auto;
   }
 }
