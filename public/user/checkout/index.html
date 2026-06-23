@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | MyTokoGue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Navbar -->
+  <header class="navbar">
+    <a href="../dashboard/index.html" class="navbar-left-link">
+      <div class="navbar-left">
+        <div class="logo-emoji">🛒</div>
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <a href="../keranjang/index.html" class="cart-btn" aria-label="Keranjang Belanja">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/>
+        </svg>
+      </a>
+      <div class="profile-badge">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Steps Tracker -->
+  <section class="progress-bar-section">
+    <div class="progress-container">
+      <div class="progress-step done">
+        <span class="step-number">✓</span>
+        <span class="step-label">Keranjang</span>
+      </div>
+      <div class="progress-line line-done"></div>
+      <div class="progress-step active">
+        <span class="step-number">2</span>
+        <span class="step-label">Checkout</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step">
+        <span class="step-number">3</span>
+        <span class="step-label">Pembayaran</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step">
+        <span class="step-number">4</span>
+        <span class="step-label">Selesai</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="checkout-main">
+    <div class="checkout-layout">
+
+      <!-- Left Column: Checkout Details -->
+      <div class="checkout-left">
+        
+        <!-- 1. Alamat Pengiriman -->
+        <section class="checkout-card address-card">
+          <div class="card-header">
+            <h2 class="card-title">📍 Alamat Pengiriman</h2>
+            <button class="change-btn">Ganti</button>
+          </div>
+          <div class="address-content">
+            <div class="address-badge">UTAMA</div>
+            <p class="recipient-info">Ahmad Zaki · 082312345678</p>
+            <p class="address-details">Jl. Keputih Tegal No. 5, Sukolilo, Surabaya, Jawa Timur, 60111</p>
+          </div>
+        </section>
+
+        <!-- 2. Produk List -->
+        <section class="checkout-card products-card">
+          <h2 class="card-title list-title">🛍️ Produk (3 item)</h2>
+          <div class="grid-headers">
+            <span class="header-col header-quantity">Jumlah</span>
+            <span class="header-col header-total">Total Harga</span>
+          </div>
+
+          <div class="checkout-items-container">
+            <!-- Item 1: Headphone -->
+            <article class="checkout-item">
+              <div class="item-product-info">
+                <div class="item-image-wrapper" style="background-color: #F0FFFE;">
+                  <span class="item-emoji">🎧</span>
+                </div>
+                <div class="item-details">
+                  <h3 class="item-name">Headphone Bluetooth Pro Max</h3>
+                  <span class="item-unit-price">Rp 299.000</span>
+                </div>
+              </div>
+              <div class="item-quantity-display">
+                <button class="qty-btn" disabled>−</button>
+                <span class="qty-value">1</span>
+                <button class="qty-btn" disabled>+</button>
+              </div>
+              <div class="item-total-price">Rp 299.000</div>
+            </article>
+
+            <!-- Item 2: Sepatu -->
+            <article class="checkout-item">
+              <div class="item-product-info">
+                <div class="item-image-wrapper" style="background-color: #FFFBEB;">
+                  <span class="item-emoji">👟</span>
+                </div>
+                <div class="item-details">
+                  <h3 class="item-name">Sepatu Lari Sport — Ukuran 42</h3>
+                  <span class="item-unit-price">Rp 450.000</span>
+                </div>
+              </div>
+              <div class="item-quantity-display">
+                <button class="qty-btn" disabled>−</button>
+                <span class="qty-value">1</span>
+                <button class="qty-btn" disabled>+</button>
+              </div>
+              <div class="item-total-price">Rp 450.000</div>
+            </article>
+
+            <!-- Item 3: Lipstik -->
+            <article class="checkout-item">
+              <div class="item-product-info">
+                <div class="item-image-wrapper" style="background-color: #FEF2F2;">
+                  <span class="item-emoji">💄</span>
+                </div>
+                <div class="item-details">
+                  <h3 class="item-name">Lipstik Matte Premium — Shade No. 07</h3>
+                  <span class="item-unit-price">Rp 178.000 <small class="text-muted">(2 pcs × Rp 89.000)</small></span>
+                </div>
+              </div>
+              <div class="item-quantity-display">
+                <button class="qty-btn" disabled>−</button>
+                <span class="qty-value">2</span>
+                <button class="qty-btn" disabled>+</button>
+              </div>
+              <div class="item-total-price">Rp 178.000</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3. Pilih Ekspedisi -->
+        <section class="checkout-card expedition-card">
+          <h2 class="card-title">🚚 Pilih Ekspedisi</h2>
+          <div class="options-container">
+            
+            <!-- Option 1: Selected JNE REG -->
+            <label class="custom-radio-option selected">
+              <input type="radio" name="expedition" value="0" checked>
+              <span class="radio-marker"></span>
+              <div class="option-details">
+                <span class="option-name">JNE REG</span>
+                <span class="option-sub">Estimasi tiba 15–17 Jun 2025</span>
+              </div>
+              <span class="option-badge-green">GRATIS</span>
+            </label>
+
+            <!-- Option 2: JNE YES -->
+            <label class="custom-radio-option">
+              <input type="radio" name="expedition" value="35000">
+              <span class="radio-marker"></span>
+              <div class="option-details">
+                <span class="option-name">JNE YES (Yakin Esok Sampai)</span>
+                <span class="option-sub">Estimasi tiba 14 Jun 2025</span>
+              </div>
+              <span class="option-price">Rp 35.000</span>
+            </label>
+
+            <!-- Option 3: SiCepat BEST -->
+            <label class="custom-radio-option">
+              <input type="radio" name="expedition" value="15000">
+              <span class="radio-marker"></span>
+              <div class="option-details">
+                <span class="option-name">SiCepat BEST</span>
+                <span class="option-sub">Estimasi tiba 15–16 Jun 2025</span>
+              </div>
+              <span class="option-price">Rp 15.000</span>
+            </label>
+
+          </div>
+        </section>
+
+        <!-- 4. Metode Pembayaran -->
+        <section class="checkout-card payment-card">
+          <h2 class="card-title">💳 Metode Pembayaran</h2>
+          <div class="options-container">
+            
+            <!-- Option 1: Selected QRIS -->
+            <label class="custom-radio-option selected">
+              <input type="radio" name="payment_method" value="qris" checked>
+              <span class="radio-marker"></span>
+              <div class="option-details">
+                <span class="option-name">💳 QRIS — All Payment QRIS</span>
+              </div>
+            </label>
+
+            <!-- Option 2: COD -->
+            <label class="custom-radio-option">
+              <input type="radio" name="payment_method" value="cod">
+              <span class="radio-marker"></span>
+              <div class="option-details">
+                <span class="option-name">📦 COD — Bayar di Tempat (area Surabaya)</span>
+              </div>
+            </label>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Summary Panel -->
+      <div class="checkout-right">
+        
+        <!-- Summary Card -->
+        <div class="summary-card">
+          <h2 class="summary-title">Ringkasan Pesanan</h2>
+
+          <div class="summary-row">
+            <span class="summary-label">Subtotal (4 produk)</span>
+            <span class="summary-value">Rp 927.000</span>
+          </div>
+          <div class="summary-row font-green">
+            <span class="summary-label">Ongkos Kirim (JNE REG)</span>
+            <span class="summary-value">GRATIS</span>
+          </div>
+          <div class="summary-row font-green">
+            <span class="summary-label">Diskon Loyalitas</span>
+            <span class="summary-value">−Rp 289.000</span>
+          </div>
+
+          <hr class="summary-divider">
+
+          <div class="summary-row summary-total-row">
+            <span class="summary-total-label">Total Bayar</span>
+            <span class="summary-total-value">Rp 638.000</span>
+          </div>
+
+          <button class="place-order-btn">🔒 Pesan Sekarang</button>
+
+          <!-- Warning Card -->
+          <div class="warning-badge-card">
+            <div class="warning-icon-wrapper">⚠️</div>
+            <div class="warning-text-wrapper">
+              <h4 class="warning-title">Pembayaran dijamin aman.</h4>
+              <p class="warning-subtitle">Dana hanya diteruskan ke penjual setelah pesanan dikonfirmasi diterima pembeli.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Summary Card -->
+        <div class="items-summary-card">
+          <h2 class="items-summary-title">📦 Ringkasan Item</h2>
+          <ul class="items-summary-list">
+            <li>• Headphone BT Pro Max (Hitam) ×1</li>
+            <li>• Sepatu Lari Sport (42/Putih) ×1</li>
+            <li>• Lipstik Matte Premium (Red Velvet) ×2</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

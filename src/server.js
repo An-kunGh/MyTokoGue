@@ -576,6 +576,23 @@ app.post("/api/forgot-password/reset/:idUser", async (req, res, next) => {
   }
 });
 
+// GET single user profile details (USER)
+app.get("/api/users/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const user = await prisma.user.findUnique({
+      where: { idUser }
+    });
+    if (!user) {
+      return res.status(404).json({ error: "User tidak ditemukan" });
+    }
+    const { password, ...safeUser } = user;
+    res.json(safeUser);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // PUT update user profile details
 app.put("/api/users/:idUser", async (req, res, next) => {
   try {
@@ -1479,6 +1496,9 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
 // POST a new order/cart (PESANAN & DETAIL_PESANAN)
 app.post("/api/pesanan", async (req, res, next) => {
   try {
+    if (!req.body) {
+      return res.status(400).json({ error: "Request body is missing. Make sure you set 'Content-Type: application/json' and send a valid JSON body." });
+    }
     // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
     if (Array.isArray(req.body)) {
       const userNextIdMap = {};

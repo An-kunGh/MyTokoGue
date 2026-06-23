@@ -62,6 +62,7 @@ function setPaymentStatus(status) {
 
 function updateOrderSummary(order) {
   const orderNumberValue = document.getElementById("orderNumberValue");
+  const orderNumberSubtitle = document.getElementById("orderNumberSubtitle");
   const subtotalValue = document.getElementById("subtotalValue");
   const shippingValue = document.getElementById("shippingValue");
   const discountValue = document.getElementById("discountValue");
@@ -70,6 +71,7 @@ function updateOrderSummary(order) {
   const deadlineValue = document.querySelector(".deadline strong");
 
   if (orderNumberValue) orderNumberValue.textContent = `#${order.idPesanan}`;
+  if (orderNumberSubtitle) orderNumberSubtitle.textContent = `#${order.idPesanan}`;
   if (subtotalValue) subtotalValue.textContent = formatRupiah(order.subtotal);
   if (shippingValue) shippingValue.textContent = order.ongkir === 0 ? "GRATIS" : formatRupiah(order.ongkir);
   if (discountValue) discountValue.textContent = `−${formatRupiah(order.diskon)}`;
@@ -124,11 +126,31 @@ function downloadInvoice(order) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
-
 function initializePage() {
   let orderData = loadOrderFromStorage() || defaultOrder;
   saveOrderToStorage(orderData);
   updateOrderSummary(orderData);
+
+  // Set user badge initials dynamically from active session
+  const savedUser = localStorage.getItem("user");
+  if (savedUser) {
+    try {
+      const userObj = JSON.parse(savedUser);
+      if (userObj && userObj.namaUser) {
+        const names = userObj.namaUser.trim().split(" ");
+        let initials = "";
+        if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+        if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+        const userBadge = document.querySelector(".user-badge");
+        if (userBadge) {
+          userBadge.textContent = initials || "MT";
+          userBadge.title = userObj.namaUser;
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal membaca user dari localStorage untuk user-badge:", e);
+    }
+  }
 
   const downloadButton = document.getElementById("downloadButton");
   if (downloadButton) {

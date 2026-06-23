@@ -371,8 +371,8 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateSummary();
   });
 
-  // Checkout POST handler
-  checkoutBtn.addEventListener("click", async (e) => {
+  // Redirect to checkout page instead of placing order directly
+  checkoutBtn.addEventListener("click", (e) => {
     e.preventDefault();
 
     const checkedItems = cartItems.filter(item => item.checked);
@@ -386,61 +386,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Disable checkout button to prevent double-clicks
-    checkoutBtn.style.pointerEvents = "none";
-    checkoutBtn.textContent = "Memproses...";
+    // Save checked items to localStorage
+    localStorage.setItem("checkoutItems", JSON.stringify(checkedItems));
 
-    // Build payload matching backend requirements
-    const payload = {
-      idUser: user.idUser,
-      ongkir: 15000, // Ongkir default
-      items: checkedItems.map(item => ({
-        idKategori: item.idKategori,
-        kodeProduk: item.kodeProduk,
-        jumlah: item.jumlah
-      }))
-    };
-
-    try {
-      const response = await fetch("/api/pesanan", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Gagal memproses transaksi.");
-      }
-
-      showToast("Checkout berhasil! Mengalihkan ke halaman Pesanan Saya...", "success");
-
-      // Delete checked items from database cart
-      await Promise.all(checkedItems.map(item =>
-        fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
-          method: "DELETE"
-        })
-      ));
-
-      // Filter out purchased items from client-side array
-      cartItems = cartItems.filter(item => !item.checked);
-      saveCheckedState();
-      updateCartHeaderBadge();
-
-      // Clear search options / cart variables and redirect
-      setTimeout(() => {
-        window.location.href = "../pesanan/index.html";
-      }, 1500);
-
-    } catch (err) {
-      showToast(err.message);
-      // Re-enable checkout button
-      checkoutBtn.style.pointerEvents = "auto";
-      checkoutBtn.textContent = "Lanjut ke Checkout \u2192";
-    }
+    // Redirect to checkout page
+    window.location.href = "../checkout/index.html";
   });
 
   // Toast Helper
