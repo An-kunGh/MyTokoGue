@@ -66,7 +66,7 @@ async function sendOtpEmail(email, otp) {
         <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
         <p style="font-size: 12px; color: #999; text-align: center;">Email ini dikirim secara otomatis oleh sistem MyTokoGue. Mohon tidak membalas email ini.</p>
       </div>
-    `
+    `,
   };
 
   if (isMailConfigured && mailTransporter) {
@@ -94,13 +94,13 @@ async function sendOtpPhone(phone, otp) {
       const response = await fetch("https://api.fonnte.com/send", {
         method: "POST",
         headers: {
-          "Authorization": process.env.FONNTE_TOKEN,
-          "Content-Type": "application/json"
+          Authorization: process.env.FONNTE_TOKEN,
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           target: phone,
-          message: messageText
-        })
+          message: messageText,
+        }),
       });
       const data = await response.json();
       if (response.ok && data.status) {
@@ -115,9 +115,15 @@ async function sendOtpPhone(phone, otp) {
   }
 
   // 2. Try Twilio (SMS API) if configured
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER) {
+  if (
+    process.env.TWILIO_ACCOUNT_SID &&
+    process.env.TWILIO_AUTH_TOKEN &&
+    process.env.TWILIO_PHONE_NUMBER
+  ) {
     try {
-      const basicAuth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
+      const basicAuth = Buffer.from(
+        `${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`,
+      ).toString("base64");
       const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`;
 
       const params = new URLSearchParams();
@@ -128,10 +134,10 @@ async function sendOtpPhone(phone, otp) {
       const response = await fetch(twilioUrl, {
         method: "POST",
         headers: {
-          "Authorization": `Basic ${basicAuth}`,
-          "Content-Type": "application/x-www-form-urlencoded"
+          Authorization: `Basic ${basicAuth}`,
+          "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: params
+        body: params,
       });
       const data = await response.json();
       if (response.ok) {
@@ -169,7 +175,9 @@ function generateNextId(lastId, prefix = "P", length = 4) {
 
 // Welcome Route (Serves the Login Page HTML)
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../public/auth/login-register/index.html"));
+  res.sendFile(
+    path.join(__dirname, "../public/auth/login-register/index.html"),
+  );
 });
 
 // GET all users (USERS)
@@ -197,7 +205,7 @@ app.get("/api/admin/customers", async (req, res, next) => {
     });
 
     // Map response to match expected frontend count property
-    const mappedCustomers = customers.map(c => {
+    const mappedCustomers = customers.map((c) => {
       const { _count, password, ...userWithoutPassword } = c;
       return {
         ...userWithoutPassword,
@@ -207,8 +215,12 @@ app.get("/api/admin/customers", async (req, res, next) => {
 
     // Calculate customer stats
     const total = mappedCustomers.length;
-    const active = mappedCustomers.filter(c => c.statusUser === "Aktif").length;
-    const inactive = mappedCustomers.filter(c => c.statusUser === "Nonaktif").length;
+    const active = mappedCustomers.filter(
+      (c) => c.statusUser === "Aktif",
+    ).length;
+    const inactive = mappedCustomers.filter(
+      (c) => c.statusUser === "Nonaktif",
+    ).length;
 
     // Calculate orders this month
     const startOfMonth = new Date();
@@ -236,7 +248,6 @@ app.get("/api/admin/customers", async (req, res, next) => {
     next(error);
   }
 });
-
 
 // PUT update customer info for Admin
 app.put("/api/admin/customers/:idUser", async (req, res, next) => {
@@ -288,7 +299,9 @@ app.post("/api/register", async (req, res, next) => {
       for (let index = 0; index < req.body.length; index++) {
         const item = req.body[index];
         if (!item.email || !item.password) {
-          res.status(400).json({ error: `User at index ${index} must have email and password` });
+          res.status(400).json({
+            error: `User at index ${index} must have email and password`,
+          });
           return;
         }
         const role = item.role === "admin" ? "admin" : "pelanggan";
@@ -302,7 +315,11 @@ app.post("/api/register", async (req, res, next) => {
           prefixCounters[prefix] = maxUser ? maxUser.idUser : null;
         }
 
-        prefixCounters[prefix] = generateNextId(prefixCounters[prefix], prefix, 4);
+        prefixCounters[prefix] = generateNextId(
+          prefixCounters[prefix],
+          prefix,
+          4,
+        );
         const nextId = prefixCounters[prefix];
         const hashedPassword = await bcrypt.hash(item.password, 10);
 
@@ -326,7 +343,8 @@ app.post("/api/register", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { namaUser, alamatPengiriman, email, password, role, noTelepon } = req.body;
+    const { namaUser, alamatPengiriman, email, password, role, noTelepon } =
+      req.body;
 
     if (!email || !password) {
       res.status(400).json({ error: "Email and password are required" });
@@ -410,50 +428,55 @@ app.post("/api/login", async (req, res, next) => {
 });
 
 // POST verify email and send OTP
-app.post("/api/forgot-password/verify-email/:idUser", async (req, res, next) => {
-  try {
-    const { idUser } = req.params;
-    const { email } = req.body;
+app.post(
+  "/api/forgot-password/verify-email/:idUser",
+  async (req, res, next) => {
+    try {
+      const { idUser } = req.params;
+      const { email } = req.body;
 
-    if (!idUser || !email) {
-      res.status(400).json({ error: "idUser dan Email wajib diisi" });
-      return;
-    }
+      if (!idUser || !email) {
+        res.status(400).json({ error: "idUser dan Email wajib diisi" });
+        return;
+      }
 
-    // Cari user berdasarkan idUser dan email
-    const user = await prisma.user.findFirst({
-      where: {
-        idUser: idUser,
+      // Cari user berdasarkan idUser dan email
+      const user = await prisma.user.findFirst({
+        where: {
+          idUser: idUser,
+          email: email,
+        },
+      });
+
+      if (!user) {
+        res.status(404).json({
+          error: "User dengan email tersebut tidak ditemukan atau tidak cocok",
+        });
+        return;
+      }
+
+      // Generate OTP (6 digit)
+      const otp = generateOtp();
+      const expiresAt = Date.now() + 5 * 60 * 1000; // 5 menit
+
+      // Simpan di otpStore beserta idUser untuk validasi tambahan
+      otpStore.set(email, { otp, idUser, expiresAt });
+
+      // Kirim email
+      await sendOtpEmail(email, otp);
+
+      res.json({
+        message: "OTP berhasil dikirim ke email Anda.",
         email: email,
-      },
-    });
-
-    if (!user) {
-      res.status(404).json({ error: "User dengan email tersebut tidak ditemukan atau tidak cocok" });
-      return;
+        idUser: idUser,
+        // Jika environment dev (SMTP tidak diset), sertakan devOtp di response untuk testing
+        ...(!isMailConfigured ? { devOtp: otp } : {}),
+      });
+    } catch (error) {
+      next(error);
     }
-
-    // Generate OTP (6 digit)
-    const otp = generateOtp();
-    const expiresAt = Date.now() + 5 * 60 * 1000; // 5 menit
-
-    // Simpan di otpStore beserta idUser untuk validasi tambahan
-    otpStore.set(email, { otp, idUser, expiresAt });
-
-    // Kirim email
-    await sendOtpEmail(email, otp);
-
-    res.json({
-      message: "OTP berhasil dikirim ke email Anda.",
-      email: email,
-      idUser: idUser,
-      // Jika environment dev (SMTP tidak diset), sertakan devOtp di response untuk testing
-      ...(!isMailConfigured ? { devOtp: otp } : {})
-    });
-  } catch (error) {
-    next(error);
-  }
-});
+  },
+);
 
 // POST verify OTP
 app.post("/api/forgot-password/verify-otp/:idUser", async (req, res, next) => {
@@ -499,7 +522,11 @@ app.post("/api/forgot-password/verify-otp/:idUser", async (req, res, next) => {
     // Generate token reset sementara (berlaku 10 menit)
     const resetToken = generateResetToken();
     const tokenExpiresAt = Date.now() + 10 * 60 * 1000; // 10 menit
-    resetTokenStore.set(email, { resetToken, idUser, expiresAt: tokenExpiresAt });
+    resetTokenStore.set(email, {
+      resetToken,
+      idUser,
+      expiresAt: tokenExpiresAt,
+    });
 
     res.json({
       message: "OTP berhasil diverifikasi.",
@@ -519,7 +546,9 @@ app.post("/api/forgot-password/reset/:idUser", async (req, res, next) => {
     const { email, resetToken, newPassword } = req.body;
 
     if (!idUser || !email || !resetToken || !newPassword) {
-      res.status(400).json({ error: "idUser, email, resetToken, dan newPassword wajib diisi" });
+      res.status(400).json({
+        error: "idUser, email, resetToken, dan newPassword wajib diisi",
+      });
       return;
     }
 
@@ -527,7 +556,9 @@ app.post("/api/forgot-password/reset/:idUser", async (req, res, next) => {
     const savedTokenData = resetTokenStore.get(email);
 
     if (!savedTokenData) {
-      res.status(400).json({ error: "Token reset kedaluwarsa atau tidak valid" });
+      res
+        .status(400)
+        .json({ error: "Token reset kedaluwarsa atau tidak valid" });
       return;
     }
 
@@ -581,7 +612,7 @@ app.get("/api/users/:idUser", async (req, res, next) => {
   try {
     const { idUser } = req.params;
     const user = await prisma.user.findUnique({
-      where: { idUser }
+      where: { idUser },
     });
     if (!user) {
       return res.status(404).json({ error: "User tidak ditemukan" });
@@ -597,14 +628,16 @@ app.get("/api/users/:idUser", async (req, res, next) => {
 app.put("/api/users/:idUser", async (req, res, next) => {
   try {
     const { idUser } = req.params;
-    const { namaUser, noTelepon } = req.body;
+    const { namaUser, noTelepon, isDiskon } = req.body;
+
+    const updateData = {};
+    if (namaUser !== undefined) updateData.namaUser = namaUser;
+    if (noTelepon !== undefined) updateData.noTelepon = noTelepon;
+    if (isDiskon !== undefined) updateData.isDiskon = isDiskon;
 
     const updatedUser = await prisma.user.update({
       where: { idUser },
-      data: {
-        namaUser,
-        noTelepon,
-      },
+      data: updateData,
     });
 
     // Hide password hash from response
@@ -632,7 +665,7 @@ app.put("/api/users/:idUser/address", async (req, res, next) => {
       postalCode,
       fullAddress,
       lat,
-      lng
+      lng,
     } = req.body;
 
     const addressJson = JSON.stringify({
@@ -644,14 +677,14 @@ app.put("/api/users/:idUser/address", async (req, res, next) => {
       postalCode,
       fullAddress,
       lat,
-      lng
+      lng,
     });
 
     const updatedUser = await prisma.user.update({
       where: { idUser },
       data: {
-        alamatPengiriman: addressJson
-      }
+        alamatPengiriman: addressJson,
+      },
     });
 
     // Hide password hash from response
@@ -673,12 +706,14 @@ app.post("/api/users/:idUser/change-phone/send-otp", async (req, res, next) => {
     const { newPhone } = req.body;
 
     if (!newPhone) {
-      return res.status(400).json({ error: "Nomor telepon baru tidak boleh kosong" });
+      return res
+        .status(400)
+        .json({ error: "Nomor telepon baru tidak boleh kosong" });
     }
 
     // Check if user exists
     const existingUser = await prisma.user.findUnique({
-      where: { idUser }
+      where: { idUser },
     });
     if (!existingUser) {
       return res.status(404).json({ error: "User tidak ditemukan" });
@@ -695,8 +730,9 @@ app.post("/api/users/:idUser/change-phone/send-otp", async (req, res, next) => {
     await sendOtpPhone(newPhone, otp);
 
     res.json({
-      message: "Kode verifikasi OTP berhasil dikirim ke nomor telepon baru Anda",
-      testOtp: otp // Returned for testing via subagent/browser scripts
+      message:
+        "Kode verifikasi OTP berhasil dikirim ke nomor telepon baru Anda",
+      testOtp: otp, // Returned for testing via subagent/browser scripts
     });
   } catch (error) {
     next(error);
@@ -704,58 +740,64 @@ app.post("/api/users/:idUser/change-phone/send-otp", async (req, res, next) => {
 });
 
 // POST verify OTP for changing phone number
-app.post("/api/users/:idUser/change-phone/verify-otp", async (req, res, next) => {
-  try {
-    const { idUser } = req.params;
-    const { otp, newPhone } = req.body;
+app.post(
+  "/api/users/:idUser/change-phone/verify-otp",
+  async (req, res, next) => {
+    try {
+      const { idUser } = req.params;
+      const { otp, newPhone } = req.body;
 
-    if (!otp) {
-      return res.status(400).json({ error: "Kode OTP harus diisi" });
-    }
-
-    const storedData = phoneOtpStore.get(idUser);
-    if (!storedData) {
-      return res.status(400).json({ error: "Tidak ada pengajuan ganti nomor telepon untuk pengguna ini" });
-    }
-
-    if (storedData.newPhone !== newPhone) {
-      return res.status(400).json({ error: "Nomor telepon tidak cocok dengan data verifikasi awal" });
-    }
-
-    if (Date.now() > storedData.expiresAt) {
-      phoneOtpStore.delete(idUser);
-      return res.status(400).json({ error: "Kode OTP telah kedaluwarsa. Silakan kirim ulang kode" });
-    }
-
-    if (storedData.otp !== otp) {
-      return res.status(400).json({ error: "Kode OTP salah" });
-    }
-
-    // Valid OTP! Update database
-    const updatedUser = await prisma.user.update({
-      where: { idUser },
-      data: {
-        noTelepon: newPhone
+      if (!otp) {
+        return res.status(400).json({ error: "Kode OTP harus diisi" });
       }
-    });
 
-    // Clear OTP store
-    phoneOtpStore.delete(idUser);
+      const storedData = phoneOtpStore.get(idUser);
+      if (!storedData) {
+        return res.status(400).json({
+          error: "Tidak ada pengajuan ganti nomor telepon untuk pengguna ini",
+        });
+      }
 
-    // Strip password from payload
-    const { password: _, ...resultData } = updatedUser;
+      if (storedData.newPhone !== newPhone) {
+        return res.status(400).json({
+          error: "Nomor telepon tidak cocok dengan data verifikasi awal",
+        });
+      }
 
-    res.json({
-      message: "Nomor telepon berhasil diperbarui",
-      user: resultData
-    });
-  } catch (error) {
-    next(error);
-  }
-});
+      if (Date.now() > storedData.expiresAt) {
+        phoneOtpStore.delete(idUser);
+        return res.status(400).json({
+          error: "Kode OTP telah kedaluwarsa. Silakan kirim ulang kode",
+        });
+      }
 
+      if (storedData.otp !== otp) {
+        return res.status(400).json({ error: "Kode OTP salah" });
+      }
 
+      // Valid OTP! Update database
+      const updatedUser = await prisma.user.update({
+        where: { idUser },
+        data: {
+          noTelepon: newPhone,
+        },
+      });
 
+      // Clear OTP store
+      phoneOtpStore.delete(idUser);
+
+      // Strip password from payload
+      const { password: _, ...resultData } = updatedUser;
+
+      res.json({
+        message: "Nomor telepon berhasil diperbarui",
+        user: resultData,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 // GET all categories (KATEGORI)
 app.get("/api/kategori", async (req, res, next) => {
@@ -796,15 +838,19 @@ app.post("/api/kategori", async (req, res, next) => {
       });
 
       const result = await prisma.kategori.createMany({ data });
-      res.status(201).json({ message: "Successfully inserted bulk categories", count: result.count });
+      res.status(201).json({
+        message: "Successfully inserted bulk categories",
+        count: result.count,
+      });
       return;
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
     const { idKategori, namaKategori } = req.body;
-    const finalId = idKategori !== undefined && idKategori !== null
-      ? String(idKategori)
-      : generateNextId(lastId, "K", 4);
+    const finalId =
+      idKategori !== undefined && idKategori !== null
+        ? String(idKategori)
+        : generateNextId(lastId, "K", 4);
 
     const newKategori = await prisma.kategori.create({
       data: {
@@ -862,7 +908,8 @@ app.delete("/api/kategori/:idKategori", async (req, res, next) => {
   } catch (error) {
     if (error.code === "P2003") {
       res.status(400).json({
-        error: "Gagal menghapus kategori. Kategori atau produk di dalamnya sedang digunakan oleh transaksi pesanan yang aktif."
+        error:
+          "Gagal menghapus kategori. Kategori atau produk di dalamnya sedang digunakan oleh transaksi pesanan yang aktif.",
       });
     } else {
       next(error);
@@ -915,21 +962,36 @@ app.post("/api/produk", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const item = req.body[index];
-        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = item;
+        const {
+          idKategori,
+          kodeProduk,
+          namaProduk,
+          harga,
+          stok,
+          statusStok,
+          kondisi,
+          deskripsi,
+        } = item;
 
         if (!idKategori) {
-          res.status(400).json({ error: `idKategori is required for item at index ${index}` });
+          res.status(400).json({
+            error: `idKategori is required for item at index ${index}`,
+          });
           return;
         }
 
         const hasCat = await categoryExists(idKategori);
         if (!hasCat) {
-          res.status(400).json({ error: `Category with ID '${idKategori}' does not exist (item at index ${index})` });
+          res.status(400).json({
+            error: `Category with ID '${idKategori}' does not exist (item at index ${index})`,
+          });
           return;
         }
 
         if (kondisi && kondisi !== "baru" && kondisi !== "bekas") {
-          res.status(400).json({ error: `Kondisi must be 'baru' or 'bekas' (item at index ${index})` });
+          res.status(400).json({
+            error: `Kondisi must be 'baru' or 'bekas' (item at index ${index})`,
+          });
           return;
         }
 
@@ -941,8 +1003,10 @@ app.post("/api/produk", async (req, res, next) => {
           finalKode = currentLastId;
         }
 
-        const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
-        const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
+        const finalStok =
+          stok !== undefined && stok !== null ? Number(stok) : 0;
+        const finalStatus =
+          statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
 
         data.push({
           idKategori,
@@ -957,12 +1021,24 @@ app.post("/api/produk", async (req, res, next) => {
       }
 
       const result = await prisma.produk.createMany({ data });
-      res.status(201).json({ message: "Successfully inserted bulk products", count: result.count });
+      res.status(201).json({
+        message: "Successfully inserted bulk products",
+        count: result.count,
+      });
       return;
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
+    const {
+      idKategori,
+      kodeProduk,
+      namaProduk,
+      harga,
+      stok,
+      statusStok,
+      kondisi,
+      deskripsi,
+    } = req.body;
 
     if (!idKategori) {
       res.status(400).json({ error: "idKategori is required" });
@@ -971,7 +1047,9 @@ app.post("/api/produk", async (req, res, next) => {
 
     const hasCat = await categoryExists(idKategori);
     if (!hasCat) {
-      res.status(400).json({ error: `Category with ID '${idKategori}' does not exist` });
+      res
+        .status(400)
+        .json({ error: `Category with ID '${idKategori}' does not exist` });
       return;
     }
 
@@ -980,9 +1058,10 @@ app.post("/api/produk", async (req, res, next) => {
       return;
     }
 
-    const finalKode = kodeProduk !== undefined && kodeProduk !== null
-      ? String(kodeProduk)
-      : generateNextId(lastId, "P", 4);
+    const finalKode =
+      kodeProduk !== undefined && kodeProduk !== null
+        ? String(kodeProduk)
+        : generateNextId(lastId, "P", 4);
 
     const finalStok = stok !== undefined && stok !== null ? Number(stok) : 0;
     const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
@@ -1013,11 +1092,11 @@ app.get("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
 
     const prod = await prisma.produk.findUnique({
       where: {
-        idKategori_kodeProduk: { idKategori, kodeProduk }
+        idKategori_kodeProduk: { idKategori, kodeProduk },
       },
       include: {
-        kategori: true
-      }
+        kategori: true,
+      },
     });
 
     if (!prod) {
@@ -1037,53 +1116,64 @@ app.get("/detail-produk/:idKategori/:kodeProduk", (req, res) => {
 });
 
 // GET product detail data for detail page
-app.get("/api/detail-produk/:idKategori/:kodeProduk", async (req, res, next) => {
-  try {
-    const { idKategori, kodeProduk } = req.params;
+app.get(
+  "/api/detail-produk/:idKategori/:kodeProduk",
+  async (req, res, next) => {
+    try {
+      const { idKategori, kodeProduk } = req.params;
 
-    const prod = await prisma.produk.findUnique({
-      where: {
-        idKategori_kodeProduk: { idKategori, kodeProduk }
-      },
-      include: {
-        kategori: true,
-      },
-    });
+      const prod = await prisma.produk.findUnique({
+        where: {
+          idKategori_kodeProduk: { idKategori, kodeProduk },
+        },
+        include: {
+          kategori: true,
+        },
+      });
 
-    if (!prod) {
-      res.status(404).json({ error: "Produk tidak ditemukan" });
-      return;
+      if (!prod) {
+        res.status(404).json({ error: "Produk tidak ditemukan" });
+        return;
+      }
+
+      res.json({
+        idKategori: prod.idKategori,
+        kodeProduk: prod.kodeProduk,
+        namaProduk: prod.namaProduk,
+        harga: prod.harga,
+        stok: prod.stok,
+        statusStok: prod.statusStok,
+        kondisi: prod.kondisi,
+        kategori: {
+          idKategori: prod.kategori.idKategori,
+          namaKategori: prod.kategori.namaKategori,
+        },
+      });
+    } catch (error) {
+      next(error);
     }
-
-    res.json({
-      idKategori: prod.idKategori,
-      kodeProduk: prod.kodeProduk,
-      namaProduk: prod.namaProduk,
-      harga: prod.harga,
-      stok: prod.stok,
-      statusStok: prod.statusStok,
-      kondisi: prod.kondisi,
-      kategori: {
-        idKategori: prod.kategori.idKategori,
-        namaKategori: prod.kategori.namaKategori,
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
-});
+  },
+);
 
 // PUT update a product (PRODUK)
 app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   try {
     const { idKategori, kodeProduk } = req.params;
-    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
+    const {
+      idKategori: newIdKategori,
+      namaProduk,
+      harga,
+      stok,
+      statusStok,
+      kondisi,
+      deskripsi,
+    } = req.body;
 
     // Check if product exists
     const existing = await prisma.produk.findUnique({
       where: {
-        idKategori_kodeProduk: { idKategori, kodeProduk }
-      }
+        idKategori_kodeProduk: { idKategori, kodeProduk },
+      },
     });
 
     if (!existing) {
@@ -1096,26 +1186,31 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
     // Check category if it changed
     if (finalIdKategori !== idKategori) {
       const catExists = await prisma.kategori.findUnique({
-        where: { idKategori: finalIdKategori }
+        where: { idKategori: finalIdKategori },
       });
       if (!catExists) {
-        res.status(400).json({ error: `Kategori dengan ID '${finalIdKategori}' tidak ditemukan` });
+        res.status(400).json({
+          error: `Kategori dengan ID '${finalIdKategori}' tidak ditemukan`,
+        });
         return;
       }
 
       // Check if duplicate combination exists
       const duplicate = await prisma.produk.findUnique({
         where: {
-          idKategori_kodeProduk: { idKategori: finalIdKategori, kodeProduk }
-        }
+          idKategori_kodeProduk: { idKategori: finalIdKategori, kodeProduk },
+        },
       });
       if (duplicate) {
-        res.status(400).json({ error: `Produk dengan kode '${kodeProduk}' sudah ada di kategori '${finalIdKategori}'` });
+        res.status(400).json({
+          error: `Produk dengan kode '${kodeProduk}' sudah ada di kategori '${finalIdKategori}'`,
+        });
         return;
       }
     }
 
-    const finalStok = stok !== undefined && stok !== null ? Number(stok) : existing.stok;
+    const finalStok =
+      stok !== undefined && stok !== null ? Number(stok) : existing.stok;
     const finalStatus = statusStok || (finalStok > 0 ? "Tersedia" : "Habis");
 
     // Perform update
@@ -1124,34 +1219,39 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
       // Recreate record inside transaction to handle key change
       updated = await prisma.$transaction(async (tx) => {
         await tx.produk.delete({
-          where: { idKategori_kodeProduk: { idKategori, kodeProduk } }
+          where: { idKategori_kodeProduk: { idKategori, kodeProduk } },
         });
         return tx.produk.create({
           data: {
             idKategori: finalIdKategori,
             kodeProduk,
-            namaProduk: namaProduk !== undefined ? namaProduk : existing.namaProduk,
-            harga: harga !== undefined && harga !== null ? Number(harga) : existing.harga,
+            namaProduk:
+              namaProduk !== undefined ? namaProduk : existing.namaProduk,
+            harga:
+              harga !== undefined && harga !== null
+                ? Number(harga)
+                : existing.harga,
             stok: finalStok,
             statusStok: finalStatus,
             kondisi: kondisi !== undefined ? kondisi : existing.kondisi,
-            deskripsi: deskripsi !== undefined ? deskripsi : existing.deskripsi
-          }
+            deskripsi: deskripsi !== undefined ? deskripsi : existing.deskripsi,
+          },
         });
       });
     } else {
       updated = await prisma.produk.update({
         where: {
-          idKategori_kodeProduk: { idKategori, kodeProduk }
+          idKategori_kodeProduk: { idKategori, kodeProduk },
         },
         data: {
           namaProduk: namaProduk !== undefined ? namaProduk : undefined,
-          harga: harga !== undefined && harga !== null ? Number(harga) : undefined,
+          harga:
+            harga !== undefined && harga !== null ? Number(harga) : undefined,
           stok: finalStok,
           statusStok: finalStatus,
           kondisi: kondisi !== undefined ? kondisi : undefined,
-          deskripsi: deskripsi !== undefined ? deskripsi : undefined
-        }
+          deskripsi: deskripsi !== undefined ? deskripsi : undefined,
+        },
       });
     }
 
@@ -1168,8 +1268,8 @@ app.delete("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
 
     const prod = await prisma.produk.findUnique({
       where: {
-        idKategori_kodeProduk: { idKategori, kodeProduk }
-      }
+        idKategori_kodeProduk: { idKategori, kodeProduk },
+      },
     });
 
     if (!prod) {
@@ -1179,15 +1279,16 @@ app.delete("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
 
     const deleted = await prisma.produk.delete({
       where: {
-        idKategori_kodeProduk: { idKategori, kodeProduk }
-      }
+        idKategori_kodeProduk: { idKategori, kodeProduk },
+      },
     });
 
     res.json(deleted);
   } catch (error) {
     if (error.code === "P2003") {
       res.status(400).json({
-        error: "Gagal menghapus produk. Produk sedang digunakan oleh transaksi pesanan yang aktif."
+        error:
+          "Gagal menghapus produk. Produk sedang digunakan oleh transaksi pesanan yang aktif.",
       });
     } else {
       next(error);
@@ -1207,7 +1308,7 @@ app.get("/api/admin/pesanan", async (req, res, next) => {
             email: true,
             noTelepon: true,
             alamatPengiriman: true,
-          }
+          },
         },
         detailPesanan: {
           include: {
@@ -1248,7 +1349,8 @@ app.put("/api/admin/pesanan/:idUser/:idPesanan", async (req, res, next) => {
       },
       data: {
         statusPesanan: statusPesanan !== undefined ? statusPesanan : undefined,
-        statusPembayaran: statusPembayaran !== undefined ? statusPembayaran : undefined,
+        statusPembayaran:
+          statusPembayaran !== undefined ? statusPembayaran : undefined,
       },
       include: {
         user: {
@@ -1258,7 +1360,7 @@ app.put("/api/admin/pesanan/:idUser/:idPesanan", async (req, res, next) => {
             email: true,
             noTelepon: true,
             alamatPengiriman: true,
-          }
+          },
         },
         detailPesanan: {
           include: {
@@ -1280,16 +1382,16 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
     // 1. Total Revenue (sum of totalHarga where statusPembayaran = 'Lunas')
     const ordersLunas = await prisma.pesanan.findMany({
       where: {
-        statusPembayaran: "Lunas"
+        statusPembayaran: "Lunas",
       },
       select: {
         totalHarga: true,
-        tanggalPesanan: true
-      }
+        tanggalPesanan: true,
+      },
     });
 
     let totalRevenue = 0;
-    ordersLunas.forEach(o => {
+    ordersLunas.forEach((o) => {
       if (o.totalHarga) {
         totalRevenue += Number(o.totalHarga);
       }
@@ -1299,12 +1401,20 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
     const now = new Date();
     const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    const endOfLastMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      0,
+      23,
+      59,
+      59,
+      999,
+    );
 
     let revenueThisMonth = 0;
     let revenueLastMonth = 0;
 
-    ordersLunas.forEach(o => {
+    ordersLunas.forEach((o) => {
       if (!o.tanggalPesanan) return;
       const tDate = new Date(o.tanggalPesanan);
       if (tDate >= startOfThisMonth) {
@@ -1316,37 +1426,42 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
 
     let revenueGrowthStr = "↑ 0% bulan ini"; // Fallback default growth
     if (revenueLastMonth > 0) {
-      const growthPercent = Math.round(((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100);
-      revenueGrowthStr = (growthPercent >= 0 ? "↑ " : "↓ ") + Math.abs(growthPercent) + "% bulan ini";
+      const growthPercent = Math.round(
+        ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100,
+      );
+      revenueGrowthStr =
+        (growthPercent >= 0 ? "↑ " : "↓ ") +
+        Math.abs(growthPercent) +
+        "% bulan ini";
     } else if (revenueThisMonth > 0) {
       revenueGrowthStr = "↑ 100% bulan ini";
     }
 
     // 2. Total Orders
     const totalOrders = await prisma.pesanan.count();
-    
+
     // Growth of orders this month
     const ordersThisMonth = await prisma.pesanan.count({
       where: {
         tanggalPesanan: {
-          gte: startOfThisMonth
-        }
-      }
+          gte: startOfThisMonth,
+        },
+      },
     });
     const ordersGrowthStr = `↑ ${ordersThisMonth} pesanan baru`;
 
     // 3. Total Customers (role = 'pelanggan')
     const totalCustomers = await prisma.user.count({
       where: {
-        role: "pelanggan"
-      }
+        role: "pelanggan",
+      },
     });
-    
+
     const activeCustomers = await prisma.user.count({
       where: {
         role: "pelanggan",
-        statusUser: "Aktif"
-      }
+        statusUser: "Aktif",
+      },
     });
     const customersGrowthStr = `↑ ${activeCustomers} pelanggan aktif`;
 
@@ -1354,9 +1469,9 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
     const totalProducts = await prisma.produk.count({
       where: {
         stok: {
-          gt: 0
-        }
-      }
+          gt: 0,
+        },
+      },
     });
     const totalCategories = await prisma.kategori.count();
     const productsInfoStr = `dari ${totalCategories} kategori`;
@@ -1365,37 +1480,37 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
     const latestOrders = await prisma.pesanan.findMany({
       take: 5,
       orderBy: {
-        tanggalPesanan: "desc"
+        tanggalPesanan: "desc",
       },
       include: {
         user: {
           select: {
-            namaUser: true
-          }
-        }
-      }
+            namaUser: true,
+          },
+        },
+      },
     });
 
-    const formattedLatestOrders = latestOrders.map(o => ({
+    const formattedLatestOrders = latestOrders.map((o) => ({
       idPesanan: o.idPesanan,
       customerName: o.user ? o.user.namaUser : "Pelanggan Umum",
       totalHarga: Number(o.totalHarga || 0),
       statusPesanan: o.statusPesanan || "Menunggu",
-      statusPembayaran: o.statusPembayaran || "Belum Bayar"
+      statusPembayaran: o.statusPembayaran || "Belum Bayar",
     }));
 
     // 6. Top Products (aggregated from DetailPesanan)
     const topSellingGroup = await prisma.detailPesanan.groupBy({
       by: ["idKategori", "kodeProduk"],
       _sum: {
-        jumlah: true
+        jumlah: true,
       },
       orderBy: {
         _sum: {
-          jumlah: "desc"
-        }
+          jumlah: "desc",
+        },
       },
-      take: 4
+      take: 4,
     });
 
     const topProducts = [];
@@ -1404,19 +1519,19 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
         where: {
           idKategori_kodeProduk: {
             idKategori: group.idKategori,
-            kodeProduk: group.kodeProduk
-          }
+            kodeProduk: group.kodeProduk,
+          },
         },
         include: {
-          kategori: true
-        }
+          kategori: true,
+        },
       });
       if (prod) {
         topProducts.push({
           namaProduk: prod.namaProduk,
           kategori: prod.kategori ? prod.kategori.namaKategori : "Kategori",
           harga: Number(prod.harga || 0),
-          terjual: group._sum.jumlah || 0
+          terjual: group._sum.jumlah || 0,
         });
       }
     }
@@ -1438,16 +1553,20 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
       const customDayName = daysName[dayIndex];
       revenueMap[customDayName] = {
         amount: 0,
-        rawDate: new Date(d.getFullYear(), d.getMonth(), d.getDate())
+        rawDate: new Date(d.getFullYear(), d.getMonth(), d.getDate()),
       };
     }
 
-    ordersLunas.forEach(o => {
+    ordersLunas.forEach((o) => {
       if (!o.tanggalPesanan) return;
       const tDate = new Date(o.tanggalPesanan);
-      const tDateNormalized = new Date(tDate.getFullYear(), tDate.getMonth(), tDate.getDate());
-      
-      Object.keys(revenueMap).forEach(day => {
+      const tDateNormalized = new Date(
+        tDate.getFullYear(),
+        tDate.getMonth(),
+        tDate.getDate(),
+      );
+
+      Object.keys(revenueMap).forEach((day) => {
         const targetDate = revenueMap[day].rawDate;
         if (tDateNormalized.getTime() === targetDate.getTime()) {
           revenueMap[day].amount += Number(o.totalHarga || 0);
@@ -1456,16 +1575,16 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
     });
 
     const daysOrdered = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-    const chartData = daysOrdered.map(dayName => {
+    const chartData = daysOrdered.map((dayName) => {
       const revenueInfo = revenueMap[dayName] || { amount: 0 };
       return {
         label: dayName,
-        value: revenueInfo.amount
+        value: revenueInfo.amount,
       };
     });
 
     // Check if chart has only 0 values.
-    const hasData = chartData.some(d => d.value > 0);
+    const hasData = chartData.some((d) => d.value > 0);
     if (!hasData) {
       // No fallback data dummy
     }
@@ -1479,11 +1598,11 @@ app.get("/api/admin/dashboard-stats", async (req, res, next) => {
         totalCustomers,
         customersGrowthStr,
         totalProducts,
-        productsInfoStr
+        productsInfoStr,
       },
       latestOrders: formattedLatestOrders,
       topProducts,
-      chartData
+      chartData,
     });
   } catch (error) {
     next(error);
@@ -1526,7 +1645,7 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
 
     const order = await prisma.pesanan.findUnique({
       where: {
-        idUser_idPesanan: { idUser, idPesanan }
+        idUser_idPesanan: { idUser, idPesanan },
       },
       include: {
         user: {
@@ -1535,14 +1654,14 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
             namaUser: true,
             email: true,
             alamatPengiriman: true,
-          }
+          },
         },
         detailPesanan: {
           include: {
             produk: true,
-          }
-        }
-      }
+          },
+        },
+      },
     });
 
     if (!order) {
@@ -1589,18 +1708,24 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
 
 // GET selesai pembayaran page (static view)
 app.get("/selesai-pembayaran/:idUser/:idPesanan", (req, res) => {
-  res.sendFile(path.join(__dirname, "../public/user/selesai-pembayaran/index.html"));
+  res.sendFile(
+    path.join(__dirname, "../public/user/selesai-pembayaran/index.html"),
+  );
 });
 
 // POST a new order/cart (PESANAN & DETAIL_PESANAN)
 app.post("/api/pesanan", async (req, res, next) => {
   try {
     if (!req.body) {
-      return res.status(400).json({ error: "Request body is missing. Make sure you set 'Content-Type: application/json' and send a valid JSON body." });
+      return res.status(400).json({
+        error:
+          "Request body is missing. Make sure you set 'Content-Type: application/json' and send a valid JSON body.",
+      });
     }
     // A. JIKA REQUEST BERUPA ARRAY (BULK INSERT)
     if (Array.isArray(req.body)) {
       const userNextIdMap = {};
+      const userDiskonEligibility = {}; // Track which users are eligible for diskon (spent > 300k)
       const getNextIdForUser = async (idUser) => {
         if (userNextIdMap[idUser] === undefined) {
           const maxPesanan = await prisma.pesanan.findFirst({
@@ -1619,10 +1744,20 @@ app.post("/api/pesanan", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const orderData = req.body[index];
-        const { idUser, ongkir, diskon, items, statusPesanan, statusPembayaran, tanggalPesanan } = orderData;
+        const {
+          idUser,
+          ongkir,
+          diskon,
+          items,
+          statusPesanan,
+          statusPembayaran,
+          tanggalPesanan,
+        } = orderData;
 
         if (!idUser) {
-          res.status(400).json({ error: `idUser is required for order at index ${index}` });
+          res
+            .status(400)
+            .json({ error: `idUser is required for order at index ${index}` });
           return;
         }
 
@@ -1630,12 +1765,16 @@ app.post("/api/pesanan", async (req, res, next) => {
           where: { idUser },
         });
         if (!userExists) {
-          res.status(404).json({ error: `User with ID '${idUser}' not found for order at index ${index}` });
+          res.status(404).json({
+            error: `User with ID '${idUser}' not found for order at index ${index}`,
+          });
           return;
         }
 
         if (!Array.isArray(items) || items.length === 0) {
-          res.status(400).json({ error: `items must be a non-empty array for order at index ${index}` });
+          res.status(400).json({
+            error: `items must be a non-empty array for order at index ${index}`,
+          });
           return;
         }
 
@@ -1648,27 +1787,27 @@ app.post("/api/pesanan", async (req, res, next) => {
 
           if (!idKategori || !kodeProduk || !jumlah || jumlah <= 0) {
             res.status(400).json({
-              error: `Each item must have idKategori, kodeProduk, and a positive jumlah (order index ${index}, item index ${i})`
+              error: `Each item must have idKategori, kodeProduk, and a positive jumlah (order index ${index}, item index ${i})`,
             });
             return;
           }
 
           const product = await prisma.produk.findUnique({
             where: {
-              idKategori_kodeProduk: { idKategori, kodeProduk }
-            }
+              idKategori_kodeProduk: { idKategori, kodeProduk },
+            },
           });
 
           if (!product) {
             res.status(404).json({
-              error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (order index ${index}, item index ${i})`
+              error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (order index ${index}, item index ${i})`,
             });
             return;
           }
 
           if (product.stok < jumlah) {
             res.status(400).json({
-              error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (order index ${index}, item index ${i})`
+              error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (order index ${index}, item index ${i})`,
             });
             return;
           }
@@ -1684,19 +1823,27 @@ app.post("/api/pesanan", async (req, res, next) => {
             kodeProduk,
             idDetail: currentDetailId,
             jumlah: Number(jumlah),
-            hargaPerProduk: product.harga
+            hargaPerProduk: product.harga,
           });
 
           stockDecrements.push({
             idKategori,
             kodeProduk,
-            jumlah: Number(jumlah)
+            jumlah: Number(jumlah),
           });
         }
 
         const nextIdPesanan = await getNextIdForUser(idUser);
         const finalTotal = Math.max(0, calculatedTotal - Number(diskon || 0));
-        const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+        const finalOngkir =
+          ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+
+        // Check if user qualifies for diskon (spend >= 300k before discount)
+        const totalBeforeDiscount = calculatedTotal + finalOngkir;
+        userDiskonEligibility[idUser] =
+          userDiskonEligibility[idUser] ||
+          false ||
+          totalBeforeDiscount >= 300000;
 
         ordersToCreate.push({
           idUser,
@@ -1705,7 +1852,9 @@ app.post("/api/pesanan", async (req, res, next) => {
           ongkir: finalOngkir,
           statusPesanan: statusPesanan || "Diproses",
           statusPembayaran: statusPembayaran || "Belum Bayar",
-          tanggalPesanan: tanggalPesanan ? new Date(tanggalPesanan) : new Date()
+          tanggalPesanan: tanggalPesanan
+            ? new Date(tanggalPesanan)
+            : new Date(),
         });
 
         // Map the details' idPesanan to the generated one
@@ -1717,42 +1866,49 @@ app.post("/api/pesanan", async (req, res, next) => {
 
       // Execute transaction for bulk insert
       await prisma.$transaction([
-        ...ordersToCreate.map(order => prisma.pesanan.create({ data: order })),
+        ...ordersToCreate.map((order) =>
+          prisma.pesanan.create({ data: order }),
+        ),
         prisma.detailPesanan.createMany({ data: detailsToCreate }),
-        ...stockDecrements.map(item => prisma.produk.update({
-          where: {
-            idKategori_kodeProduk: { idKategori: item.idKategori, kodeProduk: item.kodeProduk }
-          },
-          data: {
-            stok: {
-              decrement: item.jumlah
-            }
-          }
-        })),
-        ...[...new Set(ordersToCreate.map(o => o.idUser))].map(idUser =>
+        ...stockDecrements.map((item) =>
+          prisma.produk.update({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk,
+              },
+            },
+            data: {
+              stok: {
+                decrement: item.jumlah,
+              },
+            },
+          }),
+        ),
+        ...[...new Set(ordersToCreate.map((o) => o.idUser))].map((idUser) =>
           prisma.user.update({
             where: { idUser },
-            data: { isDiskon: true }
-          })
-        )
+            data: { isDiskon: userDiskonEligibility[idUser] === true },
+          }),
+        ),
       ]);
 
       // Stock clamp & update statusStok
       await prisma.produk.updateMany({
         where: {
           stok: {
-            lte: 0
-          }
+            lte: 0,
+          },
         },
         data: {
           stok: 0,
-          statusStok: "Habis"
-        }
+          statusStok: "Habis",
+        },
       });
 
       res.status(201).json({
         message: "Bulk orders successfully created",
-        count: ordersToCreate.length
+        count: ordersToCreate.length,
       });
       return;
     }
@@ -1789,27 +1945,27 @@ app.post("/api/pesanan", async (req, res, next) => {
 
       if (!idKategori || !kodeProduk || !jumlah || jumlah <= 0) {
         res.status(400).json({
-          error: `Each item must have idKategori, kodeProduk, and a positive jumlah (item at index ${i})`
+          error: `Each item must have idKategori, kodeProduk, and a positive jumlah (item at index ${i})`,
         });
         return;
       }
 
       const product = await prisma.produk.findUnique({
         where: {
-          idKategori_kodeProduk: { idKategori, kodeProduk }
-        }
+          idKategori_kodeProduk: { idKategori, kodeProduk },
+        },
       });
 
       if (!product) {
         res.status(404).json({
-          error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (item at index ${i})`
+          error: `Product with idKategori '${idKategori}' and kodeProduk '${kodeProduk}' not found (item at index ${i})`,
         });
         return;
       }
 
       if (product.stok < jumlah) {
         res.status(400).json({
-          error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (item at index ${i})`
+          error: `Insufficient stock for product '${product.namaProduk}'. Available: ${product.stok}, Requested: ${jumlah} (item at index ${i})`,
         });
         return;
       }
@@ -1825,7 +1981,7 @@ app.post("/api/pesanan", async (req, res, next) => {
         kodeProduk,
         idDetail: currentDetailId,
         jumlah: Number(jumlah),
-        hargaPerProduk: product.harga
+        hargaPerProduk: product.harga,
       });
     }
 
@@ -1838,7 +1994,12 @@ app.post("/api/pesanan", async (req, res, next) => {
     const nextIdPesanan = generateNextId(lastId, "PSN", 4);
 
     const finalTotal = Math.max(0, calculatedTotal - Number(diskon || 0));
-    const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+    const finalOngkir =
+      ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
+
+    // Check if user qualifies for diskon (spend >= 300k before discount)
+    const totalBeforeDiscount = calculatedTotal + finalOngkir;
+    const shouldSetDiskon = totalBeforeDiscount >= 300000;
 
     // Run inside database transaction to ensure atomicity
     await prisma.$transaction([
@@ -1851,61 +2012,66 @@ app.post("/api/pesanan", async (req, res, next) => {
           ongkir: finalOngkir,
           statusPesanan: "Diproses",
           statusPembayaran: "Belum Bayar",
-          tanggalPesanan: new Date()
-        }
+          tanggalPesanan: new Date(),
+        },
       }),
       // 2. Create the associated DetailPesanan records
       prisma.detailPesanan.createMany({
-        data: detailsToCreate.map(d => ({ ...d, idPesanan: nextIdPesanan }))
+        data: detailsToCreate.map((d) => ({ ...d, idPesanan: nextIdPesanan })),
       }),
       // 3. Update the stock for each product
-      ...items.map(item => prisma.produk.update({
-        where: {
-          idKategori_kodeProduk: { idKategori: item.idKategori, kodeProduk: item.kodeProduk }
-        },
-        data: {
-          stok: {
-            decrement: Number(item.jumlah)
-          }
-        }
-      })),
-      // 4. Update user's isDiskon status to true
+      ...items.map((item) =>
+        prisma.produk.update({
+          where: {
+            idKategori_kodeProduk: {
+              idKategori: item.idKategori,
+              kodeProduk: item.kodeProduk,
+            },
+          },
+          data: {
+            stok: {
+              decrement: Number(item.jumlah),
+            },
+          },
+        }),
+      ),
+      // 4. Update user's isDiskon status based on spend eligibility
       prisma.user.update({
         where: { idUser },
-        data: { isDiskon: true }
-      })
+        data: { isDiskon: shouldSetDiskon },
+      }),
     ]);
 
     // Post-transaction check: clamp stock at 0 and update statusStok if depleted
     await prisma.produk.updateMany({
       where: {
         stok: {
-          lte: 0
-        }
+          lte: 0,
+        },
       },
       data: {
         stok: 0,
-        statusStok: "Habis"
-      }
+        statusStok: "Habis",
+      },
     });
 
     // Query the full order with details to return to the client
     const fullOrder = await prisma.pesanan.findUnique({
       where: {
-        idUser_idPesanan: { idUser, idPesanan: nextIdPesanan }
+        idUser_idPesanan: { idUser, idPesanan: nextIdPesanan },
       },
       include: {
         detailPesanan: {
           include: {
-            produk: true
-          }
-        }
-      }
+            produk: true,
+          },
+        },
+      },
     });
 
     res.status(201).json({
       message: "Order successfully created",
-      data: fullOrder
+      data: fullOrder,
     });
   } catch (error) {
     next(error);
