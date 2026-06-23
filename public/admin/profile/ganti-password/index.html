@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Profil Admin: Ganti Password</title>
+  <meta name="description" content="Ganti password akun admin MyTokoGue Anda melalui verifikasi keamanan email.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Header Navbar -->
+  <header id="navbar" class="navbar">
+    <a href="../../dashboard/index.html" id="logo-link" class="navbar-left-link">
+      <div class="navbar-left">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <!-- Profile Initials Badge -->
+      <div id="profile-badge-btn" class="profile-badge">
+        <span class="profile-initials">AD</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Container -->
+  <main id="password-layout" class="profile-layout-container">
+
+    <!-- Sidebar Navigation -->
+    <aside id="profile-sidebar" class="profile-sidebar">
+      <!-- User Summary Details -->
+      <div class="sidebar-user-card">
+        <div class="avatar-circle-wrapper">
+          <div class="avatar-circle">AD</div>
+        </div>
+        <div class="user-meta-info">
+          <h2 class="user-display-name">M. Zaki</h2>
+          <p class="user-display-email">zaki@mytokogue.com</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="sidebar-nav-menu">
+        <a href="../../dashboard/index.html" id="link-beranda" class="nav-item">
+          <span class="nav-icon">⬅️</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="../../pesanan/index.html" id="link-pesanan" class="nav-item">
+          <span class="nav-icon">🛍️</span>
+          <span class="nav-label">Pesanan</span>
+        </a>
+        <a href="../index.html" id="link-profil" class="nav-item active">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profil</span>
+        </a>
+      </nav>
+
+      <!-- Logout Button Area -->
+      <div class="sidebar-footer">
+        <a href="/" id="btn-logout" class="logout-btn">
+          <span class="logout-icon">↩</span>
+          <span class="logout-label">Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section id="password-content-area" class="profile-content-area">
+
+      <!-- Back Link / Breadcrumb -->
+      <nav class="breadcrumb-nav">
+        <a href="../index.html" class="breadcrumb-link">Profil</a>
+        <span class="breadcrumb-separator"> / </span>
+        <span class="breadcrumb-current">Ganti Password</span>
+      </nav>
+
+      <!-- Title & Subtitle -->
+      <div class="content-header">
+        <h1 class="page-title">Ganti Password</h1>
+        <p class="page-subtitle">Amankan akun Anda dengan mengganti password secara berkala</p>
+      </div>
+
+      <!-- Stepper Progress Tracker -->
+      <div id="password-stepper" class="stepper-container">
+        <div class="stepper-track-line"></div>
+
+        <!-- Step 1 Info -->
+        <div id="step-node-1" class="step-node active">
+          <span class="step-number">1</span>
+          <span class="step-label">Verifikasi Email</span>
+        </div>
+
+        <!-- Step 2 Info -->
+        <div id="step-node-2" class="step-node">
+          <span class="step-number">2</span>
+          <span class="step-label">Masukkan OTP</span>
+        </div>
+
+        <!-- Step 3 Info -->
+        <div id="step-node-3" class="step-node">
+          <span class="step-number">3</span>
+          <span class="step-label">Password Baru</span>
+        </div>
+      </div>
+
+      <!-- Central Action Card -->
+      <div class="wizard-card-wrapper">
+
+        <!-- Notification/Alert Box -->
+        <div id="wizard-alert" class="alert-box" style="display: none;"></div>
+
+        <!-- PANEL STEP 1: Send OTP to Email -->
+        <div id="panel-step1" class="wizard-panel">
+          <div class="panel-icon-circle bg-teal-light">
+            <span class="panel-icon">✉️</span>
+          </div>
+
+          <h2 class="panel-title">Verifikasi Email Anda</h2>
+          <p class="panel-subtitle">Untuk keamanan akun, kami perlu memverifikasi identitas Anda terlebih dahulu</p>
+
+          <form id="form-step1" class="wizard-form" onsubmit="event.preventDefault();">
+            <div class="email-display-box">
+              <div class="email-info-text">
+                <span class="email-hint-label">Kode verifikasi akan dikirim ke</span>
+                <span id="masked-email-text" class="email-value-display">z•••••i@mytokogue.com</span>
+              </div>
+            </div>
+
+            <!-- Information badge box -->
+            <div class="info-shield-box">
+              <span class="info-icon">🛡️</span>
+              <p class="info-text">Langkah ini memastikan hanya Anda yang dapat mengubah password akun ini. Kode berlaku selama 5 menit setelah dikirim.</p>
+            </div>
+
+            <button type="submit" id="btn-submit-step1" class="btn-primary-teal">Kirim Kode Verifikasi</button>
+          </form>
+
+          <div class="panel-footer">
+            <span class="footer-text">Batal dan kembali ke <a href="../index.html" class="footer-link">Profil</a></span>
+          </div>
+        </div>
+
+        <!-- PANEL STEP 2: Verify OTP Code -->
+        <div id="panel-step2" class="wizard-panel" style="display: none;">
+          <div class="panel-icon-circle bg-teal-light">
+            <span class="panel-icon">🔢</span>
+          </div>
+
+          <h2 class="panel-title">Masukkan Kode OTP</h2>
+          <p class="panel-subtitle">Kode 6 digit telah dikirim ke</p>
+          <p id="otp-email-display" class="otp-email-display-value">z•••••i@mytokogue.com</p>
+
+          <form id="form-step2" class="wizard-form" onsubmit="event.preventDefault();">
+            <!-- 6 digits individual inputs -->
+            <div class="otp-inputs-grid">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-1" autocomplete="off">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-2" autocomplete="off">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-3" autocomplete="off">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-4" autocomplete="off">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-5" autocomplete="off">
+              <input type="text" maxlength="1" class="otp-digit-input" required pattern="[0-9]" inputmode="numeric" id="otp-6" autocomplete="off">
+            </div>
+
+            <!-- Countdown Timer & Resend Link -->
+            <div class="otp-meta-container">
+              <div class="timer-box">
+                <span class="timer-label">Kode berlaku dalam </span>
+                <span id="countdown-timer" class="timer-value">05:00</span>
+              </div>
+
+              <div class="resend-box">
+                <span class="resend-label">Tidak menerima kode? </span>
+                <button type="button" id="btn-resend-otp" class="btn-text-link">Kirim Ulang Kode</button>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-step2" class="btn-primary-teal">Verifikasi Kode</button>
+
+            <!-- Locked security warning -->
+            <div class="security-warning-box">
+              <span class="security-icon">🔒</span>
+              <p class="security-text">Jangan bagikan kode ini kepada siapapun, termasuk pihak yang mengaku dari TokoOnline.</p>
+            </div>
+          </form>
+
+          <div class="panel-footer">
+            <span class="footer-text">Batal dan kembali ke <a href="../index.html" class="footer-link">Profil</a></span>
+          </div>
+        </div>
+
+        <!-- PANEL STEP 3: Change Password -->
+        <div id="panel-step3" class="wizard-panel" style="display: none;">
+          <div class="panel-icon-circle bg-teal-light">
+            <span class="panel-icon">🔒</span>
+          </div>
+
+          <h2 class="panel-title">Password Baru</h2>
+          <p class="panel-subtitle">Buat password baru untuk mengamankan akun Anda.</p>
+
+          <form id="form-step3" class="wizard-form" onsubmit="event.preventDefault();">
+            <!-- Password Baru -->
+            <div class="form-group password-group">
+              <label for="new-password" class="form-label">Password Baru *</label>
+              <div class="password-field-container">
+                <input type="password" id="new-password" class="form-input" placeholder="Minimal 6 karakter" required minlength="6">
+                <button type="button" class="toggle-password-btn" data-target="new-password" aria-label="Tampilkan password">👁️</button>
+              </div>
+            </div>
+
+            <!-- Konfirmasi Password -->
+            <div class="form-group password-group">
+              <label for="confirm-password" class="form-label">Konfirmasi Password Baru *</label>
+              <div class="password-field-container">
+                <input type="password" id="confirm-password" class="form-input" placeholder="Ulangi password baru" required>
+                <button type="button" class="toggle-password-btn" data-target="confirm-password" aria-label="Tampilkan password">👁️</button>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-step3" class="btn-primary-teal">Simpan Password</button>
+          </form>
+
+          <div class="panel-footer">
+            <span class="footer-text">Batal dan kembali ke <a href="../index.html" class="footer-link">Profil</a></span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+
+</html>

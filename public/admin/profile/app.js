@@ -271,7 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (changePasswordBtn) {
     changePasswordBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      window.location.href = "/auth/verify-email/index.html";
+      window.location.href = "ganti-password/index.html";
     });
   }
 
