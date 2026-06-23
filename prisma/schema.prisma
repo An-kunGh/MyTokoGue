@@ -30,6 +30,7 @@ model Produk {
   stok       Int?     @map("STOK")
   statusStok String?  @map("STATUS_STOK") @db.VarChar(20)
   kondisi    String?  @map("KONDISI") @db.VarChar(10)
+  deskripsi  String?  @map("DESKRIPSI") @db.VarChar(Max)
 
   kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade, onUpdate: Cascade)
   detailPesanan DetailPesanan[]
@@ -49,6 +50,7 @@ model User {
   statusUser       String?   @map("STATUS_USER") @db.VarChar(20)
   role             String    @default("pelanggan") @map("ROLE") @db.VarChar(20)
   noTelepon        String?   @map("NO_TELEPON") @db.VarChar(20)
+  isDiskon         Boolean   @default(false) @map("IS_DISKON")
   pesanan          Pesanan[]
   keranjang        Keranjang[]
 

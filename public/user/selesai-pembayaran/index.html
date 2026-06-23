@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selesai Pembayaran | MyTokoGue</title>
+  <link rel="stylesheet" href="/user/selesai-pembayaran/style.css" />
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <div class="brand-logo">
+        <div class="brand-icon"></div>
+        <div class="brand-text">
+          <span class="brand-name">MyTokoGue</span>
+          <span class="brand-tag">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+      <div class="user-badge">AZ</div>
+    </header>
+
+    <section class="stepper">
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <span>Keranjang</span>
+      </div>
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <span>Checkout</span>
+      </div>
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <span>Pembayaran</span>
+      </div>
+      <div class="step active">
+        <div class="step-circle">4</div>
+        <span>Selesai</span>
+      </div>
+    </section>
+
+    <main class="content">
+      <section class="success-card">
+        <div class="success-badge">
+          <span>✓</span>
+        </div>
+        <h1>Pembayaran Berhasil! 🎉</h1>
+        <p>Terima kasih, Ahmad! Pesanan Anda sedang diproses oleh penjual.</p>
+      </section>
+
+      <section class="order-summary-card">
+        <div class="summary-row">
+          <div>
+            <span class="summary-label">No. Pesanan</span>
+            <strong id="orderNumberValue">#ORD-20250620-0091</strong>
+          </div>
+          <button id="orderIdCopyButton" class="summary-action">📋 Salin Nomor</button>
+        </div>
+        <div class="summary-row">
+          <div>
+            <span class="summary-label">Total Dibayar</span>
+            <strong id="totalPaidValue">Rp 638.000</strong>
+          </div>
+          <div class="summary-label-small">Metode Pembayaran</div>
+          <strong id="paymentMethod" class="method">🏦 QRIS All Payment</strong>
+          <span id="paymentStatus" class="payment-status">✓ Lunas, 20 Jun 2025 14:18</span>
+        </div>
+      </section>
+
+      <section class="status-panel">
+        <div class="status-box">
+          <div class="status-icon status-icon-success">✓</div>
+          <div>
+            <strong>Status Pembayaran</strong>
+            <p>14:18 WIB</p>
+          </div>
+        </div>
+        <div class="status-box">
+          <div class="status-icon status-icon-active">2</div>
+          <div>
+            <strong>Diproses</strong>
+            <p>Sedang berjalan</p>
+          </div>
+        </div>
+        <div class="status-box status-muted">
+          <div class="status-icon">3</div>
+          <div>
+            <strong>Dikirim</strong>
+          </div>
+        </div>
+        <div class="status-box status-muted">
+          <div class="status-icon">4</div>
+          <div>
+            <strong>Selesai</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-cards">
+        <div class="info-card">
+          <span class="info-icon">🚚</span>
+          <p><strong>Estimasi Tiba</strong></p>
+          <p id="deliveryEta">22–24 Juni 2025</p>
+          <p id="deliveryAddress" class="info-sub">JNE REG · Jl. Keputih Tegal No. 5, Surabaya</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">📧</span>
+          <p><strong>Notifikasi Terkirim</strong></p>
+          <p id="notificationText">Detail pesanan dikirim ke</p>
+          <p id="notificationEmail" class="info-sub">ahmad.zaki@email.com</p>
+        </div>
+      </section>
+
+      <section class="items-card">
+        <div class="items-head">
+          <h2 id="itemsHeader">Produk yang Dibeli (4 item)</h2>
+        </div>
+        <div id="orderItemsList"></div>
+        <div class="actions-row">
+          <button id="orderDetailButton" class="action-primary">📦 Lihat Detail Pesanan</button>
+          <button id="continueShoppingButton" class="action-secondary">🛍️ Lanjut Belanja</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/user/selesai-pembayaran/app.js" defer></script>
+</body>
+</html>

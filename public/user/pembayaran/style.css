@@ -472,12 +472,23 @@ body {
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.order-line span,
+.summary-row span,
+.summary-total span,
+.order-line strong,
+.summary-row strong,
+.summary-total strong {
+  min-width: 0;
 }
 
 .order-line strong,
 .summary-row strong,
 .summary-total strong {
   color: #0f172a;
+  white-space: nowrap;
 }
 
 .order-item {

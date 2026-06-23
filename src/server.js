@@ -915,7 +915,7 @@ app.post("/api/produk", async (req, res, next) => {
 
       for (let index = 0; index < req.body.length; index++) {
         const item = req.body[index];
-        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = item;
+        const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = item;
 
         if (!idKategori) {
           res.status(400).json({ error: `idKategori is required for item at index ${index}` });
@@ -952,6 +952,7 @@ app.post("/api/produk", async (req, res, next) => {
           stok: finalStok,
           statusStok: finalStatus,
           kondisi: kondisi || null,
+          deskripsi: deskripsi || null,
         });
       }
 
@@ -961,7 +962,7 @@ app.post("/api/produk", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi } = req.body;
+    const { idKategori, kodeProduk, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
 
     if (!idKategori) {
       res.status(400).json({ error: "idKategori is required" });
@@ -995,6 +996,7 @@ app.post("/api/produk", async (req, res, next) => {
         stok: finalStok,
         statusStok: finalStatus,
         kondisi: kondisi || null,
+        deskripsi: deskripsi || null,
       },
     });
 
@@ -1029,11 +1031,53 @@ app.get("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   }
 });
 
+// GET product detail page (static view)
+app.get("/detail-produk/:idKategori/:kodeProduk", (req, res) => {
+  res.sendFile(path.join(__dirname, "../public/user/detail produk/index.html"));
+});
+
+// GET product detail data for detail page
+app.get("/api/detail-produk/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idKategori, kodeProduk } = req.params;
+
+    const prod = await prisma.produk.findUnique({
+      where: {
+        idKategori_kodeProduk: { idKategori, kodeProduk }
+      },
+      include: {
+        kategori: true,
+      },
+    });
+
+    if (!prod) {
+      res.status(404).json({ error: "Produk tidak ditemukan" });
+      return;
+    }
+
+    res.json({
+      idKategori: prod.idKategori,
+      kodeProduk: prod.kodeProduk,
+      namaProduk: prod.namaProduk,
+      harga: prod.harga,
+      stok: prod.stok,
+      statusStok: prod.statusStok,
+      kondisi: prod.kondisi,
+      kategori: {
+        idKategori: prod.kategori.idKategori,
+        namaKategori: prod.kategori.namaKategori,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // PUT update a product (PRODUK)
 app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   try {
     const { idKategori, kodeProduk } = req.params;
-    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi } = req.body;
+    const { idKategori: newIdKategori, namaProduk, harga, stok, statusStok, kondisi, deskripsi } = req.body;
 
     // Check if product exists
     const existing = await prisma.produk.findUnique({
@@ -1090,7 +1134,8 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
             harga: harga !== undefined && harga !== null ? Number(harga) : existing.harga,
             stok: finalStok,
             statusStok: finalStatus,
-            kondisi: kondisi !== undefined ? kondisi : existing.kondisi
+            kondisi: kondisi !== undefined ? kondisi : existing.kondisi,
+            deskripsi: deskripsi !== undefined ? deskripsi : existing.deskripsi
           }
         });
       });
@@ -1104,7 +1149,8 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
           harga: harga !== undefined && harga !== null ? Number(harga) : undefined,
           stok: finalStok,
           statusStok: finalStatus,
-          kondisi: kondisi !== undefined ? kondisi : undefined
+          kondisi: kondisi !== undefined ? kondisi : undefined,
+          deskripsi: deskripsi !== undefined ? deskripsi : undefined
         }
       });
     }
@@ -1491,6 +1537,79 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+// GET a single order for a user (PESANAN)
+app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
+  try {
+    const { idUser, idPesanan } = req.params;
+
+    const order = await prisma.pesanan.findUnique({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan }
+      },
+      include: {
+        user: {
+          select: {
+            idUser: true,
+            namaUser: true,
+            email: true,
+            alamatPengiriman: true,
+          }
+        },
+        detailPesanan: {
+          include: {
+            produk: true,
+          }
+        }
+      }
+    });
+
+    if (!order) {
+      res.status(404).json({ error: "Pesanan tidak ditemukan" });
+      return;
+    }
+
+    const items = order.detailPesanan.map((item) => ({
+      icon: "🛒",
+      nama: item.produk?.namaProduk || "Produk",
+      jumlah: item.jumlah || 0,
+      harga: Number(item.hargaPerProduk || 0),
+    }));
+
+    const formattedTime = order.tanggalPesanan
+      ? new Date(order.tanggalPesanan).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+
+    res.json({
+      idUser: order.idUser,
+      idPesanan: order.idPesanan,
+      totalBayar: Number(order.totalHarga || 0) + Number(order.ongkir || 0),
+      subtotal: Number(order.totalHarga || 0),
+      ongkir: Number(order.ongkir || 0),
+      diskon: 0,
+      metodePembayaran: "QRIS All Payment",
+      statusPembayaran: order.statusPembayaran || "Belum Bayar",
+      waktuLunas: formattedTime,
+      batasWaktu: "22–24 Juni 2025",
+      alamatPengiriman: order.user?.alamatPengiriman || "",
+      emailCustomer: order.user?.email || "",
+      items,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET selesai pembayaran page (static view)
+app.get("/selesai-pembayaran/:idUser/:idPesanan", (req, res) => {
+  res.sendFile(path.join(__dirname, "../public/user/selesai-pembayaran/index.html"));
 });
 
 // POST a new order/cart (PESANAN & DETAIL_PESANAN)

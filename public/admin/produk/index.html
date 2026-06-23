@@ -372,6 +372,10 @@
               <option value="bekas">Bekas</option>
             </select>
           </div>
+          <div class="form-group">
+            <label for="add-prod-desc" class="form-label">Deskripsi</label>
+            <textarea id="add-prod-desc" class="form-input" style="height: auto; padding: 8px 12px;" rows="3" placeholder="Masukkan deskripsi produk"></textarea>
+          </div>
         </div>
         <footer class="modal-footer">
           <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('add-modal-overlay')">Batal</button>
@@ -526,7 +530,7 @@
     function updateStats() {
       document.getElementById("stat-total").textContent = products.length;
       
-      const available = products.filter(p => p.stok > 0).length;
+      const available = products.reduce((sum, p) => sum + (p.stok && p.stok > 0 ? p.stok : 0), 0);
       document.getElementById("stat-available").textContent = available;
       
       const outOfStock = products.filter(p => p.stok <= 0).length;
@@ -613,7 +617,14 @@
 
         tr.innerHTML = `
           <td class="product-code">${p.kodeProduk}</td>
-          <td class="product-name" style="font-weight: 500;">${p.namaProduk || "-"}</td>
+          <td class="product-name" style="font-weight: 500;">
+            <div>${p.namaProduk || "-"}</div>
+            ${p.deskripsi ? `
+              <div style="font-size: 11px; color: var(--text-gray-light); font-weight: normal; margin-top: 4px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${p.deskripsi}">
+                ${p.deskripsi}
+              </div>
+            ` : ""}
+          </td>
           <td class="product-cat">${catName}</td>
           <td class="product-price">${formatRupiah(p.harga)}</td>
           <td class="product-stock" style="text-align: center;">${p.stok ?? 0}</td>
@@ -759,6 +770,7 @@
         const price = document.getElementById("add-prod-price").value;
         const stock = document.getElementById("add-prod-stock").value;
         const cond = document.getElementById("add-prod-cond").value;
+        const desc = document.getElementById("add-prod-desc").value.trim();
 
         try {
           const res = await fetch("/api/produk", {
@@ -771,7 +783,8 @@
               namaProduk: name,
               harga: price ? Number(price) : null,
               stok: stock ? Number(stock) : 0,
-              kondisi: cond
+              kondisi: cond,
+              deskripsi: desc || null
             })
           });
 
