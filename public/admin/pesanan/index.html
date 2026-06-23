@@ -31,7 +31,7 @@
 
       <!-- Navigation Menu -->
       <nav class="sidebar-nav">
-        <a href="#" class="nav-item">
+        <a href="../dashboard/index.html" class="nav-item">
           <span>📊</span>
           <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
         </a>
@@ -520,6 +520,22 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      // Redirect to admin profile immediately on click
+      const topbarAvatar = document.getElementById("topbar-avatar");
+      if (topbarAvatar) {
+        topbarAvatar.style.cursor = "pointer";
+        topbarAvatar.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+      const profileCard = document.querySelector(".user-profile-card");
+      if (profileCard) {
+        profileCard.style.cursor = "pointer";
+        profileCard.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+
       // 1. Session user info
       const savedUser = localStorage.getItem("user");
       if (savedUser) {
@@ -535,7 +551,9 @@
             if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
             if (initials) {
               document.getElementById("sidebar-initials").textContent = initials;
-              document.getElementById("topbar-avatar").textContent = initials;
+              if (topbarAvatar) {
+                topbarAvatar.textContent = initials;
+              }
             }
           }
         } catch (e) {

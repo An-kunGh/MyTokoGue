@@ -1,0 +1,153 @@
+// public/user/pembayaran/app.js
+
+const defaultOrder = {
+  idPesanan: "ORD-20250620-0091",
+  statusPembayaran: "Menunggu Bayar",
+  totalBayar: 638000,
+  subtotal: 927000,
+  ongkir: 0,
+  diskon: 289000,
+  batasWaktu: "21 Jun 2025, 14:32 WIB",
+  items: [
+    { icon: "🎧", nama: "Headphone BT Pro Max", jumlah: 1, harga: 299000 },
+    { icon: "👟", nama: "Sepatu Lari Sport", jumlah: 1, harga: 450000 },
+    { icon: "💄", nama: "Lipstik Matte Premium", jumlah: 2, harga: 178000 }
+  ]
+};
+
+function formatRupiah(number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0
+  }).format(number);
+}
+
+function renderOrderItems(items) {
+  const orderItemsContainer = document.getElementById("orderItemsContainer");
+  if (!orderItemsContainer) return;
+
+  orderItemsContainer.innerHTML = "";
+  items.forEach((item) => {
+    const itemEl = document.createElement("div");
+    itemEl.className = "order-item";
+    itemEl.innerHTML = `
+      <div class="item-icon">${item.icon}</div>
+      <div>
+        <p>${item.nama}</p>
+        <span>${item.jumlah}x · ${formatRupiah(item.harga)}</span>
+      </div>
+    `;
+    orderItemsContainer.appendChild(itemEl);
+  });
+}
+
+function setPaymentStatus(status) {
+  const paymentStatusText = document.getElementById("paymentStatusText");
+  const paymentStatusBadge = document.getElementById("paymentStatusBadge");
+  const statusLabel = status || "Menunggu Bayar";
+
+  if (paymentStatusText) {
+    paymentStatusText.textContent = statusLabel === "Lunas"
+      ? "Pembayaran sudah berhasil dikonfirmasi."
+      : "🔄 Memeriksa status pembayaran secara otomatis...";
+  }
+
+  if (paymentStatusBadge) {
+    paymentStatusBadge.textContent = statusLabel === "Lunas"
+      ? "✓ Pembayaran Selesai"
+      : `⏳ ${statusLabel}`;
+  }
+}
+
+function updateOrderSummary(order) {
+  const orderNumberValue = document.getElementById("orderNumberValue");
+  const subtotalValue = document.getElementById("subtotalValue");
+  const shippingValue = document.getElementById("shippingValue");
+  const discountValue = document.getElementById("discountValue");
+  const totalValue = document.getElementById("totalValue");
+  const totalAmount = document.getElementById("totalAmount");
+  const deadlineValue = document.querySelector(".deadline strong");
+
+  if (orderNumberValue) orderNumberValue.textContent = `#${order.idPesanan}`;
+  if (subtotalValue) subtotalValue.textContent = formatRupiah(order.subtotal);
+  if (shippingValue) shippingValue.textContent = order.ongkir === 0 ? "GRATIS" : formatRupiah(order.ongkir);
+  if (discountValue) discountValue.textContent = `−${formatRupiah(order.diskon)}`;
+  if (totalValue) totalValue.textContent = formatRupiah(order.totalBayar);
+  if (totalAmount) totalAmount.textContent = formatRupiah(order.totalBayar);
+  if (deadlineValue) deadlineValue.textContent = order.batasWaktu;
+
+  renderOrderItems(order.items);
+  setPaymentStatus(order.statusPembayaran);
+}
+
+function saveOrderToStorage(order) {
+  localStorage.setItem("pembayaranOrder", JSON.stringify(order));
+}
+
+function loadOrderFromStorage() {
+  const storedOrder = localStorage.getItem("pembayaranOrder");
+  if (!storedOrder) return null;
+
+  try {
+    const parsed = JSON.parse(storedOrder);
+    return parsed && parsed.idPesanan ? parsed : null;
+  } catch (error) {
+    console.warn("Gagal membaca data pembayaran dari localStorage:", error);
+    return null;
+  }
+}
+
+function downloadInvoice(order) {
+  const lines = [
+    "MyTokoGue - Bukti Pembayaran",
+    "==============================",
+    `No. Pesanan: ${order.idPesanan}`,
+    `Total Bayar: ${formatRupiah(order.totalBayar)}`,
+    `Subtotal: ${formatRupiah(order.subtotal)}`,
+    `Ongkos Kirim: ${order.ongkir === 0 ? "GRATIS" : formatRupiah(order.ongkir)}`,
+    `Diskon: −${formatRupiah(order.diskon)}`,
+    `Status Pembayaran: ${order.statusPembayaran}`,
+    `Batas Waktu: ${order.batasWaktu}`,
+    "\nDaftar Produk:",
+    ...order.items.map(item => `- ${item.nama} (${item.jumlah}x) ${formatRupiah(item.harga)}`),
+    "\nTerima kasih telah berbelanja di MyTokoGue!"
+  ];
+
+  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${order.idPesanan}-invoice.txt`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function initializePage() {
+  let orderData = loadOrderFromStorage() || defaultOrder;
+  saveOrderToStorage(orderData);
+  updateOrderSummary(orderData);
+
+  const downloadButton = document.getElementById("downloadButton");
+  if (downloadButton) {
+    downloadButton.addEventListener("click", () => {
+      downloadInvoice(orderData);
+    });
+  }
+
+  const cancelButton = document.getElementById("cancelButton");
+  if (cancelButton) {
+    cancelButton.addEventListener("click", () => {
+      const confirmation = confirm("Yakin ingin membatalkan pesanan ini?");
+      if (confirmation) {
+        localStorage.removeItem("pembayaranOrder");
+        alert("Pesanan dibatalkan. Silakan kembali ke halaman utama.");
+        window.location.href = "../dashboard/index.html";
+      }
+    });
+  }
+}
+
+window.addEventListener("DOMContentLoaded", initializePage);

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran | MyTokoGue</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <div class="brand-logo">
+        <div class="brand-icon"></div>
+        <div class="brand-text">
+          <span class="brand-name">MyTokoGue</span>
+          <span class="brand-tag">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+      <div class="user-badge">AZ</div>
+    </header>
+
+    <section class="stepper">
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <span>Keranjang</span>
+      </div>
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <span>Checkout</span>
+      </div>
+      <div class="step active">
+        <div class="step-circle">3</div>
+        <span>Pembayaran</span>
+      </div>
+      <div class="step upcoming">
+        <div class="step-circle">4</div>
+        <span>Selesai</span>
+      </div>
+    </section>
+
+    <main class="content">
+      <section class="payment-header">
+        <h1>Selesaikan Pembayaran</h1>
+        <p>Pesanan #ORD-20250620-0091 telah dibuat. Selesaikan pembayaran sebelum batas waktu.</p>
+      </section>
+
+      <article class="countdown-card">
+        <div class="countdown-info">
+          <span class="clock-icon">⏰</span>
+          <div>
+            <p class="countdown-title">Selesaikan pembayaran dalam:</p>
+          </div>
+        </div>
+        <div class="countdown-timer">
+          <div class="timer-box">23</div>
+          <span>:</span>
+          <div class="timer-box">58</div>
+          <span>:</span>
+          <div class="timer-box">42</div>
+        </div>
+        <div class="deadline">
+          <span>Batas waktu:</span>
+          <strong>21 Jun 2025, 14:32 WIB</strong>
+        </div>
+      </article>
+
+      <article class="payment-panel">
+        <div class="payment-qr-section">
+          <div class="section-header">
+            <h2>📱 QRIS — Bayar dengan Scan QR</h2>
+            <span id="paymentStatusBadge" class="status-badge">⏳ Menunggu Bayar</span>
+          </div>
+          <div class="qr-card">
+            <div class="qr-inner"></div>
+            <div class="qr-tag">QRIS</div>
+          </div>
+          <div class="payment-total">
+            <span class="total-label">Total yang harus dibayar</span>
+            <strong id="totalAmount" class="total-amount">Rp 638.000</strong>
+          </div>
+          <button id="downloadButton" class="download-button">📋 Unduh</button>
+          <div class="payment-note">
+            <p>✓ Berlaku untuk semua e-wallet & mobile banking</p>
+            <p>yang mendukung QRIS (GPN)</p>
+          </div>
+          <div class="supported-by">
+            <span>Didukung oleh:</span>
+            <div class="supported-list">
+              <span>GoPay</span>
+              <span>OVO</span>
+              <span>Dana</span>
+              <span>ShopeePay</span>
+              <span>LinkAja</span>
+            </div>
+            <span class="banking">M-Banking</span>
+          </div>
+          <p class="qr-expiry">QR otomatis kedaluwarsa sesuai batas waktu pembayaran di atas</p>
+
+          <div class="how-to-pay">
+            <h3>Cara Pembayaran dengan QRIS</h3>
+            <div class="how-step">
+              <span class="step-number">1</span>
+              <p>Buka aplikasi e-wallet atau m-banking favorit Anda</p>
+            </div>
+            <div class="how-step">
+              <span class="step-number">2</span>
+              <p>Pilih menu <strong>Scan QR / QRIS</strong>, lalu arahkan kamera ke kode di atas</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="order-summary">
+          <h2>Ringkasan Pesanan</h2>
+          <div class="order-line">
+            <span>No. Pesanan</span>
+            <strong id="orderNumberValue">#ORD-20250620-0091</strong>
+          </div>
+          <div id="orderItemsContainer">
+            <div class="order-item">
+              <div class="item-icon">🎧</div>
+              <div>
+                <p>Headphone BT Pro Max</p>
+                <span>1x · Rp 299.000</span>
+              </div>
+            </div>
+            <div class="order-item">
+              <div class="item-icon">👟</div>
+              <div>
+                <p>Sepatu Lari Sport</p>
+                <span>1x · Rp 450.000</span>
+              </div>
+            </div>
+            <div class="order-item">
+              <div class="item-icon">💄</div>
+              <div>
+                <p>Lipstik Matte Premium</p>
+                <span>2x · Rp 178.000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="subtotalValue">Rp 927.000</strong>
+          </div>
+          <div class="summary-row">
+            <span>Ongkos kirim</span>
+            <strong id="shippingValue" class="text-success">GRATIS</strong>
+          </div>
+          <div class="summary-row">
+            <span>Diskon</span>
+            <strong id="discountValue" class="text-success">−Rp 289.000</strong>
+          </div>
+          <div class="summary-total">
+            <span>Total Bayar</span>
+            <strong id="totalValue">Rp 638.000</strong>
+          </div>
+          <div class="summary-status">
+            <p id="paymentStatusText">🔄 Memeriksa status pembayaran secara otomatis...</p>
+          </div>
+          <div class="summary-note">
+            <p>🛡️ Dijamin oleh Bank Indonesia (GPN)</p>
+            <span>Standar QRIS resmi untuk semua transaksi digital</span>
+          </div>
+        </aside>
+      </article>
+
+      <button id="cancelButton" class="cancel-button">✕  Batalkan Pesanan Ini</button>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

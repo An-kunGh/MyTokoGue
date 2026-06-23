@@ -84,10 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 7. Populate Card 3: Address Details
   const addressContainer = document.querySelector(".address-details-box");
-  
+
   function renderAddressDetails() {
     if (!addressContainer) return;
-    
+
     let addressObj = null;
     try {
       if (user.alamatPengiriman && user.alamatPengiriman.trim().startsWith("{")) {
@@ -210,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Re-calculate initials and refresh displays
         const newInitials = getInitials(user.namaUser);
-        
+
         if (profileInitials) profileInitials.textContent = newInitials;
         if (profileBadge) profileBadge.title = user.namaUser;
         if (sidebarAvatar) sidebarAvatar.textContent = newInitials;

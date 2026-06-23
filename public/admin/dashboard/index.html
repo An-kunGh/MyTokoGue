@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Dashboard Admin</title>
+  <meta name="description" content="Dashboard Administrator MyTokoGue.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo Brand Section -->
+      <div class="brand-section">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-title">MyTokoGue</span>
+          <span class="logo-subtitle">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active">
+          <span>📊</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Dashboard</span>
+        </a>
+        <a href="../produk/index.html" class="nav-item">
+          <span>📦</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Produk</span>
+        </a>
+        <a href="../kategori/index.html" class="nav-item">
+          <span>🗂️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Kategori</span>
+        </a>
+        <a href="../pelanggan/index.html" class="nav-item">
+          <span>👥</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pelanggan</span>
+        </a>
+        <a href="../pesanan/index.html" class="nav-item">
+          <span>🛍️</span>
+          <span style="margin-left: 10px;" class="logo-text-wrapper">Pesanan</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Profile Section -->
+    <div class="sidebar-footer">
+      <div class="user-profile-card">
+        <div class="user-avatar-circle" id="sidebar-initials">ZM</div>
+        <div class="user-card-info">
+          <span class="user-card-name" id="sidebar-username">M. Zaki</span>
+          <span class="user-card-role" id="sidebar-userrole">Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <main class="main-content">
+
+    <!-- Top Header Panel -->
+    <header class="header-panel">
+      <div class="header-left">
+        <h1 class="header-title">Dashboard</h1>
+        <p class="header-subtitle" id="welcome-message">Selamat datang kembali, Zaki 👋</p>
+      </div>
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" class="search-input" placeholder="Cari...">
+        </div>
+        <!-- Profile badge -->
+        <div class="topbar-badge" id="topbar-avatar">ZM</div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <section class="page-body">
+
+      <!-- Stats Cards Row -->
+      <div class="stats-grid">
+        <!-- Stat Card 1: Total Pendapatan -->
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon-wrapper" style="background-color: rgba(15, 118, 110, 0.13); color: #0F766E;">
+              <span>💰</span>
+            </div>
+            <div class="stat-label-val">
+              <span class="stat-label">Total Pendapatan</span>
+              <span class="stat-val" id="stat-revenue">Rp 4.820.000</span>
+            </div>
+          </div>
+          <div class="stat-card-footer">
+            <span class="stat-change text-green" id="stat-revenue-growth">↑ 12% bulan ini</span>
+          </div>
+        </div>
+
+        <!-- Stat Card 2: Total Pesanan -->
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon-wrapper" style="background-color: rgba(14, 165, 233, 0.13); color: #0EA5E9;">
+              <span>📦</span>
+            </div>
+            <div class="stat-label-val">
+              <span class="stat-label">Total Pesanan</span>
+              <span class="stat-val" id="stat-orders">142</span>
+            </div>
+          </div>
+          <div class="stat-card-footer">
+            <span class="stat-change text-blue" id="stat-orders-growth">↑ 8 pesanan baru</span>
+          </div>
+        </div>
+
+        <!-- Stat Card 3: Total Pelanggan -->
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon-wrapper" style="background-color: rgba(22, 163, 74, 0.13); color: #16A34A;">
+              <span>👥</span>
+            </div>
+            <div class="stat-label-val">
+              <span class="stat-label">Total Pelanggan</span>
+              <span class="stat-val" id="stat-customers">58</span>
+            </div>
+          </div>
+          <div class="stat-card-footer">
+            <span class="stat-change text-green" id="stat-customers-growth">↑ 3 pelanggan baru</span>
+          </div>
+        </div>
+
+        <!-- Stat Card 4: Produk Aktif -->
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon-wrapper" style="background-color: rgba(217, 119, 6, 0.13); color: #D97706;">
+              <span>🛍️</span>
+            </div>
+            <div class="stat-label-val">
+              <span class="stat-label">Produk Aktif</span>
+              <span class="stat-val" id="stat-products">40</span>
+            </div>
+          </div>
+          <div class="stat-card-footer">
+            <span class="stat-change text-amber" id="stat-products-info">dari 5 kategori</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Column Layout: Latest Orders & Top Products -->
+      <div class="dashboard-columns">
+        <!-- Column 1: Latest Orders -->
+        <div class="dashboard-col latest-orders-card">
+          <div class="card-header">
+            <h2 class="card-title">Pesanan Terbaru</h2>
+          </div>
+          <div class="table-container">
+            <table class="dashboard-table">
+              <thead>
+                <tr>
+                  <th>ID Pesanan</th>
+                  <th>Pelanggan</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Pembayaran</th>
+                </tr>
+              </thead>
+              <tbody id="latest-orders-tbody">
+                <tr>
+                  <td class="order-id">O006</td>
+                  <td class="customer-name">Farhan Maulana</td>
+                  <td class="order-total">Rp 265.000</td>
+                  <td><span class="badge badge-shipping">Dikirim</span></td>
+                  <td class="payment-status text-green">Lunas</td>
+                </tr>
+                <tr>
+                  <td class="order-id">O007</td>
+                  <td class="customer-name">Gita Permata</td>
+                  <td class="order-total">Rp 157.000</td>
+                  <td><span class="badge badge-waiting">Menunggu</span></td>
+                  <td class="payment-status text-red">Belum Bayar</td>
+                </tr>
+                <tr>
+                  <td class="order-id">O008</td>
+                  <td class="customer-name">Hendra Wijaya</td>
+                  <td class="order-total">Rp 105.000</td>
+                  <td><span class="badge badge-processed">Diproses</span></td>
+                  <td class="payment-status text-green">Lunas</td>
+                </tr>
+                <tr>
+                  <td class="order-id">O005</td>
+                  <td class="customer-name">Eko Pratama</td>
+                  <td class="order-total">Rp 130.000</td>
+                  <td><span class="badge badge-processed">Diproses</span></td>
+                  <td class="payment-status text-green">Lunas</td>
+                </tr>
+                <tr>
+                  <td class="order-id">O004</td>
+                  <td class="customer-name">Dinda Ayu</td>
+                  <td class="order-total">Rp 190.000</td>
+                  <td><span class="badge badge-completed">Selesai</span></td>
+                  <td class="payment-status text-green">Lunas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Column 2: Top Selling Products -->
+        <div class="dashboard-col top-products-card">
+          <div class="card-header">
+            <h2 class="card-title">Produk Terlaris</h2>
+          </div>
+          <div class="products-list" id="top-products-list">
+            <!-- Product Item 1 -->
+            <div class="product-item">
+              <div class="product-avatar-wrapper">
+                <span>📦</span>
+              </div>
+              <div class="product-details">
+                <span class="product-title">Powerbank</span>
+                <span class="product-subtitle">Elektronik · Rp 150.000</span>
+              </div>
+              <div class="product-stats">
+                <span class="sales-count text-green">47 terjual</span>
+              </div>
+            </div>
+
+            <!-- Product Item 2 -->
+            <div class="product-item">
+              <div class="product-avatar-wrapper">
+                <span>📦</span>
+              </div>
+              <div class="product-details">
+                <span class="product-title">Kamera</span>
+                <span class="product-subtitle">Elektronik · Rp 2.500.000</span>
+              </div>
+              <div class="product-stats">
+                <span class="sales-count text-green">33 terjual</span>
+              </div>
+            </div>
+
+            <!-- Product Item 3 -->
+            <div class="product-item">
+              <div class="product-avatar-wrapper">
+                <span>📦</span>
+              </div>
+              <div class="product-details">
+                <span class="product-title">Serum Wajah</span>
+                <span class="product-subtitle">Skincare · Rp 85.000</span>
+              </div>
+              <div class="product-stats">
+                <span class="sales-count text-green">31 terjual</span>
+              </div>
+            </div>
+
+            <!-- Product Item 4 -->
+            <div class="product-item">
+              <div class="product-avatar-wrapper">
+                <span>📦</span>
+              </div>
+              <div class="product-details">
+                <span class="product-title">Dress</span>
+                <span class="product-subtitle">Pakaian · Rp 120.000</span>
+              </div>
+              <div class="product-stats">
+                <span class="sales-count text-green">18 terjual</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Layout: Revenue Chart -->
+      <div class="chart-container-card">
+        <div class="card-header">
+          <h2 class="card-title">Pendapatan 7 Hari Terakhir</h2>
+        </div>
+        <div class="chart-wrapper">
+          <div class="chart-bars-container" id="chart-bars-container">
+            <!-- Monday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 320k</span>
+              <div class="bar" style="height: 42px;" data-val="Rp 320.000"></div>
+              <span class="bar-label">Sen</span>
+            </div>
+
+            <!-- Tuesday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 480k</span>
+              <div class="bar" style="height: 64px;" data-val="Rp 480.000"></div>
+              <span class="bar-label">Sel</span>
+            </div>
+
+            <!-- Wednesday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 260k</span>
+              <div class="bar" style="height: 34px;" data-val="Rp 260.000"></div>
+              <span class="bar-label">Rab</span>
+            </div>
+
+            <!-- Thursday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 710k</span>
+              <div class="bar" style="height: 95px;" data-val="Rp 710.000"></div>
+              <span class="bar-label">Kam</span>
+            </div>
+
+            <!-- Friday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 540k</span>
+              <div class="bar" style="height: 72px;" data-val="Rp 540.000"></div>
+              <span class="bar-label">Jum</span>
+            </div>
+
+            <!-- Saturday Bar (Highlighted) -->
+            <div class="chart-bar-column highlighted">
+              <span class="bar-val">Rp 820k</span>
+              <div class="bar" style="height: 110px;" data-val="Rp 820.000"></div>
+              <span class="bar-label">Sab</span>
+            </div>
+
+            <!-- Sunday Bar -->
+            <div class="chart-bar-column">
+              <span class="bar-val">Rp 490k</span>
+              <div class="bar" style="height: 65px;" data-val="Rp 490.000"></div>
+              <span class="bar-label">Min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Script to handle User Session and Fetch API dynamically -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Redirect to admin profile immediately on click
+      const topbarAvatar = document.getElementById("topbar-avatar");
+      if (topbarAvatar) {
+        topbarAvatar.style.cursor = "pointer";
+        topbarAvatar.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+      const profileCard = document.querySelector(".user-profile-card");
+      if (profileCard) {
+        profileCard.style.cursor = "pointer";
+        profileCard.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+
+      // 1. Session user info loading
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user && user.namaUser) {
+            // Update Welcome text
+            const welcomeMsg = document.getElementById("welcome-message");
+            if (welcomeMsg) {
+              welcomeMsg.textContent = `Selamat datang kembali, ${user.namaUser.split(" ")[0]} 👋`;
+            }
+
+            // Update Sidebar details
+            const usernameEl = document.getElementById("sidebar-username");
+            if (usernameEl) {
+              usernameEl.textContent = user.namaUser;
+            }
+
+            const userroleEl = document.getElementById("sidebar-userrole");
+            if (userroleEl) {
+              const roleFormatted = user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : "Administrator";
+              userroleEl.textContent = roleFormatted;
+            }
+
+            // Calculate & render initials
+            const names = user.namaUser.trim().split(/\s+/);
+            let initials = "";
+            if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+            if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+            
+            if (initials) {
+              const sidebarInitials = document.getElementById("sidebar-initials");
+              if (sidebarInitials) sidebarInitials.textContent = initials;
+
+              if (topbarAvatar) {
+                topbarAvatar.textContent = initials;
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Gagal memuat profil pengguna dari sesi local:", e);
+        }
+      }
+
+      // Helper to format currency
+      function formatRupiah(value) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+        }).format(value);
+      }
+
+      // Fetch dashboard stats from API
+      async function loadDashboardStats() {
+        try {
+          const response = await fetch("/api/admin/dashboard-stats");
+          if (!response.ok) {
+            throw new Error("Gagal mengambil data statistik dashboard");
+          }
+          const data = await response.json();
+
+          // Render stats cards
+          document.getElementById("stat-revenue").textContent = formatRupiah(data.stats.totalRevenue);
+          document.getElementById("stat-revenue-growth").textContent = data.stats.revenueGrowthStr;
+          
+          document.getElementById("stat-orders").textContent = data.stats.totalOrders;
+          document.getElementById("stat-orders-growth").textContent = data.stats.ordersGrowthStr;
+          
+          document.getElementById("stat-customers").textContent = data.stats.totalCustomers;
+          document.getElementById("stat-customers-growth").textContent = data.stats.customersGrowthStr;
+          
+          document.getElementById("stat-products").textContent = data.stats.totalProducts;
+          document.getElementById("stat-products-info").textContent = data.stats.productsInfoStr;
+
+          // Render latest orders
+          const ordersTbody = document.getElementById("latest-orders-tbody");
+          ordersTbody.innerHTML = "";
+          data.latestOrders.forEach(order => {
+            const tr = document.createElement("tr");
+
+            let badgeClass = "badge-waiting";
+            if (order.statusPesanan === "Diproses") badgeClass = "badge-processed";
+            else if (order.statusPesanan === "Dikirim") badgeClass = "badge-shipping";
+            else if (order.statusPesanan === "Selesai") badgeClass = "badge-completed";
+
+            const paymentClass = order.statusPembayaran === "Belum Bayar" ? "text-unpaid" : "text-green";
+
+            tr.innerHTML = `
+              <td class="order-id">${order.idPesanan}</td>
+              <td class="customer-name">${order.customerName}</td>
+              <td class="order-total">${formatRupiah(order.totalHarga)}</td>
+              <td><span class="badge ${badgeClass}">${order.statusPesanan}</span></td>
+              <td class="payment-status ${paymentClass}">${order.statusPembayaran}</td>
+            `;
+            ordersTbody.appendChild(tr);
+          });
+
+          // Render top products
+          const productsList = document.getElementById("top-products-list");
+          productsList.innerHTML = "";
+          data.topProducts.forEach(prod => {
+            const item = document.createElement("div");
+            item.className = "product-item";
+            item.innerHTML = `
+              <div class="product-avatar-wrapper">
+                <span>📦</span>
+              </div>
+              <div class="product-details">
+                <span class="product-title">${prod.namaProduk}</span>
+                <span class="product-subtitle">${prod.kategori} · ${formatRupiah(prod.harga)}</span>
+              </div>
+              <div class="product-stats">
+                <span class="sales-count text-green">${prod.terjual} terjual</span>
+              </div>
+            `;
+            productsList.appendChild(item);
+          });
+
+          // Render chart bars
+          const chartContainer = document.getElementById("chart-bars-container");
+          chartContainer.innerHTML = "";
+          
+          // Find max value to scale the heights dynamically
+          const maxVal = Math.max(...data.chartData.map(d => d.value), 1);
+          const maxChartHeight = 110; // Max height in pixels
+
+          data.chartData.forEach(d => {
+            // Scale height relative to maxVal
+            const height = Math.max(Math.round((d.value / maxVal) * maxChartHeight), 20); // Min 20px height
+            
+            // Format label text above bar (e.g. 320.000 -> 320k)
+            const kValueStr = d.value >= 1000 ? `Rp ${(d.value / 1000).toFixed(0)}k` : `Rp ${d.value}`;
+            
+            const isSab = d.label === "Sab"; // Highlight Saturday like figma
+
+            const barCol = document.createElement("div");
+            barCol.className = `chart-bar-column${isSab ? " highlighted" : ""}`;
+            barCol.innerHTML = `
+              <span class="bar-val">${kValueStr}</span>
+              <div class="bar" style="height: ${height}px;" data-val="${formatRupiah(d.value)}"></div>
+              <span class="bar-label">${d.label}</span>
+            `;
+            chartContainer.appendChild(barCol);
+          });
+
+        } catch (error) {
+          console.error("Gagal memuat statistik dashboard secara dinamis:", error);
+        }
+      }
+
+      // Initial Fetch
+      loadDashboardStats();
+    });
+  </script>
+</body>
+</html>
