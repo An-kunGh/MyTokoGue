@@ -142,5 +142,21 @@
     "role": "pelanggan",
     "noTelepon": "089911223344",
     "alamatPengiriman": "{\"recipientName\":\"Utami Lestari\",\"phone\":\"089911223344\",\"province\":\"Sumatera Selatan\",\"city\":\"Palembang\",\"district\":\"Ilir Barat I\",\"postalCode\":\"30137\",\"fullAddress\":\"Jl. Demang Lebar Daun No. 3A\"}"
+  },
+  {
+    "namaUser": "Farhan Maulana",
+    "email": "farhan.maulana@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081234567890",
+    "alamatPengiriman": "{\"recipientName\":\"Farhan Maulana\",\"phone\":\"081234567890\",\"province\":\"DKI Jakarta\",\"city\":\"Jakarta Selatan\",\"district\":\"Kebayoran Baru\",\"postalCode\":\"12110\",\"fullAddress\":\"Jl. Senopati No. 45\"}"
+  },
+  {
+    "namaUser": "Budi Santoso",
+    "email": "budi.santoso@email.com",
+    "password": "password123",
+    "role": "pelanggan",
+    "noTelepon": "081234567899",
+    "alamatPengiriman": "{\"recipientName\":\"Budi Santoso\",\"phone\":\"081234567899\",\"province\":\"Jawa Tengah\",\"city\":\"Semarang\",\"district\":\"Candi\",\"postalCode\":\"50252\",\"fullAddress\":\"Jl. Diponegoro No. 12\"}"
   }
 ]
