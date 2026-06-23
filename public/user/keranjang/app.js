@@ -182,6 +182,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalQty = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
     localStorage.setItem("cartCount", totalQty);
 
+    if (!cartBtn) return;
+
     // Find or create cart count badge in header
     let headerBadge = cartBtn.querySelector(".cart-badge-count");
     if (!headerBadge) {
