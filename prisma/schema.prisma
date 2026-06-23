@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// 1. KATEGORI
 model Kategori {
   idKategori   String   @id @map("ID_KATEGORI") @db.VarChar(50)
   namaKategori String?  @map("NAMA_KATEGORI") @db.VarChar(50)
@@ -21,26 +15,22 @@ model Kategori {
   @@map("KATEGORI")
 }
 
-// 2. PRODUK
 model Produk {
-  idKategori String   @map("ID_KATEGORI") @db.VarChar(50)
-  kodeProduk String   @map("KODE_PRODUK") @db.VarChar(20)
-  namaProduk String?  @map("NAMA_PRODUK") @db.VarChar(100)
-  harga      Decimal? @map("HARGA") @db.Decimal(10, 2)
-  stok       Int?     @map("STOK")
-  statusStok String?  @map("STATUS_STOK") @db.VarChar(20)
-  kondisi    String?  @map("KONDISI") @db.VarChar(10)
-  deskripsi  String?  @map("DESKRIPSI") @db.VarChar(Max)
-
-  kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade, onUpdate: Cascade)
+  idKategori    String          @map("ID_KATEGORI") @db.VarChar(50)
+  kodeProduk    String          @map("KODE_PRODUK") @db.VarChar(20)
+  namaProduk    String?         @map("NAMA_PRODUK") @db.VarChar(100)
+  harga         Decimal?        @map("HARGA") @db.Decimal(10, 2)
+  stok          Int?            @map("STOK")
+  statusStok    String?         @map("STATUS_STOK") @db.VarChar(20)
+  kondisi       String?         @map("KONDISI") @db.VarChar(10)
+  deskripsi     String?         @map("DESKRIPSI") @db.VarChar(Max)
   detailPesanan DetailPesanan[]
-  keranjang     Keranjang[]
+  kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade)
 
   @@id([idKategori, kodeProduk])
   @@map("PRODUK")
 }
 
-// 3. USER
 model User {
   idUser           String    @id @map("ID_USER") @db.VarChar(50)
   namaUser         String?   @map("NAMA_USER") @db.VarChar(100)
@@ -52,33 +42,29 @@ model User {
   noTelepon        String?   @map("NO_TELEPON") @db.VarChar(20)
   isDiskon         Boolean   @default(false) @map("IS_DISKON")
   pesanan          Pesanan[]
-  keranjang        Keranjang[]
 
   @@map("USERS")
 }
 
-// 4. PESANAN
 model Pesanan {
-  idUser               String    @map("ID_USER") @db.VarChar(50)
-  idPesanan            String    @map("ID_PESANAN") @db.VarChar(50)
-  disIdUser            String?   @map("DIS_ID_USER") @db.VarChar(50)
-  disIdPesanan         String?   @map("DIS_ID_PESANAN") @db.VarChar(50)
-  idDiskon             String?   @map("ID_DISKON") @db.VarChar(50)
-  totalHarga           Decimal?  @map("TOTAL_HARGA") @db.Decimal(10, 2)
-  ongkir               Decimal?  @map("ONGKIR") @db.Decimal(10, 2)
-  statusPesanan        String?   @map("STATUS_PESANAN") @db.VarChar(20)
-  statusPembayaran     String?   @map("STATUS_PEMBAYARAN") @db.VarChar(20)
-  batasWaktuPembayaran DateTime? @map("BATAS_WAKTU_PEMBAYARAN")
-  tanggalPesanan       DateTime? @map("TANGGAL_PESANAN")
-
-  user          User            @relation(fields: [idUser], references: [idUser], onDelete: Cascade, onUpdate: Cascade)
-  detailPesanan DetailPesanan[]
+  idUser               String          @map("ID_USER") @db.VarChar(50)
+  idPesanan            String          @map("ID_PESANAN") @db.VarChar(50)
+  disIdUser            String?         @map("DIS_ID_USER") @db.VarChar(50)
+  disIdPesanan         String?         @map("DIS_ID_PESANAN") @db.VarChar(50)
+  idDiskon             String?         @map("ID_DISKON") @db.VarChar(50)
+  totalHarga           Decimal?        @map("TOTAL_HARGA") @db.Decimal(10, 2)
+  ongkir               Decimal?        @map("ONGKIR") @db.Decimal(10, 2)
+  statusPesanan        String?         @map("STATUS_PESANAN") @db.VarChar(20)
+  statusPembayaran     String?         @map("STATUS_PEMBAYARAN") @db.VarChar(20)
+  batasWaktuPembayaran DateTime?       @map("BATAS_WAKTU_PEMBAYARAN")
+  tanggalPesanan       DateTime?       @map("TANGGAL_PESANAN")
+  detailPesanan        DetailPesanan[]
+  user                 User            @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
 
   @@id([idUser, idPesanan])
   @@map("PESANAN")
 }
 
-// 5. DETAIL_PESANAN
 model DetailPesanan {
   idUser         String   @map("ID_USER") @db.VarChar(50)
   idPesanan      String   @map("ID_PESANAN") @db.VarChar(50)
@@ -87,24 +73,9 @@ model DetailPesanan {
   idDetail       String   @map("ID_DETAIL") @db.VarChar(50)
   jumlah         Int?     @map("JUMLAH")
   hargaPerProduk Decimal? @map("HARGA_PER_PRODUK") @db.Decimal(10, 2)
-
-  pesanan Pesanan @relation(fields: [idUser, idPesanan], references: [idUser, idPesanan], onDelete: Cascade, onUpdate: Cascade)
-  produk  Produk  @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onDelete: NoAction, onUpdate: NoAction)
+  produk         Produk   @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onUpdate: NoAction)
+  pesanan        Pesanan  @relation(fields: [idUser, idPesanan], references: [idUser, idPesanan], onDelete: Cascade)
 
   @@id([idUser, idPesanan, idKategori, kodeProduk, idDetail])
   @@map("DETAIL_PESANAN")
-}
-
-// 6. KERANJANG
-model Keranjang {
-  idUser     String @map("ID_USER") @db.VarChar(50)
-  idKategori String @map("ID_KATEGORI") @db.VarChar(50)
-  kodeProduk String @map("KODE_PRODUK") @db.VarChar(20)
-  jumlah     Int    @map("JUMLAH")
-
-  user   User   @relation(fields: [idUser], references: [idUser], onDelete: Cascade, onUpdate: Cascade)
-  produk Produk @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onDelete: Cascade, onUpdate: Cascade)
-
-  @@id([idUser, idKategori, kodeProduk])
-  @@map("KERANJANG")
 }

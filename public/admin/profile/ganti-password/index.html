@@ -3,6 +3,31 @@
 
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function() {
+      function checkAuth() {
+        const savedUser = localStorage.getItem("user");
+        if (!savedUser) {
+          window.location.replace("/");
+          return;
+        }
+        try {
+          const user = JSON.parse(savedUser);
+          if (!user || user.role !== "admin") {
+            window.location.replace("/");
+          }
+        } catch (e) {
+          window.location.replace("/");
+        }
+      }
+
+      checkAuth();
+
+      window.addEventListener("pageshow", function(event) {
+        checkAuth();
+      });
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyTokoGue - Profil Admin: Ganti Password</title>
   <meta name="description" content="Ganti password akun admin MyTokoGue Anda melalui verifikasi keamanan email.">
