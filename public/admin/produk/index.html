@@ -263,6 +263,57 @@
     </div>
   </div>
 
+  <!-- Detail Product Modal Overlay -->
+  <div class="modal-overlay" id="detail-modal-overlay">
+    <div class="modal-container" style="max-width: 550px;">
+      <header class="modal-header">
+        <h3 class="modal-title">Detail Produk</h3>
+        <button type="button" class="btn-close-modal" onclick="closeModal('detail-modal-overlay')">&times;</button>
+      </header>
+      <div class="modal-body" style="padding: 24px;">
+        <div style="display: flex; gap: 20px; align-items: start; flex-wrap: wrap;">
+          <!-- Left side: Big Emoji -->
+          <div style="width: 120px; height: 120px; background-color: #F0FFFE; border: 1px solid #D1FAF6; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 70px; flex-shrink: 0; user-select: none;">
+            <span id="detail-popup-emoji">🎧</span>
+          </div>
+          <!-- Right side: details list -->
+          <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px;">
+            <div>
+              <span id="detail-popup-category" style="color: var(--medium-teal); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; display: block; margin-bottom: 2px;">ELEKTRONIK</span>
+              <h2 id="detail-popup-name" style="color: var(--text-slate); font-size: 16px; font-weight: 700; margin: 0; line-height: 1.3;">Nama Produk</h2>
+            </div>
+            
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span id="detail-popup-kondisi" class="badge badge-new">Baru</span>
+              <span id="detail-popup-status" class="badge badge-available">Tersedia</span>
+            </div>
+
+            <div style="background-color: #F8FAFC; padding: 10px 14px; border-radius: 6px; display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 10px; color: var(--text-gray-light);">Harga Produk</span>
+              <span id="detail-popup-price" style="color: var(--medium-teal); font-size: 18px; font-weight: 700;">Rp 299.000</span>
+            </div>
+
+            <div style="font-size: 11px; color: var(--text-dark); display: flex; gap: 16px;">
+              <div><strong>Kode:</strong> <span id="detail-popup-code">P0001</span></div>
+              <div><strong>Sisa Stok:</strong> <span id="detail-popup-stock">42 unit</span></div>
+            </div>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-gray); margin: 16px 0;">
+
+        <!-- Description -->
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h4 style="font-size: 11px; font-weight: 700; color: var(--text-dark); margin: 0;">Deskripsi Produk</h4>
+          <p id="detail-popup-desc" style="font-size: 12px; color: var(--text-gray-light); line-height: 1.6; margin: 0; max-height: 120px; overflow-y: auto; padding-right: 4px;">Deskripsi produk...</p>
+        </div>
+      </div>
+      <footer class="modal-footer" style="padding: 12px 20px;">
+        <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('detail-modal-overlay')">Tutup</button>
+      </footer>
+    </div>
+  </div>
+
   <!-- Toast Notification Element -->
   <div class="toast" id="toast-notif">Produk berhasil ditambahkan!</div>
 
@@ -489,6 +540,7 @@
           <td><span class="badge ${statusClass}">${statusLabel}</span></td>
           <td><span class="badge ${condClass}">${condLabel}</span></td>
           <td class="action-buttons">
+            <button type="button" class="btn-action btn-edit" title="Detail" onclick="openDetailPopup('${p.idKategori}', '${p.kodeProduk}')">👁️</button>
             <button type="button" class="btn-action btn-delete" title="Hapus" onclick="openDeleteModal('${p.idKategori}', '${p.kodeProduk}')">🗑</button>
           </td>
         `;
@@ -551,6 +603,83 @@
     }
 
     // openEditModal has been removed as editing products is disabled
+
+    // Helper: Emoji Mapping based on keywords
+    function getProductEmoji(name, categoryId) {
+      const lower = (name || "").toLowerCase();
+      if (lower.includes("laptop") || lower.includes("komputer") || lower.includes("asus") || lower.includes("vivobook")) return "💻";
+      if (lower.includes("mouse")) return "🖱️";
+      if (lower.includes("keyboard")) return "⌨️";
+      if (lower.includes("monitor")) return "🖥️";
+      if (lower.includes("headphone") || lower.includes("jbl") || lower.includes("earphone") || lower.includes("headset")) return "🎧";
+      if (lower.includes("hp") || lower.includes("handphone") || lower.includes("phone")) return "📱";
+      if (lower.includes("powerbank") || lower.includes("charger")) return "🔋";
+      if (lower.includes("speaker")) return "🔊";
+      
+      if (lower.includes("kaos") || lower.includes("baju") || lower.includes("t-shirt") || lower.includes("cotton")) return "👕";
+      if (lower.includes("jaket") || lower.includes("denim") || lower.includes("erigo")) return "🧥";
+      if (lower.includes("celana") || lower.includes("chino") || lower.includes("jeans")) return "👖";
+      if (lower.includes("sepatu") || lower.includes("sneakers") || lower.includes("shoes") || lower.includes("canvas")) return "👟";
+      if (lower.includes("tas") || lower.includes("ransel") || lower.includes("backpack") || lower.includes("eiger")) return "🎒";
+      if (lower.includes("flanel") || lower.includes("kemeja")) return "👔";
+
+      if (lower.includes("kopi") || lower.includes("coffee") || lower.includes("gayo")) return "☕";
+      if (lower.includes("keripik") || lower.includes("singkong") || lower.includes("snack") || lower.includes("maicih")) return "🍟";
+      if (lower.includes("roti") || lower.includes("bread") || lower.includes("tawar")) return "🍞";
+      if (lower.includes("cokelat") || lower.includes("silverqueen") || lower.includes("almond")) return "🍫";
+      if (lower.includes("madu")) return "🍯";
+      if (lower.includes("mie") || lower.includes("indomie") || lower.includes("noodles")) return "🍜";
+      if (lower.includes("susu") || lower.includes("milk") || lower.includes("ultra")) return "🥛";
+
+      if (lower.includes("buku") || lower.includes("tulis") || lower.includes("kiky")) return "📓";
+      if (lower.includes("pulpen") || lower.includes("gel") || lower.includes("pilot")) return "🖊️";
+      if (lower.includes("pensil") || lower.includes("joyko")) return "✏️";
+      if (lower.includes("sticky") || lower.includes("notes") || lower.includes("3m")) return "🗒️";
+      if (lower.includes("gunting")) return "✂️";
+
+      if (lower.includes("blender")) return "🥤";
+      if (lower.includes("magic") || lower.includes("com") || lower.includes("rice")) return "🍚";
+      if (lower.includes("kipas") || lower.includes("fan") || lower.includes("cosmos")) return "🌀";
+      if (lower.includes("pisau") || lower.includes("kitchen")) return "🔪";
+      if (lower.includes("sapu") || lower.includes("nagata") || lower.includes("pengki")) return "🧹";
+
+      // Fallbacks
+      if (categoryId === "K0001") return "🔌";
+      if (categoryId === "K0002") return "👕";
+      if (categoryId === "K0003") return "🍞";
+      if (categoryId === "K0004") return "✏️";
+      if (categoryId === "K0005") return "🏠";
+      return "📦";
+    }
+
+    // Open detail popup modal for a product
+    function openDetailPopup(idKategori, kodeProduk) {
+      const p = products.find(prod => prod.idKategori === idKategori && prod.kodeProduk === kodeProduk);
+      if (p) {
+        const catName = p.kategori ? p.kategori.namaKategori : "Tidak Ada";
+        const emoji = getProductEmoji(p.namaProduk, p.idKategori);
+        
+        document.getElementById("detail-popup-emoji").textContent = emoji;
+        document.getElementById("detail-popup-category").textContent = catName.toUpperCase();
+        document.getElementById("detail-popup-name").textContent = p.namaProduk || "-";
+        document.getElementById("detail-popup-code").textContent = p.kodeProduk;
+        document.getElementById("detail-popup-stock").textContent = `${p.stok ?? 0} unit`;
+        document.getElementById("detail-popup-price").textContent = formatRupiah(p.harga);
+        document.getElementById("detail-popup-desc").textContent = p.deskripsi || "Tidak ada deskripsi untuk produk ini.";
+        
+        // Update condition badge
+        const condEl = document.getElementById("detail-popup-kondisi");
+        condEl.className = p.kondisi === "baru" ? "badge badge-new" : "badge badge-used";
+        condEl.textContent = p.kondisi === "baru" ? "Baru" : "Bekas";
+        
+        // Update stock status badge
+        const statusEl = document.getElementById("detail-popup-status");
+        statusEl.className = p.stok > 0 ? "badge badge-available" : "badge badge-outofstock";
+        statusEl.textContent = p.stok > 0 ? "Tersedia" : "Habis";
+        
+        openModal("detail-modal-overlay");
+      }
+    }
 
     // Open confirmation for delete product
     function openDeleteModal(idKategori, kodeProduk) {
