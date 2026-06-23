@@ -78,7 +78,11 @@
             <span class="total-label">Total yang harus dibayar</span>
             <strong id="totalAmount" class="total-amount">Rp 638.000</strong>
           </div>
-          <button id="downloadButton" class="download-button">📋 Unduh</button>
+          <div class="payment-actions">
+            <input type="file" id="uploadProofInput" accept=".jpg,.jpeg,.png" />
+            <button id="uploadProofButton" class="confirm-payment-button">📤 Upload Bukti Pembayaran</button>
+            <div class="upload-help">Format: .jpg, .png — Maks 10MB</div>
+          </div>
           <div class="payment-note">
             <p>✓ Berlaku untuk semua e-wallet & mobile banking</p>
             <p>yang mendukung QRIS (GPN)</p>
