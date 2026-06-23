@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Profil Admin</title>
+  <meta name="description"
+    content="Kelola informasi profil, alamat, dan ganti password akun MyTokoGue Anda dengan mudah dan aman.">
+
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Header Navbar -->
+  <header id="navbar" class="navbar">
+    <a href="../dashboard/index.html" id="logo-link" class="navbar-left-link">
+      <div class="navbar-left">
+        <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo" style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
+        </div>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <!-- Profile Initials Badge -->
+      <div id="profile-badge-btn" class="profile-badge">
+        <span class="profile-initials">AD</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Profile Layout Wrapper -->
+  <main id="profile-layout" class="profile-layout-container">
+
+    <!-- Sidebar Navigation -->
+    <aside id="profile-sidebar" class="profile-sidebar">
+
+      <!-- User Summary Details -->
+      <div class="sidebar-user-card">
+        <div class="avatar-circle-wrapper">
+          <div class="avatar-circle">AD</div>
+        </div>
+        <div class="user-meta-info">
+          <h2 class="user-display-name">M. Zaki</h2>
+          <p class="user-display-email">zaki@mytokogue.com</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="sidebar-nav-menu">
+        <a href="../dashboard/index.html" id="link-beranda" class="nav-item">
+          <span class="nav-icon">⬅️</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="../pesanan/index.html" id="link-pesanan" class="nav-item">
+          <span class="nav-icon">🛍️</span>
+          <span class="nav-label">Pesanan</span>
+        </a>
+        <a href="index.html" id="link-profil" class="nav-item active">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profil</span>
+        </a>
+      </nav>
+
+      <!-- Logout Button Area -->
+      <div class="sidebar-footer">
+        <a href="/" id="btn-logout" class="logout-btn">
+          <span class="logout-icon">↩</span>
+          <span class="logout-label">Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section id="profile-content-area" class="profile-content-area">
+      <div class="content-header">
+        <h1 id="page-title" class="page-title">Profil Admin</h1>
+        <p id="page-subtitle" class="page-subtitle">Kelola informasi profil untuk keamanan dan kenyamanan akun Anda</p>
+      </div>
+
+      <!-- Cards Grid / Layout -->
+      <div class="profile-cards-grid">
+
+        <!-- Card 1: Profile Identity Section -->
+        <article id="photo-card" class="profile-card profile-photo-card">
+          <div class="avatar-display-container">
+            <div class="avatar-large">AD</div>
+            <div class="avatar-display-info">
+              <h3 class="user-full-name">M. Zaki</h3>
+              <span class="user-role-badge">Administrator</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Personal Information Form -->
+        <article id="info-card" class="profile-card profile-info-card">
+          <h2 class="section-title">Informasi Pribadi</h2>
+
+          <form id="form-personal-info" class="personal-info-form" onsubmit="event.preventDefault();">
+            <div id="profile-alert" class="alert-box" style="display: none; grid-column: span 2; margin-bottom: 16px;"></div>
+            <div class="form-grid">
+
+              <!-- First Name Field -->
+              <div class="form-group">
+                <label for="input-first-name" class="form-label">Nama Depan</label>
+                <input type="text" id="input-first-name" class="form-input" placeholder="Nama Depan">
+              </div>
+
+              <!-- Last Name Field -->
+              <div class="form-group">
+                <label for="input-last-name" class="form-label">Nama Belakang</label>
+                <input type="text" id="input-last-name" class="form-input" placeholder="Nama Belakang">
+              </div>
+
+              <!-- Email Field -->
+              <div class="form-group full-width">
+                <label for="input-email" class="form-label">Email</label>
+                <input type="email" id="input-email" class="form-input disabled-style" disabled>
+              </div>
+
+              <!-- Phone Number Field -->
+              <div class="form-group full-width phone-form-group">
+                <label for="input-phone" class="form-label">Nomor Telepon</label>
+                <div class="phone-input-wrapper">
+                  <input type="tel" id="input-phone" class="form-input disabled-style" placeholder="Belum ada nomor telepon" disabled>
+                  <button type="button" id="btn-change-phone" class="btn-primary-teal">Ganti No. Telepon</button>
+                </div>
+              </div>
+
+              <!-- Password Field -->
+              <div class="form-group full-width password-form-group">
+                <label for="input-password" class="form-label">Password</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="input-password" class="form-input disabled-style"
+                    value="*********************" disabled>
+                  <button type="button" id="btn-change-password" class="btn-primary-teal">Ganti Password</button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Form Action Footer Buttons -->
+            <div class="form-actions">
+              <button type="button" id="btn-cancel" class="btn-outline-secondary">Batal</button>
+              <button type="submit" id="btn-save" class="btn-primary-teal">Simpan</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Card 3: Main Address -->
+        <article id="address-card" class="profile-card profile-address-card">
+          <div class="address-header">
+            <h2 class="address-title"><span class="address-icon">📍</span> Alamat Utama</h2>
+            <a href="ubah-alamat/index.html" id="link-manage-address" class="manage-address-link">Kelola Alamat &rarr;</a>
+          </div>
+
+          <div class="address-details-box">
+            <!-- Loaded dynamically in JS -->
+          </div>
+
+          <div class="address-actions">
+            <a href="ubah-alamat/index.html" id="link-edit-address" class="edit-address-link">Ubah Alamat</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+
+</html>

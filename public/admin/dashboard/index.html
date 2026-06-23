@@ -342,6 +342,22 @@
   <!-- Script to handle User Session and Fetch API dynamically -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      // Redirect to admin profile immediately on click
+      const topbarAvatar = document.getElementById("topbar-avatar");
+      if (topbarAvatar) {
+        topbarAvatar.style.cursor = "pointer";
+        topbarAvatar.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+      const profileCard = document.querySelector(".user-profile-card");
+      if (profileCard) {
+        profileCard.style.cursor = "pointer";
+        profileCard.addEventListener("click", () => {
+          window.location.href = "../profile/index.html";
+        });
+      }
+
       // 1. Session user info loading
       const savedUser = localStorage.getItem("user");
       if (savedUser) {
@@ -376,8 +392,9 @@
               const sidebarInitials = document.getElementById("sidebar-initials");
               if (sidebarInitials) sidebarInitials.textContent = initials;
 
-              const topbarAvatar = document.getElementById("topbar-avatar");
-              if (topbarAvatar) topbarAvatar.textContent = initials;
+              if (topbarAvatar) {
+                topbarAvatar.textContent = initials;
+              }
             }
           }
         } catch (e) {
