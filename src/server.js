@@ -1112,7 +1112,7 @@ app.get("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
 
 // GET product detail page (static view)
 app.get("/detail-produk/:idKategori/:kodeProduk", (req, res) => {
-  res.sendFile(path.join(__dirname, "../public/user/detail produk/index.html"));
+  res.sendFile(path.join(__dirname, "../public/user/detail-produk/index.html"));
 });
 
 // GET product detail data for detail page

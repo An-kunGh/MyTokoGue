@@ -287,6 +287,13 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
 
+      // Redirect to product detail page on card click
+      article.addEventListener("click", (e) => {
+        if (!e.target.closest(".add-to-cart-btn")) {
+          window.location.href = `/user/detail-produk/index.html?idKategori=${prod.idKategori}&kodeProduk=${prod.kodeProduk}`;
+        }
+      });
+
       // Cart Add Action
       const btn = article.querySelector(".add-to-cart-btn");
       btn.addEventListener("click", () => {

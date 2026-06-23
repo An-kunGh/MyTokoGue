@@ -1,167 +1,209 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Detail Produk | MyTokoGue</title>
-  <link rel="stylesheet" href="/user/detail-produk/style.css" />
-</head>
-<body>
-  <div class="page-shell">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <div class="brand-icon"></div>
-        <div class="brand-text">
-          <div class="brand-title">MyTokoGue</div>
-          <div class="brand-subtitle">Belanja Online Terpercaya</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <!-- Cart Button -->
-        <a href="/user/keranjang/index.html" class="cart-btn" aria-label="Keranjang Belanja" style="position: relative; color: white; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); transition: all 0.2s ease; text-decoration: none;">
-          <svg class="cart-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="20" height="20">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-          </svg>
-        </a>
-        <div class="user-avatar">AZ</div>
-      </div>
-    </header>
 
-    <nav class="categorybar">
-      <a href="#!">Semua Kategori</a>
-      <a href="#!">Elektronik</a>
-      <a href="#!">Pakaian & Fashion</a>
-      <a href="#!">Makanan & Minuman</a>
-      <a href="#!">Peralatan Rumah Tangga</a>
-      <a href="#!">Alat Tulis</a>
+<head>
+  <base href="/user/detail-produk/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyTokoGue - Detail Produk</title>
+  <!-- Google Fonts for Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Header Navbar -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <img src="/assets/LogoMTG.png" alt="MyTokoGue Logo"
+        style="width: 45px; height: 32px; object-fit: contain; border-radius: 4px;">
+      <div class="logo-text-wrapper">
+        <span class="logo-text">MyTokoGue</span>
+        <span class="logo-subtext">Belanja Online Terpercaya</span>
+      </div>
+    </div>
+    <div class="navbar-right">
+      <!-- Cart Icon -->
+      <a href="../keranjang/index.html" class="cart-btn" aria-label="Keranjang Belanja">
+        <svg class="cart-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+          stroke="currentColor" width="20" height="20">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+        </svg>
+      </a>
+      <!-- Profile Initials Badge -->
+      <div class="profile-badge" id="profile-btn">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Bar -->
+  <nav class="category-bar">
+    <ul class="category-list">
+      <li><a href="../dashboard/index.html" class="category-link">Semua Kategori</a></li>
+      <li><a href="#" class="category-link">Elektronik</a></li>
+      <li><a href="#" class="category-link">Pakaian & Fashion</a></li>
+      <li><a href="#" class="category-link">Makanan & Minuman</a></li>
+      <li><a href="#" class="category-link">Alat Tulis</a></li>
+      <li><a href="#" class="category-link">Peralatan Rumah Tangga</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content Layout -->
+  <main class="detail-main">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../dashboard/index.html">Home</a>
+      <span class="breadcrumb-separator">/</span>
+      <a href="#">Elektronik</a>
+      <span class="breadcrumb-separator">/</span>
+      <a href="#">Headphone</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Detail</span>
     </nav>
 
-    <main class="detail-layout">
-      <aside class="product-image-panel">
-        <div class="product-media">
-          <div class="product-floating-tag">Flash Sale</div>
-          <div class="product-card">
-            <div class="product-icon">🎧</div>
+    <!-- Product Grid Section -->
+    <div class="product-detail-grid">
+      <!-- Left Column: Gallery & Details -->
+      <div class="grid-left-col">
+        <!-- Gallery Card -->
+        <div class="gallery-card">
+          <div class="main-preview">
+            <span class="flash-sale-badge">⚡ Flash Sale</span>
+            <div class="emoji-container" id="main-emoji">🎧</div>
+          </div>
+          <!-- Thumbnails -->
+          <div class="thumbnail-list">
+            <button class="thumbnail-item active" data-emoji="🎧">
+              <span class="thumb-emoji">🎧</span>
+            </button>
+            <button class="thumbnail-item" data-emoji="📦">
+              <span class="thumb-emoji" style="color: #D97706;">📦</span>
+            </button>
+            <button class="thumbnail-item" data-emoji="🔌">
+              <span class="thumb-emoji" style="color: #DC2626;">🔌</span>
+            </button>
+            <button class="thumbnail-item" data-emoji="📋">
+              <span class="thumb-emoji" style="color: #1D4ED8;">📋</span>
+            </button>
           </div>
         </div>
 
-        <div class="quick-info-grid">
-          <div class="quick-box">🎧</div>
-          <div class="quick-box">📦</div>
-          <div class="quick-box">🔌</div>
-          <div class="quick-box">📋</div>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-row">
-            <span>Deskripsi</span>
-            <span>Ulasan (128)</span>
+        <!-- Description Card -->
+        <div class="specs-card">
+          <div class="specs-card-header">
+            <h2 class="specs-card-title">Deskripsi Produk</h2>
           </div>
-          <div class="spec-row spec-item">
-            <span>Merek</span>
-            <span>AudioPro</span>
-          </div>
-          <div class="spec-row spec-item alternate">
-            <span>Konektivitas</span>
-            <span>Bluetooth 5.3, Jack 3.5mm</span>
-          </div>
-          <div class="spec-row spec-item">
-            <span>Driver</span>
-            <span>40mm Dynamic Driver</span>
-          </div>
-          <div class="spec-row spec-item alternate">
-            <span>Noise Cancelling</span>
-            <span>Active (ANC)</span>
-          </div>
-          <div class="spec-row spec-item">
-            <span>Daya Tahan Baterai</span>
-            <span>30 jam (ANC off) / 20 jam (on)</span>
-          </div>
-          <div class="spec-row spec-item alternate">
-            <span>Charging</span>
-            <span>USB-C, pengisian penuh 2 jam</span>
-          </div>
-          <div class="spec-row spec-item">
-            <span>Berat</span>
-            <span>235 gram</span>
-          </div>
-          <div class="spec-row spec-item alternate">
-            <span>Garansi</span>
-            <span>1 Tahun Resmi</span>
-          </div>
-        </div>
-      </aside>
-
-      <section class="product-details">
-        <div class="product-label" id="productLabel">ELEKTRONIK · HEADPHONE</div>
-        <h1 class="product-title" id="productTitle">Headphone Bluetooth Pro Max</h1>
-        <p class="product-subtitle" id="productSubtitle">— Noise Cancelling</p>
-        <div class="product-rating">
-          <span class="rating-stars">★★★★★</span>
-          <span class="rating-value">4.8</span>
-          <span class="rating-separator">|</span>
-          <span class="review-count">128 ulasan</span>
-          <span class="rating-separator">|</span>
-          <span class="sales-count">1.203 terjual</span>
-        </div>
-
-        <div class="price-row">
-          <span class="product-price" id="productPrice">Rp 299.000</span>
-          <span class="product-discount">-40%</span>
-        </div>
-
-        <div class="stock-status" id="stockStatus">(Habis)</div>
-
-        <div class="purchase-controls">
-          <div class="quantity-control">
-            <button type="button" id="quantityMinus">−</button>
-            <span id="quantityValue">1</span>
-            <button type="button" id="quantityPlus">+</button>
-          </div>
-          <div class="stock-label">
-            <span>Stok:</span>
-            <strong id="stockRemaining">42 tersisa</strong>
-          </div>
-        </div>
-
-        <div class="action-buttons">
-          <button class="btn-outline">🛒 Tambah ke Keranjang</button>
-          <button class="btn-primary">⚡ Beli Sekarang</button>
-        </div>
-
-        <div class="feature-panel">
-          <div class="feature-item">
-            <span>🚚</span>
-            <div>
-              <div class="feature-title">Gratis Ongkir</div>
-              <div class="feature-text">ke seluruh Indonesia, estimasi 2–4 hari</div>
-            </div>
-          </div>
-          <div class="feature-item">
-            <span>🔄</span>
-            <div>
-              <div class="feature-title">Retur mudah dalam</div>
-              <div class="feature-text"><strong>7 hari</strong> jika produk cacat/tidak sesuai</div>
-            </div>
-          </div>
-          <div class="feature-item">
-            <span>🛡️</span>
-            <div>
-              <div class="feature-title">Garansi resmi</div>
-              <div class="feature-text"><strong>1 tahun</strong> dari brand</div>
-            </div>
-          </div>
-          <div class="feature-item">
-            <span>✅</span>
-            <div>
-              <div class="feature-title">Produk</div>
-              <div class="feature-text"><strong>100% Asli</strong> · Bersegel resmi pabrik</div>
+          <div class="tab-content" id="tab-desc">
+            <div class="desc-content">
+              <p>Rasakan kualitas suara premium dengan Headphone Bluetooth Pro Max. Dilengkapi dengan Active Noise
+                Cancellation (ANC) tingkat lanjut untuk meredam kebisingan luar, memberikan Anda fokus penuh pada musik,
+                panggilan, atau pekerjaan Anda.</p>
+              <p style="margin-top: 12px;">Desain ergonomis dengan busa telinga memory foam yang lembut memastikan
+                kenyamanan sepanjang hari bahkan saat digunakan dalam waktu lama. Konektivitas Bluetooth 5.3 yang stabil
+                menjamin transmisi audio tanpa jeda.</p>
             </div>
           </div>
         </div>
-      </section>
-    </main>
-  </div>
-  <script src="/user/detail-produk/app.js" defer></script>
+      </div>
+
+      <!-- Right Column: Product Purchase Panel -->
+      <div class="grid-right-col">
+        <!-- Main details Card -->
+        <div class="product-purchase-card">
+          <div class="product-category-tag">ELEKTRONIK · HEADPHONE</div>
+          <h1 class="product-title-text">Headphone Bluetooth Pro Max</h1>
+          <div class="product-subtitle-text">— Noise Cancelling</div>
+
+          <div class="rating-sales-row">
+            <span class="rating-stars">★★★★★</span>
+            <span class="rating-score">4.8</span>
+            <span class="meta-divider">|</span>
+            <a href="#" class="review-link">128 ulasan</a>
+            <span class="meta-divider">|</span>
+            <span class="sales-count">1.203 terjual</span>
+          </div>
+
+          <div class="price-row">
+            <div class="price-info">
+              <span class="current-price">Rp 299.000</span>
+              <span class="original-price">Rp 499.000</span>
+            </div>
+            <span class="discount-badge">-40%</span>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Quantity Selector -->
+          <div class="quantity-section">
+            <span class="quantity-label">Jumlah</span>
+            <div class="qty-selector-wrapper">
+              <div class="qty-counter">
+                <button class="qty-btn" id="qty-minus" aria-label="Kurang">−</button>
+                <span class="qty-number" id="qty-val">1</span>
+                <button class="qty-btn" id="qty-plus" aria-label="Tambah">+</button>
+              </div>
+              <div class="stock-info-wrapper">
+                <span class="stock-label">Stok:</span>
+                <span class="stock-value">42 tersisa</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions-wrapper">
+            <button class="btn-secondary-action">
+              <span class="btn-icon">🛒</span> Tambah ke Keranjang
+            </button>
+            <button class="btn-primary-action">
+              <span class="btn-icon">⚡</span> Beli Sekarang
+            </button>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Trust Badges List -->
+          <ul class="trust-list">
+            <li class="trust-list-item">
+              <span class="trust-item-icon">🚚</span>
+              <div class="trust-item-text">
+                <strong>Gratis Ongkir</strong> ke seluruh Indonesia, estimasi 2–4 hari
+              </div>
+            </li>
+            <li class="trust-list-item">
+              <span class="trust-item-icon">🔄</span>
+              <div class="trust-item-text">
+                <strong>Retur mudah</strong> dalam <span class="highlight-teal">7 hari</span> jika produk cacat/tidak
+                sesuai
+              </div>
+            </li>
+            <li class="trust-list-item">
+              <span class="trust-item-icon">🛡️</span>
+              <div class="trust-item-text">
+                <strong>Garansi resmi</strong> <span class="highlight-teal">1 tahun</span> dari brand
+              </div>
+            </li>
+            <li class="trust-list-item">
+              <span class="trust-item-icon">✅</span>
+              <div class="trust-item-text">
+                <strong>Produk 100% Asli</strong> · Bersegel resmi pabrik
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <script src="app.js" defer></script>
 </body>
+
 </html>
