@@ -19,7 +19,7 @@ function formatRupiah(number) {
 function getDetailProductApiUrl() {
   const pathSegments = window.location.pathname.split("/").filter(Boolean);
   const detailIndex = pathSegments.findIndex(
-    (segment) => segment === "detail-produk" || segment === "detail produk"
+    (segment) => segment === "detail-produk" || segment === "detail-produk"
   );
 
   if (detailIndex === -1 || pathSegments.length < detailIndex + 3) {
