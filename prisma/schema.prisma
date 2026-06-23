@@ -34,6 +34,7 @@ model Produk {
 
   kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade, onUpdate: Cascade)
   detailPesanan DetailPesanan[]
+  keranjang     Keranjang[]
 
   @@id([idKategori, kodeProduk])
   @@map("PRODUK")
@@ -51,6 +52,7 @@ model User {
   noTelepon        String?   @map("NO_TELEPON") @db.VarChar(20)
   isDiskon         Boolean   @default(false) @map("IS_DISKON")
   pesanan          Pesanan[]
+  keranjang        Keranjang[]
 
   @@map("USERS")
 }
@@ -91,4 +93,18 @@ model DetailPesanan {
 
   @@id([idUser, idPesanan, idKategori, kodeProduk, idDetail])
   @@map("DETAIL_PESANAN")
+}
+
+// 6. KERANJANG
+model Keranjang {
+  idUser     String @map("ID_USER") @db.VarChar(50)
+  idKategori String @map("ID_KATEGORI") @db.VarChar(50)
+  kodeProduk String @map("KODE_PRODUK") @db.VarChar(20)
+  jumlah     Int    @map("JUMLAH")
+
+  user   User   @relation(fields: [idUser], references: [idUser], onDelete: Cascade, onUpdate: Cascade)
+  produk Produk @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([idUser, idKategori, kodeProduk])
+  @@map("KERANJANG")
 }

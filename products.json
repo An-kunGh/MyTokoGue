@@ -138,5 +138,12 @@
     "harga": 399000,
     "stok": 10,
     "kondisi": "baru"
+  },
+  {
+    "idKategori": "K0001",
+    "namaProduk": "Smartphone Xiaomi Redmi Note 13",
+    "harga": 2599000,
+    "stok": 30,
+    "kondisi": "baru"
   }
 ]

@@ -100,21 +100,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Initialize and load items from localStorage
-  function loadCart() {
+  // Helper: save & load checked state mappings from localStorage (UI states)
+  function saveCheckedState() {
+    const checkedMap = {};
+    cartItems.forEach(item => {
+      checkedMap[`${item.idKategori}_${item.kodeProduk}`] = item.checked;
+    });
+    localStorage.setItem("cartCheckedMap", JSON.stringify(checkedMap));
+  }
+
+  function loadCheckedState() {
+    const savedChecked = localStorage.getItem("cartCheckedMap");
+    let checkedMap = {};
+    if (savedChecked) {
+      try { checkedMap = JSON.parse(savedChecked); } catch (e) {}
+    }
+    cartItems.forEach(item => {
+      const key = `${item.idKategori}_${item.kodeProduk}`;
+      item.checked = checkedMap[key] !== undefined ? checkedMap[key] : true;
+    });
+  }
+
+  // Initialize and load items from backend API
+  async function loadCart() {
+    if (!user) {
+      cartItems = [];
+      updateCartHeaderBadge();
+      renderCartItems();
+      calculateSummary();
+      return;
+    }
+
     try {
-      cartItems = JSON.parse(localStorage.getItem("cartItems") || "[]");
+      const res = await fetch(`/api/keranjang/${user.idUser}`);
+      if (res.ok) {
+        cartItems = await res.json();
+      } else {
+        cartItems = [];
+      }
     } catch (e) {
+      console.error("Error fetching cart items:", e);
       cartItems = [];
     }
 
-    // Set checked state to true initially if not defined
-    cartItems.forEach(item => {
-      if (item.checked === undefined) {
-        item.checked = true;
-      }
-    });
-
+    loadCheckedState();
     updateCartHeaderBadge();
     renderCartItems();
     calculateSummary();
@@ -219,52 +248,81 @@ document.addEventListener("DOMContentLoaded", () => {
       // Event listeners for this card
       // 1. Checkbox toggle
       article.querySelector(".item-checkbox").addEventListener("change", (e) => {
-        const idx = parseInt(e.target.dataset.index, 10);
-        cartItems[idx].checked = e.target.checked;
-        saveCartToStorage();
+        cartItems[index].checked = e.target.checked;
+        saveCheckedState();
         calculateSummary();
         updateSelectAllCheckboxState();
       });
 
       // 2. Quantity decrement (-)
-      article.querySelector(".btn-minus").addEventListener("click", (e) => {
-        const idx = parseInt(e.target.currentTarget.dataset.index, 10);
-        if (cartItems[idx].jumlah > 1) {
-          cartItems[idx].jumlah -= 1;
-          saveCartToStorage();
-          updateCartHeaderBadge();
-          renderCartItems();
-          calculateSummary();
+      article.querySelector(".btn-minus").addEventListener("click", async (e) => {
+        const item = cartItems[index];
+        if (item.jumlah > 1) {
+          const newQty = item.jumlah - 1;
+          try {
+            const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jumlah: newQty })
+            });
+            if (!res.ok) {
+              const err = await res.json();
+              throw new Error(err.error || "Gagal memperbarui jumlah.");
+            }
+            item.jumlah = newQty;
+            updateCartHeaderBadge();
+            renderCartItems();
+            calculateSummary();
+          } catch (err) {
+            showToast(err.message);
+          }
         }
       });
 
       // 3. Quantity increment (+)
-      article.querySelector(".btn-plus").addEventListener("click", (e) => {
-        const idx = parseInt(e.target.currentTarget.dataset.index, 10);
-        const item = cartItems[idx];
+      article.querySelector(".btn-plus").addEventListener("click", async (e) => {
+        const item = cartItems[index];
+        const newQty = item.jumlah + 1;
         
-        // Restrict to stock limit
-        if (item.jumlah < item.stok) {
-          item.jumlah += 1;
-          saveCartToStorage();
+        try {
+          const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jumlah: newQty })
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || "Gagal memperbarui jumlah.");
+          }
+          item.jumlah = newQty;
           updateCartHeaderBadge();
           renderCartItems();
           calculateSummary();
-        } else {
-          showToast(`Stok terbatas! Hanya tersedia ${item.stok} unit untuk produk ini.`);
+        } catch (err) {
+          showToast(err.message);
         }
       });
 
       // 4. Delete item
-      article.querySelector(".delete-btn").addEventListener("click", (e) => {
-        const idx = parseInt(e.target.currentTarget.dataset.index, 10);
-        const name = cartItems[idx].namaProduk;
-        cartItems.splice(idx, 1);
-        saveCartToStorage();
-        updateCartHeaderBadge();
-        renderCartItems();
-        calculateSummary();
-        showToast(`"${name}" dihapus dari keranjang.`);
+      article.querySelector(".delete-btn").addEventListener("click", async (e) => {
+        const item = cartItems[index];
+        const name = item.namaProduk;
+        try {
+          const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+            method: "DELETE"
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || "Gagal menghapus produk.");
+          }
+          cartItems.splice(index, 1);
+          updateCartHeaderBadge();
+          renderCartItems();
+          calculateSummary();
+          showToast(`"${name}" dihapus dari keranjang.`);
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
       cartItemsContainer.appendChild(article);
@@ -280,9 +338,9 @@ document.addEventListener("DOMContentLoaded", () => {
     selectAllCheckbox.checked = allChecked;
   }
 
-  // Save cart back to localStorage
+  // Dummy function for backward compatibility
   function saveCartToStorage() {
-    localStorage.setItem("cartItems", JSON.stringify(cartItems));
+    saveCheckedState();
   }
 
   // Calculate order totals and update summary panel
@@ -308,7 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
   selectAllCheckbox.addEventListener("change", (e) => {
     const isChecked = e.target.checked;
     cartItems.forEach(item => item.checked = isChecked);
-    saveCartToStorage();
+    saveCheckedState();
     renderCartItems();
     calculateSummary();
   });
@@ -360,9 +418,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       showToast("Checkout berhasil! Mengalihkan ke halaman Pesanan Saya...", "success");
 
-      // Filter out purchased items from local storage cart
+      // Delete checked items from database cart
+      await Promise.all(checkedItems.map(item =>
+        fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+          method: "DELETE"
+        })
+      ));
+
+      // Filter out purchased items from client-side array
       cartItems = cartItems.filter(item => !item.checked);
-      saveCartToStorage();
+      saveCheckedState();
       updateCartHeaderBadge();
 
       // Clear search options / cart variables and redirect
