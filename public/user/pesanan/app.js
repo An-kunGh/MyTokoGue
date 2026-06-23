@@ -127,6 +127,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadOrders() {
     try {
+      // Clear previous cards and empty states, show loader
+      ordersContainer.querySelectorAll(".order-card, .empty-state").forEach(el => el.remove());
+      if (loadingState) loadingState.style.display = "flex";
+
       const response = await fetch(`/api/pesanan/${user.idUser}`);
       if (!response.ok) {
         throw new Error("Gagal mengambil data pesanan.");
@@ -156,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const procStatus = order.statusPesanan || "Diproses";
         let procBadgeClass = "badge-processed";
         if (procStatus === "Dikirim") procBadgeClass = "badge-sent";
-        if (procStatus === "Selesai") procBadgeClass = "badge-completed";
+        if (procStatus === "Sampai" || procStatus === "Selesai") procBadgeClass = "badge-completed";
 
         // Calculate Subtotal
         const subtotal = order.detailPesanan.reduce((sum, det) => sum + (Number(det.hargaPerProduk) * det.jumlah), 0);
@@ -247,6 +251,34 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       localStorage.removeItem("user");
       window.location.href = "/";
+    });
+  }
+
+  // 7. Handle Time Simulation (Skip 1 Day)
+  const simulateTimeBtn = document.getElementById("btn-simulate-time");
+  if (simulateTimeBtn) {
+    simulateTimeBtn.addEventListener("click", async () => {
+      simulateTimeBtn.disabled = true;
+      simulateTimeBtn.textContent = "⏳ Memproses...";
+
+      try {
+        const response = await fetch(`/api/pesanan/simulate-skip-day/${user.idUser}`, {
+          method: "POST"
+        });
+
+        if (!response.ok) {
+          throw new Error("Gagal mempercepat waktu.");
+        }
+
+        // Reload orders
+        await loadOrders();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || "Gagal memproses simulasi waktu.");
+      } finally {
+        simulateTimeBtn.disabled = false;
+        simulateTimeBtn.textContent = "⏳ Skip 1 Hari";
+      }
     });
   }
 

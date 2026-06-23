@@ -687,3 +687,33 @@ body {
     align-items: flex-end;
   }
 }
+
+/* Time Simulation Button */
+.btn-simulate {
+  background-color: var(--medium-teal);
+  color: white;
+  border: 1px solid var(--medium-teal);
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-simulate:hover {
+  background-color: var(--primary-teal);
+  border-color: var(--primary-teal);
+  transform: translateY(-1px);
+}
+
+.btn-simulate:active {
+  transform: translateY(0);
+}
+

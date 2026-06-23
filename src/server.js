@@ -1622,6 +1622,28 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
       return;
     }
 
+    // Automatically transition order status to "Sampai" if current time >= batasWaktuPembayaran
+    const now = new Date();
+    const ordersToUpdate = await prisma.pesanan.findMany({
+      where: {
+        idUser,
+        statusPesanan: { in: ["Diproses", "Dikirim"] },
+        batasWaktuPembayaran: { lte: now }
+      }
+    });
+
+    if (ordersToUpdate.length > 0) {
+      await prisma.pesanan.updateMany({
+        where: {
+          idUser,
+          idPesanan: { in: ordersToUpdate.map(o => o.idPesanan) }
+        },
+        data: {
+          statusPesanan: "Sampai"
+        }
+      });
+    }
+
     const pesanan = await prisma.pesanan.findMany({
       where: { idUser },
       include: {
@@ -1643,7 +1665,7 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
   try {
     const { idUser, idPesanan } = req.params;
 
-    const order = await prisma.pesanan.findUnique({
+    let order = await prisma.pesanan.findUnique({
       where: {
         idUser_idPesanan: { idUser, idPesanan },
       },
@@ -1667,6 +1689,20 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
     if (!order) {
       res.status(404).json({ error: "Pesanan tidak ditemukan" });
       return;
+    }
+
+    // Automatically transition order status to "Sampai" if current time >= batasWaktuPembayaran
+    const now = new Date();
+    if ((order.statusPesanan === "Diproses" || order.statusPesanan === "Dikirim") && order.batasWaktuPembayaran && order.batasWaktuPembayaran <= now) {
+      await prisma.pesanan.update({
+        where: {
+          idUser_idPesanan: { idUser, idPesanan }
+        },
+        data: {
+          statusPesanan: "Sampai"
+        }
+      });
+      order.statusPesanan = "Sampai";
     }
 
     const items = order.detailPesanan.map((item) => ({
@@ -1711,6 +1747,55 @@ app.get("/selesai-pembayaran/:idUser/:idPesanan", (req, res) => {
   res.sendFile(
     path.join(__dirname, "../public/user/selesai-pembayaran/index.html"),
   );
+});
+
+// POST simulate skip day for all orders of a user
+app.post("/api/pesanan/simulate-skip-day/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+
+    const userExists = await prisma.user.findUnique({
+      where: { idUser },
+    });
+    if (!userExists) {
+      res.status(404).json({ error: `User with ID '${idUser}' not found` });
+      return;
+    }
+
+    // Find all orders for this user
+    const orders = await prisma.pesanan.findMany({
+      where: { idUser }
+    });
+
+    console.log(`[DEBUG_SKIP] Found ${orders.length} orders for ${idUser}`);
+
+    // Shift dates backward by 24 hours
+    for (const order of orders) {
+      if (order.tanggalPesanan) {
+        const oldTanggal = order.tanggalPesanan;
+        const newTanggal = new Date(new Date(order.tanggalPesanan).getTime() - 24 * 60 * 60 * 1000);
+        const newBatas = order.batasWaktuPembayaran
+          ? new Date(new Date(order.batasWaktuPembayaran).getTime() - 24 * 60 * 60 * 1000)
+          : null;
+
+        console.log(`[DEBUG_SKIP] Shifting order ${order.idPesanan}: oldTanggal=${oldTanggal}, newTanggal=${newTanggal}`);
+
+        await prisma.pesanan.update({
+          where: {
+            idUser_idPesanan: { idUser, idPesanan: order.idPesanan }
+          },
+          data: {
+            tanggalPesanan: newTanggal,
+            batasWaktuPembayaran: newBatas
+          }
+        });
+      }
+    }
+
+    res.json({ message: "Simulated skip day by 1 day successfully" });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // POST a new order/cart (PESANAN & DETAIL_PESANAN)
@@ -1853,6 +1938,9 @@ app.post("/api/pesanan", async (req, res, next) => {
           userDiskonEligibility[idUser] = userDiskonEligibility[idUser] || qualifiesFromThisOrder;
         }
 
+        const orderDate = tanggalPesanan ? new Date(tanggalPesanan) : new Date();
+        const deliveryDeadline = new Date(orderDate.getTime() + 3 * 24 * 60 * 60 * 1000);
+
         ordersToCreate.push({
           idUser,
           idPesanan: nextIdPesanan,
@@ -1860,9 +1948,8 @@ app.post("/api/pesanan", async (req, res, next) => {
           ongkir: finalOngkir,
           statusPesanan: statusPesanan || "Diproses",
           statusPembayaran: statusPembayaran || "Belum Bayar",
-          tanggalPesanan: tanggalPesanan
-            ? new Date(tanggalPesanan)
-            : new Date(),
+          tanggalPesanan: orderDate,
+          batasWaktuPembayaran: deliveryDeadline,
         });
 
         // Map the details' idPesanan to the generated one
@@ -2016,6 +2103,9 @@ app.post("/api/pesanan", async (req, res, next) => {
 
     console.log(`[DEBUG_ORDER] idUser=${idUser}, promoCode=${promoCode}, qualifiesFromThisOrder=${qualifiesFromThisOrder}, userExists.isDiskon=${userExists.isDiskon}, nextIsDiskon=${nextIsDiskon}`);
 
+    const orderDate = new Date();
+    const deliveryDeadline = new Date(orderDate.getTime() + 3 * 24 * 60 * 60 * 1000);
+
     // Run inside database transaction to ensure atomicity
     await prisma.$transaction([
       // 1. Create the Pesanan record
@@ -2027,7 +2117,8 @@ app.post("/api/pesanan", async (req, res, next) => {
           ongkir: finalOngkir,
           statusPesanan: "Diproses",
           statusPembayaran: "Belum Bayar",
-          tanggalPesanan: new Date(),
+          tanggalPesanan: orderDate,
+          batasWaktuPembayaran: deliveryDeadline,
         },
       }),
       // 2. Create the associated DetailPesanan records
