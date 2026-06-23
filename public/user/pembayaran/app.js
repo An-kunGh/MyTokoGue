@@ -1,6 +1,7 @@
 // public/user/pembayaran/app.js
 
 const defaultOrder = {
+  idUser: "USER001",
   idPesanan: "ORD-20250620-0091",
   statusPembayaran: "Menunggu Bayar",
   totalBayar: 638000,
@@ -62,6 +63,7 @@ function setPaymentStatus(status) {
 
 function updateOrderSummary(order) {
   const orderNumberValue = document.getElementById("orderNumberValue");
+  const orderNumberSubtitle = document.getElementById("orderNumberSubtitle");
   const subtotalValue = document.getElementById("subtotalValue");
   const shippingValue = document.getElementById("shippingValue");
   const discountValue = document.getElementById("discountValue");
@@ -70,6 +72,7 @@ function updateOrderSummary(order) {
   const deadlineValue = document.querySelector(".deadline strong");
 
   if (orderNumberValue) orderNumberValue.textContent = `#${order.idPesanan}`;
+  if (orderNumberSubtitle) orderNumberSubtitle.textContent = `#${order.idPesanan}`;
   if (subtotalValue) subtotalValue.textContent = formatRupiah(order.subtotal);
   if (shippingValue) shippingValue.textContent = order.ongkir === 0 ? "GRATIS" : formatRupiah(order.ongkir);
   if (discountValue) discountValue.textContent = `−${formatRupiah(order.diskon)}`;
@@ -164,19 +167,79 @@ function downloadInvoice(order) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
-
 function initializePage() {
   let orderData = loadOrderFromStorage() || defaultOrder;
   saveOrderToStorage(orderData);
   updateOrderSummary(orderData);
 
+  // Set user badge initials dynamically from active session
+  const savedUser = localStorage.getItem("user");
+  if (savedUser) {
+    try {
+      const userObj = JSON.parse(savedUser);
+      if (userObj && userObj.namaUser) {
+        const names = userObj.namaUser.trim().split(" ");
+        let initials = "";
+        if (names.length > 0) initials += names[0].charAt(0).toUpperCase();
+        if (names.length > 1) initials += names[names.length - 1].charAt(0).toUpperCase();
+        const userBadge = document.querySelector(".user-badge");
+        if (userBadge) {
+          userBadge.textContent = initials || "MT";
+          userBadge.title = userObj.namaUser;
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal membaca user dari localStorage untuk user-badge:", e);
+    }
+  }
+
   const qrText = `QRIS|ORDER:${orderData.idPesanan}|AMOUNT:${orderData.totalBayar}`;
   generateQRCode(qrText);
 
-  const downloadButton = document.getElementById("downloadButton");
-  if (downloadButton) {
-    downloadButton.addEventListener("click", () => {
-      downloadInvoice(orderData);
+  // Upload proof of payment
+  const uploadInput = document.getElementById("uploadProofInput");
+  const uploadButton = document.getElementById("uploadProofButton");
+
+  if (uploadButton && uploadInput) {
+    uploadButton.addEventListener("click", () => {
+      const file = uploadInput.files && uploadInput.files[0];
+      if (!file) {
+        alert("Pilih file gambar (.jpg atau .png) terlebih dahulu.");
+        return;
+      }
+
+      const validTypes = ["image/jpeg", "image/png"];
+      if (!validTypes.includes(file.type)) {
+        alert("Format tidak didukung. Gunakan file .jpg atau .png.");
+        return;
+      }
+
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      if (file.size > maxSize) {
+        alert("Ukuran file terlalu besar. Maksimal 10MB.");
+        return;
+      }
+
+      const reader = new FileReader();
+      uploadButton.disabled = true;
+      uploadButton.textContent = "Mengunggah...";
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        // Simpan bukti pembayaran ke localStorage (untuk halaman selesai)
+        const finishedOrder = { ...orderData, statusPembayaran: "Lunas", proofOfPayment: dataUrl };
+        localStorage.setItem("selesaiPembayaranOrder", JSON.stringify(finishedOrder));
+
+        const orderId = orderData.idPesanan;
+        const userId = orderData.idUser || "USER001";
+        // Redirect to selesai-pembayaran page
+        window.location.href = `/selesai-pembayaran/${encodeURIComponent(userId)}/${encodeURIComponent(orderId)}`;
+      };
+      reader.onerror = function () {
+        alert("Gagal membaca file. Silakan coba lagi.");
+        uploadButton.disabled = false;
+        uploadButton.textContent = "📤 Upload Bukti Pembayaran";
+      };
+      reader.readAsDataURL(file);
     });
   }
 

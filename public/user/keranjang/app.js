@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lower.includes("monitor")) return "🖥️";
     if (lower.includes("headphone") || lower.includes("jbl") || lower.includes("earphone") || lower.includes("headset")) return "🎧";
     if (lower.includes("hp") || lower.includes("handphone") || lower.includes("phone")) return "📱";
-    
+
     if (lower.includes("kaos") || lower.includes("baju") || lower.includes("t-shirt") || lower.includes("cotton")) return "👕";
     if (lower.includes("jaket") || lower.includes("denim") || lower.includes("erigo")) return "🧥";
     if (lower.includes("celana") || lower.includes("chino") || lower.includes("jeans")) return "👖";
@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const savedChecked = localStorage.getItem("cartCheckedMap");
     let checkedMap = {};
     if (savedChecked) {
-      try { checkedMap = JSON.parse(savedChecked); } catch (e) {}
+      try { checkedMap = JSON.parse(savedChecked); } catch (e) { }
     }
     cartItems.forEach(item => {
       const key = `${item.idKategori}_${item.kodeProduk}`;
@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initialize and load items from local storage and update with current db values
+  // Initialize and load items from backend API
   async function loadCart() {
     if (!user) {
       cartItems = [];
@@ -131,44 +131,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const cartKey = "cart_" + user.idUser;
     try {
-      cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-    } catch (e) {
-      cartItems = [];
-    }
-
-    // Refresh products details (prices and stock) from database for accuracy
-    try {
-      const prodRes = await fetch("/api/produk");
-      if (prodRes.ok) {
-        const products = await prodRes.json();
-        const productMap = new Map();
-        products.forEach(p => {
-          productMap.set(`${p.idKategori}_${p.kodeProduk}`, p);
-        });
-
-        cartItems = cartItems.map(item => {
-          const dbProd = productMap.get(`${item.idKategori}_${item.kodeProduk}`);
-          if (dbProd) {
-            return {
-              ...item,
-              namaProduk: dbProd.namaProduk,
-              harga: Number(dbProd.harga),
-              stok: dbProd.stok,
-              kondisi: dbProd.kondisi
-            };
-          }
-          return item;
-        });
-
-        // Filter out items that no longer exist in the database
-        cartItems = cartItems.filter(item => productMap.has(`${item.idKategori}_${item.kodeProduk}`));
-        
-        localStorage.setItem(cartKey, JSON.stringify(cartItems));
+      const res = await fetch(`/api/keranjang/${user.idUser}`);
+      if (res.ok) {
+        cartItems = await res.json();
+      } else {
+        cartItems = [];
       }
     } catch (e) {
-      console.error("Error syncing cart with product catalog:", e);
+      console.error("Error fetching cart items:", e);
+      cartItems = [];
     }
 
     loadCheckedState();
@@ -181,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateCartHeaderBadge() {
     const totalQty = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
     localStorage.setItem("cartCount", totalQty);
-    
+
     // Find or create cart count badge in header
     let headerBadge = cartBtn.querySelector(".cart-badge-count");
     if (!headerBadge) {
@@ -283,45 +255,74 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       // 2. Quantity decrement (-)
-      article.querySelector(".btn-minus").addEventListener("click", (e) => {
+      article.querySelector(".btn-minus").addEventListener("click", async (e) => {
         const item = cartItems[index];
         if (item.jumlah > 1) {
           const newQty = item.jumlah - 1;
-          item.jumlah = newQty;
-          localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-          updateCartHeaderBadge();
-          renderCartItems();
-          calculateSummary();
+          try {
+            const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jumlah: newQty })
+            });
+            if (!res.ok) {
+              const err = await res.json();
+              throw new Error(err.error || "Gagal memperbarui jumlah.");
+            }
+            item.jumlah = newQty;
+            updateCartHeaderBadge();
+            renderCartItems();
+            calculateSummary();
+          } catch (err) {
+            showToast(err.message);
+          }
         }
       });
 
       // 3. Quantity increment (+)
-      article.querySelector(".btn-plus").addEventListener("click", (e) => {
+      article.querySelector(".btn-plus").addEventListener("click", async (e) => {
         const item = cartItems[index];
         const newQty = item.jumlah + 1;
-        
-        if (item.stok < newQty) {
-          showToast(`Stok terbatas! Hanya tersedia ${item.stok} unit.`);
-          return;
-        }
 
-        item.jumlah = newQty;
-        localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-        updateCartHeaderBadge();
-        renderCartItems();
-        calculateSummary();
+        try {
+          const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jumlah: newQty })
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || "Gagal memperbarui jumlah.");
+          }
+          item.jumlah = newQty;
+          updateCartHeaderBadge();
+          renderCartItems();
+          calculateSummary();
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
       // 4. Delete item
-      article.querySelector(".delete-btn").addEventListener("click", (e) => {
+      article.querySelector(".delete-btn").addEventListener("click", async (e) => {
         const item = cartItems[index];
         const name = item.namaProduk;
-        cartItems.splice(index, 1);
-        localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-        updateCartHeaderBadge();
-        renderCartItems();
-        calculateSummary();
-        showToast(`"${name}" dihapus dari keranjang.`);
+        try {
+          const res = await fetch(`/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`, {
+            method: "DELETE"
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || "Gagal menghapus produk.");
+          }
+          cartItems.splice(index, 1);
+          updateCartHeaderBadge();
+          renderCartItems();
+          calculateSummary();
+          showToast(`"${name}" dihapus dari keranjang.`);
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
       cartItemsContainer.appendChild(article);
@@ -370,8 +371,8 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateSummary();
   });
 
-  // Checkout POST handler
-  checkoutBtn.addEventListener("click", async (e) => {
+  // Redirect to checkout page instead of placing order directly
+  checkoutBtn.addEventListener("click", (e) => {
     e.preventDefault();
 
     const checkedItems = cartItems.filter(item => item.checked);
@@ -385,55 +386,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Disable checkout button to prevent double-clicks
-    checkoutBtn.style.pointerEvents = "none";
-    checkoutBtn.textContent = "Memproses...";
+    // Save checked items to localStorage
+    localStorage.setItem("checkoutItems", JSON.stringify(checkedItems));
 
-    // Build payload matching backend requirements
-    const payload = {
-      idUser: user.idUser,
-      ongkir: 15000, // Ongkir default
-      items: checkedItems.map(item => ({
-        idKategori: item.idKategori,
-        kodeProduk: item.kodeProduk,
-        jumlah: item.jumlah
-      }))
-    };
-
-    try {
-      const response = await fetch("/api/pesanan", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Gagal memproses transaksi.");
-      }
-
-      showToast("Checkout berhasil! Mengalihkan ke halaman Pesanan Saya...", "success");
-
-      // Filter out purchased items from client-side array
-      cartItems = cartItems.filter(item => !item.checked);
-      localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-      saveCheckedState();
-      updateCartHeaderBadge();
-
-      // Clear search options / cart variables and redirect
-      setTimeout(() => {
-        window.location.href = "../pesanan/index.html";
-      }, 1500);
-
-    } catch (err) {
-      showToast(err.message);
-      // Re-enable checkout button
-      checkoutBtn.style.pointerEvents = "auto";
-      checkoutBtn.textContent = "Lanjut ke Checkout \u2192";
-    }
+    // Redirect to checkout page
+    window.location.href = "../checkout/index.html";
   });
 
   // Toast Helper
