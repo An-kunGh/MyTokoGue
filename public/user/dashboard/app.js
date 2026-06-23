@@ -288,6 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       // Cart Add Action
+      const btn = article.querySelector(".add-to-cart-btn");
       btn.addEventListener("click", () => {
         if (!user) {
           showToast("Silakan masuk (login) terlebih dahulu untuk menambahkan produk ke keranjang!");

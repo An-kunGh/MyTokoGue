@@ -278,4 +278,57 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = "/user/profile/ganti-nomor/index.html";
     });
   }
+
+  // Update Cart Badge Count from localStorage
+  function initCartBadge() {
+    const cartBtn = document.querySelector(".cart-btn");
+    if (!cartBtn) return;
+    
+    const savedUser = localStorage.getItem("user");
+    if (!savedUser) return;
+    
+    let user;
+    try {
+      user = JSON.parse(savedUser);
+    } catch (e) {
+      return;
+    }
+    
+    const cartKey = "cart_" + user.idUser;
+    let cartItems = [];
+    try {
+      cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
+    } catch (e) {}
+    
+    const totalQty = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
+    localStorage.setItem("cartCount", totalQty);
+    
+    cartBtn.style.position = "relative";
+    let headerBadge = cartBtn.querySelector(".cart-badge-count");
+    if (!headerBadge) {
+      headerBadge = document.createElement("span");
+      headerBadge.className = "cart-badge-count";
+      headerBadge.style.cssText = `
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #EF4444;
+        color: white;
+        border-radius: 50%;
+        font-size: 10px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+      `;
+      cartBtn.appendChild(headerBadge);
+    }
+    headerBadge.textContent = totalQty;
+  }
+
+  initCartBadge();
 });
