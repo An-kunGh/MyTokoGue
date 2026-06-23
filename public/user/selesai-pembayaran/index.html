@@ -1,165 +1,175 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Selesai Pembayaran | MyTokoGue</title>
-    <link rel="stylesheet" href="/user/selesai-pembayaran/style.css" />
-  </head>
-  <body>
-    <div class="page-frame">
-      <header class="topbar">
-        <div class="topbar-brand">
-          <div class="brand-icon"></div>
-          <div class="brand-text">
-            <div class="brand-title">MyTokoGue</div>
-            <div class="brand-subtitle">Belanja Online Terpercaya</div>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <a
-            href="/user/keranjang/index.html"
-            class="cart-btn"
-            aria-label="Keranjang Belanja"
-          >
-            <svg
-              class="cart-icon"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="2"
-              stroke="currentColor"
-              width="20"
-              height="20"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
-              />
-            </svg>
-          </a>
-          <div class="user-avatar">AZ</div>
-        </div>
-      </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selesai Pembayaran | MyTokoGue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/user/selesai-pembayaran/style.css">
+</head>
+<body>
 
-      <section class="stepper">
-        <div class="step done">
-          <div class="step-circle">✓</div>
-          <span>Keranjang</span>
+  <!-- Header Navbar -->
+  <header class="navbar">
+    <a href="/user/dashboard/index.html" class="navbar-left-link">
+      <div class="navbar-left">
+        <div class="logo-emoji">🛒</div>
+        <div class="logo-text-wrapper">
+          <span class="logo-text">MyTokoGue</span>
+          <span class="logo-subtext">Belanja Online Terpercaya</span>
         </div>
-        <div class="step done">
-          <div class="step-circle">✓</div>
-          <span>Checkout</span>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <a href="/user/keranjang/index.html" class="cart-btn" aria-label="Keranjang Belanja">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/>
+        </svg>
+      </a>
+      <div class="profile-badge">
+        <span class="profile-initials">AZ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Steps Tracker -->
+  <section class="progress-bar-section">
+    <div class="progress-container">
+      <div class="progress-step done">
+        <span class="step-number">✓</span>
+        <span class="step-label">Keranjang</span>
+      </div>
+      <div class="progress-line line-done"></div>
+      <div class="progress-step done">
+        <span class="step-number">✓</span>
+        <span class="step-label">Checkout</span>
+      </div>
+      <div class="progress-line line-done"></div>
+      <div class="progress-step done">
+        <span class="step-number">✓</span>
+        <span class="step-label">Pembayaran</span>
+      </div>
+      <div class="progress-line line-done"></div>
+      <div class="progress-step active">
+        <span class="step-number">4</span>
+        <span class="step-label">Selesai</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="selesai-main">
+    <div class="selesai-container">
+
+      <!-- 1. Success Message Card -->
+      <section class="success-card">
+        <div class="success-badge">
+          <span>✓</span>
         </div>
-        <div class="step done">
-          <div class="step-circle">✓</div>
-          <span>Pembayaran</span>
+        <h1>Checkout Berhasil! 🎉</h1>
+        <p>Terima kasih — pesanan Anda sudah dibuat dan akan segera diproses.</p>
+      </section>
+
+      <!-- 2. Order Summary Card -->
+      <section class="selesai-card order-summary-card">
+        <div class="summary-row-item header-row">
+          <div class="label-group">
+            <span class="summary-label">No. Pesanan</span>
+            <strong id="orderNumberValue">#ORD-20250620-0091</strong>
+          </div>
+          <button id="orderIdCopyButton" class="summary-action">📋 Salin Nomor</button>
         </div>
-        <div class="step active">
-          <div class="step-circle">4</div>
-          <span>Selesai</span>
+        
+        <div class="summary-row-item details-row">
+          <div class="details-col">
+            <span class="summary-label">Total Dibayar</span>
+            <strong id="totalPaidValue" class="paid-value">Rp 638.000</strong>
+          </div>
+          <div class="details-col">
+            <span class="summary-label">Metode Pembayaran</span>
+            <strong id="paymentMethod" class="method">🏦 QRIS All Payment</strong>
+            <span id="paymentStatus" class="payment-status">✓ Lunas, 20 Jun 2025 14:18</span>
+          </div>
         </div>
       </section>
 
-      <main class="content">
-        <section class="success-card">
-          <div class="success-badge">
-            <span>✓</span>
+      <!-- 3. Status Tracker Panel -->
+      <section class="status-panel">
+        <div class="status-box box-success">
+          <div class="status-icon">✓</div>
+          <div class="status-text">
+            <strong>Status Pembayaran</strong>
+            <p>14:18 WIB</p>
           </div>
-          <h1>Checkout Berhasil! 🎉</h1>
-          <p>
-            Terima kasih — pesanan Anda sudah dibuat dan akan segera diproses.
-          </p>
-        </section>
+        </div>
+        <div class="status-box box-active">
+          <div class="status-icon">2</div>
+          <div class="status-text">
+            <strong>Diproses</strong>
+            <p>Sedang berjalan</p>
+          </div>
+        </div>
+        <div class="status-box box-muted">
+          <div class="status-icon">3</div>
+          <div class="status-text">
+            <strong>Dikirim</strong>
+          </div>
+        </div>
+        <div class="status-box box-muted">
+          <div class="status-icon">4</div>
+          <div class="status-text">
+            <strong>Selesai</strong>
+          </div>
+        </div>
+      </section>
 
-        <section class="order-summary-card">
-          <div class="summary-row">
-            <div>
-              <span class="summary-label">No. Pesanan</span>
-              <strong id="orderNumberValue">#ORD-20250620-0091</strong>
-            </div>
-            <button id="orderIdCopyButton" class="summary-action">
-              📋 Salin Nomor
-            </button>
+      <!-- 4. Info Cards (Delivery & Notifications) -->
+      <section class="info-cards">
+        <div class="selesai-card info-card">
+          <div class="info-icon-wrapper">🚚</div>
+          <div class="info-details">
+            <p class="info-title">Estimasi Tiba</p>
+            <p id="deliveryEta" class="info-value">22–24 Juni 2025</p>
+            <p id="deliveryAddress" class="info-sub">JNE REG · Jl. Keputih Tegal No. 5, Surabaya</p>
           </div>
-          <div class="summary-row">
-            <div>
-              <span class="summary-label">Total Dibayar</span>
-              <strong id="totalPaidValue">Rp 638.000</strong>
-            </div>
-            <div class="summary-label-small">Metode Pembayaran</div>
-            <strong id="paymentMethod" class="method"
-              >🏦 QRIS All Payment</strong
-            >
-            <span id="paymentStatus" class="payment-status"
-              >✓ Lunas, 20 Jun 2025 14:18</span
-            >
-          </div>
-        </section>
-
-        <section class="status-panel">
-          <div class="status-box">
-            <div class="status-icon status-icon-success">✓</div>
-            <div>
-              <strong>Status Pembayaran</strong>
-              <p>14:18 WIB</p>
-            </div>
-          </div>
-          <div class="status-box">
-            <div class="status-icon status-icon-active">2</div>
-            <div>
-              <strong>Diproses</strong>
-              <p>Sedang berjalan</p>
-            </div>
-          </div>
-          <div class="status-box status-muted">
-            <div class="status-icon">3</div>
-            <div>
-              <strong>Dikirim</strong>
-            </div>
-          </div>
-          <div class="status-box status-muted">
-            <div class="status-icon">4</div>
-            <div>
-              <strong>Selesai</strong>
-            </div>
-          </div>
-        </section>
-
-        <section class="info-cards">
-          <div class="info-card">
-            <span class="info-icon">🚚</span>
-            <p><strong>Estimasi Tiba</strong></p>
-            <p id="deliveryEta">22–24 Juni 2025</p>
-            <p id="deliveryAddress" class="info-sub">
-              JNE REG · Jl. Keputih Tegal No. 5, Surabaya
-            </p>
-          </div>
-          <div class="info-card">
-            <span class="info-icon">📧</span>
-            <p><strong>Notifikasi Terkirim</strong></p>
-            <p id="notificationText">Detail pesanan dikirim ke</p>
+        </div>
+        <div class="selesai-card info-card">
+          <div class="info-icon-wrapper">📧</div>
+          <div class="info-details">
+            <p class="info-title">Notifikasi Terkirim</p>
+            <p id="notificationText" class="info-value">Detail pesanan dikirim ke</p>
             <p id="notificationEmail" class="info-sub">ahmad.zaki@email.com</p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section class="items-card">
-          <div class="items-head">
-            <h2 id="itemsHeader">Produk yang Dibeli (4 item)</h2>
-          </div>
-          <div id="orderItemsList"></div>
-          <div class="actions-row">
-            <button id="orderDetailButton" class="action-primary">
-              📦 Lihat Detail Pesanan
-            </button>
-            <button id="continueShoppingButton" class="action-secondary">
-              🛍️ Lanjut Belanja
-            </button>
-          </div>
-        </section>
-      </main>
+      <!-- 5. Ordered Items List Card -->
+      <section class="selesai-card items-card">
+        <div class="items-head">
+          <h2 id="itemsHeader">Produk yang Dibeli (4 item)</h2>
+        </div>
+        
+        <div id="orderItemsList" class="checkout-items-container">
+          <!-- Dynamically populated from JS -->
+        </div>
+
+        <div class="actions-row">
+          <button id="orderDetailButton" class="action-primary">📦 Lihat Detail Pesanan</button>
+          <button id="continueShoppingButton" class="action-secondary">🛍️ Lanjut Belanja</button>
+        </div>
+      </section>
+
     </div>
-    <script src="/user/selesai-pembayaran/app.js" defer></script>
-  </body>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2025 MyTokoGue · Syarat & Ketentuan · Kebijakan Privasi · Hubungi Kami</p>
+  </footer>
+
+  <script src="/user/selesai-pembayaran/app.js" defer></script>
+</body>
 </html>
+

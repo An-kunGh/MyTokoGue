@@ -1748,6 +1748,7 @@ app.post("/api/pesanan", async (req, res, next) => {
           idUser,
           ongkir,
           diskon,
+          promoCode,
           items,
           statusPesanan,
           statusPembayaran,
@@ -1840,10 +1841,17 @@ app.post("/api/pesanan", async (req, res, next) => {
 
         // Check if user qualifies for diskon (spend >= 300k before discount)
         const totalBeforeDiscount = calculatedTotal + finalOngkir;
-        userDiskonEligibility[idUser] =
-          userDiskonEligibility[idUser] ||
-          false ||
-          totalBeforeDiscount >= 300000;
+        const qualifiesFromThisOrder = totalBeforeDiscount >= 300000;
+
+        if (userDiskonEligibility[idUser] === undefined) {
+          userDiskonEligibility[idUser] = userExists.isDiskon;
+        }
+
+        if (promoCode === "HEMAT001") {
+          userDiskonEligibility[idUser] = qualifiesFromThisOrder;
+        } else {
+          userDiskonEligibility[idUser] = userDiskonEligibility[idUser] || qualifiesFromThisOrder;
+        }
 
         ordersToCreate.push({
           idUser,
@@ -1914,7 +1922,7 @@ app.post("/api/pesanan", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idUser, ongkir, diskon, items } = req.body;
+    const { idUser, ongkir, diskon, promoCode, items } = req.body;
 
     if (!idUser) {
       res.status(400).json({ error: "idUser is required" });
@@ -1999,7 +2007,14 @@ app.post("/api/pesanan", async (req, res, next) => {
 
     // Check if user qualifies for diskon (spend >= 300k before discount)
     const totalBeforeDiscount = calculatedTotal + finalOngkir;
-    const shouldSetDiskon = totalBeforeDiscount >= 300000;
+    const qualifiesFromThisOrder = totalBeforeDiscount >= 300000;
+
+    // Determine the updated isDiskon value based on coupon usage
+    const nextIsDiskon = (promoCode === "HEMAT001")
+      ? qualifiesFromThisOrder
+      : (userExists.isDiskon || qualifiesFromThisOrder);
+
+    console.log(`[DEBUG_ORDER] idUser=${idUser}, promoCode=${promoCode}, qualifiesFromThisOrder=${qualifiesFromThisOrder}, userExists.isDiskon=${userExists.isDiskon}, nextIsDiskon=${nextIsDiskon}`);
 
     // Run inside database transaction to ensure atomicity
     await prisma.$transaction([
@@ -2035,10 +2050,10 @@ app.post("/api/pesanan", async (req, res, next) => {
           },
         }),
       ),
-      // 4. Update user's isDiskon status based on spend eligibility
+      // 4. Update user's isDiskon status based on spend eligibility and coupon usage
       prisma.user.update({
         where: { idUser },
-        data: { isDiskon: shouldSetDiskon },
+        data: { isDiskon: nextIsDiskon },
       }),
     ]);
 

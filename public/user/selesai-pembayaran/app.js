@@ -165,28 +165,20 @@ function displayCouponForOrder(order) {
 
   const couponContainer = document.createElement("section");
   couponContainer.className = "diskon-coupon-card";
-  couponContainer.style.cssText = `
-    background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
-    border-radius: 12px;
-    padding: 24px;
-    margin: 24px 0;
-    color: white;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
-  `;
   couponContainer.innerHTML = `
-    <div style="display: flex; align-items: flex-start; gap: 16px;">
-      <div style="font-size: 40px;">🎁</div>
-      <div style="flex: 1;">
-        <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 700;">Selamat! Anda Mendapat Kupon Diskon</h3>
-        <p style="margin: 0 0 12px 0; font-size: 13px; opacity: 0.95; line-height: 1.4;">Terima kasih telah berbelanja! Karena total pembelian Anda melebihi Rp 300.000, berikut kupon untuk pembelian berikutnya.</p>
-        <div style="background-color: rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 12px; border: 2px dashed rgba(255, 255, 255, 0.5); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-          <div>
-            <p style="margin: 0 0 4px 0; font-size: 11px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px;">Kode Kupon</p>
-            <span style="font-size: 20px; font-weight: 700; letter-spacing: 2px;">HEMAT001</span>
+    <div class="coupon-content">
+      <div class="coupon-emoji">🎁</div>
+      <div class="coupon-details">
+        <h3 class="coupon-title">Selamat! Anda Mendapat Kupon Diskon</h3>
+        <p class="coupon-desc">Terima kasih telah berbelanja! Karena total pembelian Anda melebihi Rp 300.000, berikut kupon untuk pembelian berikutnya.</p>
+        <div class="coupon-box">
+          <div class="coupon-info-left">
+            <p class="coupon-box-label">Kode Kupon</p>
+            <span class="coupon-code">HEMAT001</span>
           </div>
-          <button onclick="copyCouponCode('HEMAT001')" style="background-color: white; color: #0F766E; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.2s;">📋 Salin</button>
+          <button class="coupon-copy-btn" onclick="copyCouponCode('HEMAT001')">📋 Salin</button>
         </div>
-        <p style="margin: 12px 0 0 0; font-size: 12px; opacity: 0.85; line-height: 1.4;">✓ Diskon 10% untuk satu kali checkout berikutnya<br>✓ Berlaku untuk pembelian berikutnya</p>
+        <p class="coupon-footer-notes">✓ Diskon 10% untuk satu kali checkout berikutnya<br>✓ Berlaku untuk pembelian berikutnya</p>
       </div>
     </div>
   `;

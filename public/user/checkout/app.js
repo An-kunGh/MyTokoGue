@@ -476,6 +476,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       idUser: user.idUser,
       ongkir: ongkir,
       diskon: diskon,
+      promoCode: appliedPromo,
       items: checkoutItems.map((item) => ({
         idKategori: item.idKategori,
         kodeProduk: item.kodeProduk,
@@ -498,23 +499,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error(result.error || "Gagal membuat pesanan.");
       }
 
-      // If HEMAT001 promo was used, set isDiskon to false
+      // Update local user isDiskon status in localStorage based on spend and promo used
+      const qualifiesForNextDiskon = (subtotal + ongkir >= 300000);
       if (appliedPromo === "HEMAT001") {
-        try {
-          await fetch(`/api/users/${user.idUser}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ isDiskon: false }),
-          });
-          // Update local user object
-          user.isDiskon = false;
-          localStorage.setItem("user", JSON.stringify(user));
-        } catch (e) {
-          console.error("Gagal mengupdate status diskon user:", e);
-        }
+        user.isDiskon = qualifiesForNextDiskon;
+      } else {
+        user.isDiskon = user.isDiskon || qualifiesForNextDiskon;
       }
+      localStorage.setItem("user", JSON.stringify(user));
 
       showToast(
         "Pesanan berhasil dibuat! Mengalihkan ke Pembayaran...",
