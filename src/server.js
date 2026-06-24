@@ -152,12 +152,11 @@ async function sendOtpPhone(phone, otp) {
   }
 }
 
-// Middleware to parse JSON, bypassing GET/HEAD requests to avoid empty-body parsing errors
 app.use((req, res, next) => {
   if (req.method === "GET" || req.method === "HEAD") {
     return next();
   }
-  express.json()(req, res, next);
+  express.json({ limit: "10mb" })(req, res, next);
 });
 
 // Serve static files from the 'public' directory
@@ -1296,9 +1295,90 @@ app.delete("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
   }
 });
 
+// Helper to automatically transition unpaid expired orders and restore stock
+async function expireUnpaidOrders() {
+  const now = new Date();
+  
+  // Find all unpaid expired orders
+  const expiredOrders = await prisma.pesanan.findMany({
+    where: {
+      statusPembayaran: "Belum Bayar",
+      batasWaktuPembayaran: { lte: now }
+    },
+    include: {
+      detailPesanan: true
+    }
+  });
+
+  if (expiredOrders.length === 0) return;
+
+  // Run transaction to expire orders and restore stock
+  await prisma.$transaction(async (tx) => {
+    // 1. Update status for each expired order using the compound primary key
+    for (const order of expiredOrders) {
+      await tx.pesanan.update({
+        where: {
+          idUser_idPesanan: {
+            idUser: order.idUser,
+            idPesanan: order.idPesanan
+          }
+        },
+        data: {
+          statusPembayaran: "Kadaluarsa",
+          statusPesanan: "Batal"
+        }
+      });
+
+      // 2. Restore stock for each item in this expired order
+      for (const item of order.detailPesanan) {
+        await tx.produk.update({
+          where: {
+            idKategori_kodeProduk: {
+              idKategori: item.idKategori,
+              kodeProduk: item.kodeProduk
+            }
+          },
+          data: {
+            stok: {
+              increment: item.jumlah
+            }
+          }
+        });
+
+        // Query the new stock to determine if it should be marked active
+        const product = await tx.produk.findUnique({
+          where: {
+            idKategori_kodeProduk: {
+              idKategori: item.idKategori,
+              kodeProduk: item.kodeProduk
+            }
+          },
+          select: { stok: true }
+        });
+
+        if (product && product.stok > 0) {
+          await tx.produk.update({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk
+              }
+            },
+            data: {
+              statusStok: "Aktif"
+            }
+          });
+        }
+      }
+    }
+  });
+}
+
 // GET all orders for Admin (PESANAN)
 app.get("/api/admin/pesanan", async (req, res, next) => {
   try {
+    await expireUnpaidOrders();
+
     const pesanan = await prisma.pesanan.findMany({
       include: {
         user: {
@@ -1622,27 +1702,7 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
       return;
     }
 
-    // Automatically transition order status to "Sampai" if current time >= batasWaktuPembayaran
-    const now = new Date();
-    const ordersToUpdate = await prisma.pesanan.findMany({
-      where: {
-        idUser,
-        statusPesanan: { in: ["Diproses", "Dikirim"] },
-        batasWaktuPembayaran: { lte: now }
-      }
-    });
-
-    if (ordersToUpdate.length > 0) {
-      await prisma.pesanan.updateMany({
-        where: {
-          idUser,
-          idPesanan: { in: ordersToUpdate.map(o => o.idPesanan) }
-        },
-        data: {
-          statusPesanan: "Sampai"
-        }
-      });
-    }
+    await expireUnpaidOrders();
 
     const pesanan = await prisma.pesanan.findMany({
       where: { idUser },
@@ -1664,6 +1724,8 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
 app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
   try {
     const { idUser, idPesanan } = req.params;
+
+    await expireUnpaidOrders();
 
     let order = await prisma.pesanan.findUnique({
       where: {
@@ -1691,19 +1753,7 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
       return;
     }
 
-    // Automatically transition order status to "Sampai" if current time >= batasWaktuPembayaran
-    const now = new Date();
-    if ((order.statusPesanan === "Diproses" || order.statusPesanan === "Dikirim") && order.batasWaktuPembayaran && order.batasWaktuPembayaran <= now) {
-      await prisma.pesanan.update({
-        where: {
-          idUser_idPesanan: { idUser, idPesanan }
-        },
-        data: {
-          statusPesanan: "Sampai"
-        }
-      });
-      order.statusPesanan = "Sampai";
-    }
+
 
     const items = order.detailPesanan.map((item) => ({
       icon: "🛒",
@@ -1733,6 +1783,7 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
       statusPembayaran: order.statusPembayaran || "Belum Bayar",
       waktuLunas: formattedTime,
       batasWaktu: "22–24 Juni 2025",
+      batasWaktuPembayaran: order.batasWaktuPembayaran,
       alamatPengiriman: order.user?.alamatPengiriman || "",
       emailCustomer: order.user?.email || "",
       items,
@@ -1747,6 +1798,78 @@ app.get("/selesai-pembayaran/:idUser/:idPesanan", (req, res) => {
   res.sendFile(
     path.join(__dirname, "../public/user/selesai-pembayaran/index.html"),
   );
+});
+
+// POST upload bukti pembayaran (Base64)
+app.post("/api/pesanan/:idUser/:idPesanan/upload-bukti", async (req, res, next) => {
+  try {
+    const { idUser, idPesanan } = req.params;
+    const { buktiPembayaran } = req.body;
+
+    if (!buktiPembayaran) {
+      res.status(400).json({ error: "Bukti pembayaran (base64 string) diperlukan" });
+      return;
+    }
+
+    const orderExists = await prisma.pesanan.findUnique({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan },
+      },
+    });
+
+    if (!orderExists) {
+      res.status(404).json({ error: "Pesanan tidak ditemukan" });
+      return;
+    }
+
+    // Match base64 pattern
+    const matches = buktiPembayaran.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    if (!matches || matches.length !== 3) {
+      res.status(400).json({ error: "Format file tidak valid. Pastikan formatnya base64 image data URL." });
+      return;
+    }
+
+    const mimeType = matches[1];
+    const base64Data = matches[2];
+    const buffer = Buffer.from(base64Data, "base64");
+
+    // Determine extension
+    let ext = "png";
+    if (mimeType === "image/jpeg" || mimeType === "image/jpg") ext = "jpg";
+    else if (mimeType === "image/gif") ext = "gif";
+    else if (mimeType === "image/webp") ext = "webp";
+
+    const fs = require("fs");
+    const fileName = `bukti_${idUser}_${idPesanan}.${ext}`;
+    const uploadDir = path.join(__dirname, "../public/uploads/bukti-pembayaran");
+
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+
+    const filePath = path.join(uploadDir, fileName);
+    fs.writeFileSync(filePath, buffer);
+
+    const relativeUrl = `/uploads/bukti-pembayaran/${fileName}`;
+
+    // Update database
+    await prisma.pesanan.update({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan },
+      },
+      data: {
+        statusPembayaran: "Lunas",
+        buktiPembayaran: relativeUrl,
+      },
+    });
+
+    res.json({
+      message: "Bukti pembayaran berhasil diunggah",
+      buktiPembayaran: relativeUrl,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // POST simulate skip day for all orders of a user
@@ -1939,7 +2062,7 @@ app.post("/api/pesanan", async (req, res, next) => {
         }
 
         const orderDate = tanggalPesanan ? new Date(tanggalPesanan) : new Date();
-        const deliveryDeadline = new Date(orderDate.getTime() + 3 * 24 * 60 * 60 * 1000);
+        const deliveryDeadline = new Date(orderDate.getTime() + 1 * 24 * 60 * 60 * 1000);
 
         ordersToCreate.push({
           idUser,
@@ -2104,7 +2227,7 @@ app.post("/api/pesanan", async (req, res, next) => {
     console.log(`[DEBUG_ORDER] idUser=${idUser}, promoCode=${promoCode}, qualifiesFromThisOrder=${qualifiesFromThisOrder}, userExists.isDiskon=${userExists.isDiskon}, nextIsDiskon=${nextIsDiskon}`);
 
     const orderDate = new Date();
-    const deliveryDeadline = new Date(orderDate.getTime() + 3 * 24 * 60 * 60 * 1000);
+    const deliveryDeadline = new Date(orderDate.getTime() + 1 * 24 * 60 * 60 * 1000);
 
     // Run inside database transaction to ensure atomicity
     await prisma.$transaction([

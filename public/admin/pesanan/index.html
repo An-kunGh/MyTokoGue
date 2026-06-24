@@ -226,6 +226,17 @@
           </table>
         </div>
 
+        <!-- Bukti Pembayaran -->
+        <div id="bukti-pembayaran-section" style="margin-top: 20px; display: none;">
+          <h4 class="items-list-title">📸 Bukti Pembayaran</h4>
+          <div class="bukti-pembayaran-container" style="border: 1px solid var(--border-gray); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; align-items: center; background-color: #F8FAFC; margin-bottom: 20px;">
+            <a id="bukti-pembayaran-link" href="#" target="_blank" title="Klik untuk memperbesar gambar">
+              <img id="bukti-pembayaran-img" src="" alt="Bukti Pembayaran" style="max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 4px; border: 1px solid #E2E8F0; box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.2s;">
+            </a>
+            <span style="font-size: 11px; color: var(--text-gray-light); margin-top: 8px;">Klik gambar untuk memperbesar di tab baru</span>
+          </div>
+        </div>
+
         <!-- Form Status and Payment Update -->
         <form id="edit-order-form">
           <input type="hidden" id="edit-order-id-user">
@@ -541,6 +552,23 @@
       document.getElementById("edit-order-id-pesanan").value = order.idPesanan;
       document.getElementById("edit-order-status").value = order.statusPesanan;
       document.getElementById("edit-order-payment").value = order.statusPembayaran;
+
+      // Bukti Pembayaran Logic
+      const buktiSection = document.getElementById("bukti-pembayaran-section");
+      const buktiImg = document.getElementById("bukti-pembayaran-img");
+      const buktiLink = document.getElementById("bukti-pembayaran-link");
+
+      if (buktiSection && buktiImg && buktiLink) {
+        if (order.buktiPembayaran) {
+          buktiImg.src = order.buktiPembayaran;
+          buktiLink.href = order.buktiPembayaran;
+          buktiSection.style.display = "block";
+        } else {
+          buktiImg.src = "";
+          buktiLink.href = "#";
+          buktiSection.style.display = "none";
+        }
+      }
 
       openModal("detail-modal-overlay");
     }

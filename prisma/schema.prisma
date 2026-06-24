@@ -55,6 +55,7 @@ model Pesanan {
   statusPembayaran     String?         @map("STATUS_PEMBAYARAN") @db.VarChar(20)
   batasWaktuPembayaran DateTime?       @map("BATAS_WAKTU_PEMBAYARAN")
   tanggalPesanan       DateTime?       @map("TANGGAL_PESANAN")
+  buktiPembayaran      String?         @map("BUKTI_PEMBAYARAN") @db.VarChar(255)
   detailPesanan        DetailPesanan[]
   user                 User            @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
 

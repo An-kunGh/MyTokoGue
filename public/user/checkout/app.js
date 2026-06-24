@@ -527,7 +527,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // Calculate Deadline payment time (e.g. 24 hours later)
       const deadlineDate = new Date(
-        new Date().getTime() + 3 * 24 * 60 * 60 * 1000,
+        new Date().getTime() + 1 * 24 * 60 * 60 * 1000,
       );
       const formattedDeadline = deadlineDate.toLocaleString("id-ID", {
         day: "numeric",
@@ -543,6 +543,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         minute: "2-digit",
       });
 
+      const selectedPaymentEl = document.querySelector('input[name="payment_method"]:checked');
+      const paymentMethodValue = selectedPaymentEl ? selectedPaymentEl.value : 'cod';
+      const isTransfer = paymentMethodValue === 'transfer';
+
       const selesaiPembayaranData = {
         idPesanan: result.data.idPesanan,
         statusPembayaran: "Belum Bayar",
@@ -550,7 +554,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         subtotal: subtotal,
         ongkir: ongkir,
         diskon: diskon,
-        metodePembayaran: "Cash on Delivery (COD)",
+        metodePembayaran: isTransfer ? "Transfer Bank" : "Cash on Delivery (COD)",
         waktuLunas: currentTime,
         batasWaktu: formattedDeadline,
         alamatPengiriman: userProfile?.alamatPengiriman
@@ -572,7 +576,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         })),
       };
 
-      // Save order details to localStorage for selesai-pembayaran/app.js
+      // Save order details to localStorage for selesai-pembayaran/app.js & pembayaran/app.js
       localStorage.setItem(
         "selesaiPembayaranOrder",
         JSON.stringify(selesaiPembayaranData),
@@ -581,9 +585,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       // Remove checkout cache
       localStorage.removeItem("checkoutItems");
 
-      // Redirect to completion page (COD only, skip payment page)
+      // Redirect based on selected payment method
       setTimeout(() => {
-        window.location.href = `../selesai-pembayaran/index.html`;
+        if (isTransfer) {
+          window.location.href = `../pembayaran/index.html`;
+        } else {
+          window.location.href = `../selesai-pembayaran/index.html`;
+        }
       }, 1500);
     } catch (e) {
       showToast(e.message);

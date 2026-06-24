@@ -50,12 +50,21 @@ function formatRupiah(number) {
 function getOrderApiUrl() {
   const pathSegments = window.location.pathname.split("/").filter(Boolean);
   const selesaiIndex = pathSegments.indexOf("selesai-pembayaran");
-  if (selesaiIndex === -1 || pathSegments.length < selesaiIndex + 3) {
-    return null;
+  if (selesaiIndex !== -1 && pathSegments.length >= selesaiIndex + 3) {
+    const idUser = pathSegments[selesaiIndex + 1];
+    const idPesanan = pathSegments[selesaiIndex + 2];
+    return `/api/pesanan/${encodeURIComponent(idUser)}/${encodeURIComponent(idPesanan)}`;
   }
-  const idUser = pathSegments[selesaiIndex + 1];
-  const idPesanan = pathSegments[selesaiIndex + 2];
-  return `/api/pesanan/${encodeURIComponent(idUser)}/${encodeURIComponent(idPesanan)}`;
+  
+  // Fallback to URL search parameters (?idUser=...&idPesanan=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const idUserParam = urlParams.get("idUser");
+  const idPesananParam = urlParams.get("idPesanan");
+  if (idUserParam && idPesananParam) {
+    return `/api/pesanan/${encodeURIComponent(idUserParam)}/${encodeURIComponent(idPesananParam)}`;
+  }
+  
+  return null;
 }
 
 async function fetchOrderData() {

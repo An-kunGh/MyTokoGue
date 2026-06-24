@@ -376,6 +376,11 @@ body {
   color: #991B1B;
 }
 
+.badge-expired {
+  background-color: #E5E7EB;
+  color: #374151;
+}
+
 /* Order Process Statuses */
 .badge-processed {
   background-color: #FEF3C7;

@@ -155,7 +155,17 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // Badges mapping
         const payStatus = order.statusPembayaran || "Belum Bayar";
-        const payBadgeClass = payStatus === "Lunas" ? "badge-paid" : "badge-unpaid";
+        
+        // Check if order is expired (Kadaluarsa or Belum Bayar and past batasWaktuPembayaran)
+        const isExpired = payStatus === "Kadaluarsa" || (payStatus === "Belum Bayar" && order.batasWaktuPembayaran && new Date(order.batasWaktuPembayaran) <= new Date());
+
+        let payBadgeClass = payStatus === "Lunas" ? "badge-paid" : "badge-unpaid";
+        let displayPayStatus = payStatus;
+
+        if (isExpired) {
+          payBadgeClass = "badge-expired";
+          displayPayStatus = "Kadaluarsa";
+        }
         
         const procStatus = order.statusPesanan || "Diproses";
         let procBadgeClass = "badge-processed";
@@ -198,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div class="order-status-badges">
               <span class="badge ${procBadgeClass}">${procStatus}</span>
-              <span class="badge ${payBadgeClass}">${payStatus}</span>
+              <span class="badge ${payBadgeClass}">${displayPayStatus}</span>
             </div>
           </div>
           <div class="order-items-list">
@@ -215,6 +225,31 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
         `;
+
+        // Card click logic based on status
+        if (isExpired) {
+          card.style.opacity = "0.6";
+          card.style.cursor = "not-allowed";
+          card.title = "Pembayaran untuk pesanan ini telah kadaluarsa.";
+        } else {
+          card.style.cursor = "pointer";
+          card.style.transition = "transform 0.2s ease, box-shadow 0.2s ease";
+          card.addEventListener("mouseenter", () => {
+            card.style.transform = "translateY(-2px)";
+            card.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)";
+          });
+          card.addEventListener("mouseleave", () => {
+            card.style.transform = "translateY(0)";
+            card.style.boxShadow = "";
+          });
+          card.addEventListener("click", () => {
+            if (payStatus === "Lunas") {
+              window.location.href = `../selesai-pembayaran/index.html?idUser=${order.idUser}&idPesanan=${order.idPesanan}`;
+            } else {
+              window.location.href = `../pembayaran/index.html?idPesanan=${order.idPesanan}`;
+            }
+          });
+        }
 
         ordersContainer.appendChild(card);
       });
