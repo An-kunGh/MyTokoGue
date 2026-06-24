@@ -159,7 +159,13 @@ document.addEventListener("DOMContentLoaded", () => {
         // Check if order is expired (Kadaluarsa or Belum Bayar and past batasWaktuPembayaran)
         const isExpired = payStatus === "Kadaluarsa" || (payStatus === "Belum Bayar" && order.batasWaktuPembayaran && new Date(order.batasWaktuPembayaran) <= new Date());
 
-        let payBadgeClass = payStatus === "Lunas" ? "badge-paid" : "badge-unpaid";
+        let payBadgeClass = "badge-unpaid";
+        if (payStatus === "Lunas") {
+          payBadgeClass = "badge-paid";
+        } else if (payStatus === "Checking") {
+          payBadgeClass = "badge-checking";
+        }
+        
         let displayPayStatus = payStatus;
 
         if (isExpired) {
@@ -231,6 +237,10 @@ document.addEventListener("DOMContentLoaded", () => {
           card.style.opacity = "0.6";
           card.style.cursor = "not-allowed";
           card.title = "Pembayaran untuk pesanan ini telah kadaluarsa.";
+        } else if (payStatus === "Checking") {
+          card.style.opacity = "0.85";
+          card.style.cursor = "not-allowed";
+          card.title = "Pembayaran sedang diverifikasi oleh admin.";
         } else {
           card.style.cursor = "pointer";
           card.style.transition = "transform 0.2s ease, box-shadow 0.2s ease";

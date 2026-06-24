@@ -126,6 +126,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  // Check if order is already checking
+  if (orderData.statusPembayaran === "Checking") {
+    alert("Pembayaran pesanan ini sedang diverifikasi oleh admin.");
+    window.location.href = "../pesanan/index.html";
+    return;
+  }
+
   // Check if order is already paid
   if (orderData.statusPembayaran === "Lunas") {
     alert("Pesanan ini sudah lunas.");
@@ -423,7 +430,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         minute: "2-digit",
       });
 
-      orderData.statusPembayaran = "Lunas";
+      orderData.statusPembayaran = "Checking";
       orderData.waktuLunas = currentTimeStr;
       orderData.buktiPembayaran = result.buktiPembayaran;
 
@@ -434,7 +441,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       btnSubmit.textContent = "✓ Bukti Terkirim!";
 
       setTimeout(() => {
-        window.location.href = "../selesai-pembayaran/index.html";
+        alert("Bukti pembayaran berhasil dikirim. Silakan tunggu verifikasi admin.");
+        window.location.href = "../pesanan/index.html";
       }, 1200);
     } catch (error) {
       console.error(error);

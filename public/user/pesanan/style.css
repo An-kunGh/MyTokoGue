@@ -376,6 +376,11 @@ body {
   color: #991B1B;
 }
 
+.badge-checking {
+  background-color: #FEF3C7;
+  color: #D97706;
+}
+
 .badge-expired {
   background-color: #E5E7EB;
   color: #374151;

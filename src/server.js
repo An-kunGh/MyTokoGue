@@ -1858,7 +1858,7 @@ app.post("/api/pesanan/:idUser/:idPesanan/upload-bukti", async (req, res, next) 
         idUser_idPesanan: { idUser, idPesanan },
       },
       data: {
-        statusPembayaran: "Lunas",
+        statusPembayaran: "Checking",
         buktiPembayaran: relativeUrl,
       },
     });

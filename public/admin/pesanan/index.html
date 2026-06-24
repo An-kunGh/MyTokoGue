@@ -255,6 +255,7 @@
               <label class="form-label" for="edit-order-payment">Status Pembayaran</label>
               <select id="edit-order-payment" class="form-input">
                 <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Checking">Checking</option>
                 <option value="Lunas">Lunas</option>
               </select>
             </div>
@@ -467,7 +468,10 @@
         else if (order.statusPesanan === "Dikirim") badgeClass = "badge-shipping";
         else if (order.statusPesanan === "Selesai") badgeClass = "badge-completed";
 
-        let paymentClass = order.statusPembayaran === "Belum Bayar" ? "text-unpaid" : "";
+        let payBadgeClass = "badge-pay-unpaid";
+        if (order.statusPembayaran === "Checking") payBadgeClass = "badge-pay-checking";
+        else if (order.statusPembayaran === "Lunas") payBadgeClass = "badge-pay-paid";
+        else if (order.statusPembayaran === "Kadaluarsa") payBadgeClass = "badge-pay-expired";
 
         tr.innerHTML = `
           <td class="order-id">${order.idPesanan}</td>
@@ -475,7 +479,7 @@
           <td class="price-val">${formattedTotal}</td>
           <td class="shipping-val">${formattedOngkir}</td>
           <td><span class="badge ${badgeClass}">${order.statusPesanan}</span></td>
-          <td class="payment-status ${paymentClass}">${order.statusPembayaran}</td>
+          <td><span class="badge ${payBadgeClass}">${order.statusPembayaran}</span></td>
           <td class="date-val">${formattedDate}</td>
           <td class="action-buttons">
             <button type="button" class="btn-action btn-view" title="Detail" onclick="viewOrderDetails('${order.idUser}', '${order.idPesanan}')">👁</button>
