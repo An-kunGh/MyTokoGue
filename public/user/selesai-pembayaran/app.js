@@ -47,6 +47,32 @@ function formatRupiah(number) {
   }).format(number);
 }
 
+function formatAddress(alamatPengiriman) {
+  if (!alamatPengiriman) return "";
+
+  try {
+    // Try to parse if it's a JSON string
+    const address =
+      typeof alamatPengiriman === "string"
+        ? JSON.parse(alamatPengiriman)
+        : alamatPengiriman;
+
+    // Format: Jl. XX, Kec. XX, Kota, Provinsi, Kode Pos
+    const parts = [
+      address.fullAddress,
+      address.district ? `Kec. ${address.district}` : "",
+      address.city,
+      address.province,
+      address.postalCode,
+    ].filter(Boolean);
+
+    return parts.join(", ");
+  } catch (e) {
+    // If not JSON, return as-is
+    return alamatPengiriman;
+  }
+}
+
 function getOrderApiUrl() {
   const pathSegments = window.location.pathname.split("/").filter(Boolean);
   const selesaiIndex = pathSegments.indexOf("selesai-pembayaran");
@@ -55,7 +81,7 @@ function getOrderApiUrl() {
     const idPesanan = pathSegments[selesaiIndex + 2];
     return `/api/pesanan/${encodeURIComponent(idUser)}/${encodeURIComponent(idPesanan)}`;
   }
-  
+
   // Fallback to URL search parameters (?idUser=...&idPesanan=...)
   const urlParams = new URLSearchParams(window.location.search);
   const idUserParam = urlParams.get("idUser");
@@ -63,7 +89,7 @@ function getOrderApiUrl() {
   if (idUserParam && idPesananParam) {
     return `/api/pesanan/${encodeURIComponent(idUserParam)}/${encodeURIComponent(idPesananParam)}`;
   }
-  
+
   return null;
 }
 
@@ -120,7 +146,7 @@ function updatePage(order) {
     deliveryEta.textContent = order.batasWaktu || "22–24 Juni 2025";
   }
   if (deliveryAddress) {
-    deliveryAddress.textContent = order.alamatPengiriman || "";
+    deliveryAddress.textContent = formatAddress(order.alamatPengiriman) || "";
   }
   if (notificationText) {
     notificationText.textContent = "Detail pesanan dikirim ke";
