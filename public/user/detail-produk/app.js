@@ -173,7 +173,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const qtyPlus = document.getElementById("qty-plus");
   const qtyVal = document.getElementById("qty-val");
   const cartBtnAction = document.querySelector(".btn-secondary-action");
-  const buyBtnAction = document.querySelector(".btn-primary-action");
 
   let productObj = null;
   let maxStock = 42;
@@ -369,43 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 8. Buy Now Action (Direct Checkout)
-  if (buyBtnAction) {
-    buyBtnAction.addEventListener("click", () => {
-      if (!productObj) return;
-      if (maxStock <= 0) {
-        alert("Maaf, produk ini sedang habis!");
-        return;
-      }
-      if (!user) {
-        alert("Silakan masuk (login) terlebih dahulu untuk membeli produk!");
-        return;
-      }
 
-      const currentQty = parseInt(qtyVal.textContent, 10) || 1;
-      
-      // Save directly to checkout session as checkout items
-      try {
-        const checkoutKey = "checkout_items_" + user.idUser;
-        const checkoutData = [{
-          idKategori: productObj.idKategori,
-          kodeProduk: productObj.kodeProduk,
-          jumlah: currentQty,
-          hargaPerProduk: Number(productObj.harga),
-          produk: {
-            namaProduk: productObj.namaProduk,
-            harga: Number(productObj.harga)
-          }
-        }];
-        
-        localStorage.setItem(checkoutKey, JSON.stringify(checkoutData));
-        window.location.href = "../checkout/index.html";
-      } catch (err) {
-        console.error(err);
-        alert("Gagal memproses pembelian.");
-      }
-    });
-  }
 
   // Initialize page load
   fetchProductDetails();

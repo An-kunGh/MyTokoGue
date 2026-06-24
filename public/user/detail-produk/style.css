@@ -541,7 +541,7 @@ body {
 /* Purchase Actions Buttons */
 .actions-wrapper {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-top: 24px;
 }
@@ -569,29 +569,7 @@ body {
   transform: translateY(-1px);
 }
 
-.btn-primary-action {
-  background-color: var(--medium-teal);
-  color: white;
-  border: 2px solid var(--medium-teal);
-  border-radius: 6px;
-  font-family: var(--font-main);
-  font-size: 13px;
-  font-weight: 700;
-  height: 44px;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  transition: var(--transition-smooth);
-  box-shadow: var(--shadow-sm);
-}
 
-.btn-primary-action:hover {
-  background-color: var(--primary-teal);
-  border-color: var(--primary-teal);
-  transform: translateY(-1px);
-}
 
 .btn-icon {
   font-size: 14px;
