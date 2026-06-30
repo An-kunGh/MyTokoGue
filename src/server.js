@@ -5,6 +5,8 @@ const bcrypt = require("bcryptjs");
 const path = require("path");
 const nodemailer = require("nodemailer");
 const crypto = require("crypto");
+const fs = require("fs");
+const multer = require("multer");
 
 const app = express();
 const prisma = new PrismaClient();
@@ -161,6 +163,40 @@ app.use((req, res, next) => {
 
 // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, "../public")));
+
+// ─── Upload Foto Produk ───────────────────────────────────────────────────────
+const produkUploadDir = path.join(__dirname, "../public/assets/produk");
+if (!fs.existsSync(produkUploadDir)) fs.mkdirSync(produkUploadDir, { recursive: true });
+
+const produkStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, produkUploadDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const unique = `produk_${Date.now()}${ext}`;
+    cb(null, unique);
+  },
+});
+
+const produkUpload = multer({
+  storage: produkStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // max 5MB
+  fileFilter: (req, file, cb) => {
+    if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Hanya file gambar (jpg, png, webp, gif) yang diizinkan"));
+    }
+  },
+});
+
+// POST /api/upload/produk — upload foto produk, return URL
+app.post("/api/upload/produk", produkUpload.single("foto"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "Tidak ada file yang diunggah" });
+  }
+  const url = `/assets/produk/${req.file.filename}`;
+  res.json({ url });
+});
 
 // Helper function to generate auto-increment String IDs (e.g., P0001, P0002)
 function generateNextId(lastId, prefix = "P", length = 4) {
@@ -1037,6 +1073,7 @@ app.post("/api/produk", async (req, res, next) => {
       statusStok,
       kondisi,
       deskripsi,
+      urlGambar,
     } = req.body;
 
     if (!idKategori) {
@@ -1075,6 +1112,7 @@ app.post("/api/produk", async (req, res, next) => {
         statusStok: finalStatus,
         kondisi: kondisi || null,
         deskripsi: deskripsi || null,
+        urlGambar: urlGambar || null,
       },
     });
 
@@ -1166,6 +1204,7 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
       statusStok,
       kondisi,
       deskripsi,
+      urlGambar,
     } = req.body;
 
     // Check if product exists
@@ -1234,6 +1273,7 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
             statusStok: finalStatus,
             kondisi: kondisi !== undefined ? kondisi : existing.kondisi,
             deskripsi: deskripsi !== undefined ? deskripsi : existing.deskripsi,
+            urlGambar: urlGambar !== undefined ? urlGambar : existing.urlGambar,
           },
         });
       });
@@ -1250,6 +1290,7 @@ app.put("/api/produk/:idKategori/:kodeProduk", async (req, res, next) => {
           statusStok: finalStatus,
           kondisi: kondisi !== undefined ? kondisi : undefined,
           deskripsi: deskripsi !== undefined ? deskripsi : undefined,
+          urlGambar: urlGambar !== undefined ? urlGambar : undefined,
         },
       });
     }
@@ -2404,6 +2445,7 @@ app.get("/api/keranjang/:idUser", async (req, res, next) => {
       stok: d.produk?.stok || 0,
       kondisi: d.produk?.kondisi || "",
       namaKategori: d.produk?.kategori?.namaKategori || "",
+      urlGambar: d.produk?.urlGambar || null,
     }));
 
     res.json({ idKeranjang: keranjang.idKeranjang, items });

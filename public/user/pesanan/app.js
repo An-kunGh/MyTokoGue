@@ -191,8 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
           itemsHtml += `
             <div class="order-item-row">
               <div class="order-item-details">
-                <div class="item-emoji-box" style="background-color: ${bgColor};">
-                  <span>${emoji}</span>
+                <div class="item-emoji-box" style="background-color: ${det.produk?.urlGambar ? '#fff' : bgColor}; overflow: hidden;">
+                  ${det.produk?.urlGambar
+                    ? `<img src="${det.produk.urlGambar}" alt="${prodName}" style="width:100%;height:100%;object-fit:cover;">`
+                    : `<span>${emoji}</span>`
+                  }
                 </div>
                 <div class="item-text-info">
                   <h4 class="item-title">${prodName}</h4>

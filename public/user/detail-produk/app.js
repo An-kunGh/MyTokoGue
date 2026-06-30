@@ -207,24 +207,56 @@ document.addEventListener("DOMContentLoaded", () => {
       breadcrumbProd.href = `index.html?idKategori=${prod.idKategori}&kodeProduk=${prod.kodeProduk}`;
     }
 
-    // Emoji gallery
+    // Tampilkan foto atau emoji di slot utama
     if (mainEmoji) {
-      mainEmoji.textContent = emoji;
-      mainEmoji.style.color = "#0F766E";
+      if (prod.urlGambar) {
+        // Ganti elemen emoji dengan gambar asli
+        mainEmoji.textContent = "";
+        mainEmoji.style.cssText = `
+          width: 100%; height: 100%;
+          background-image: url('${prod.urlGambar}');
+          background-size: cover;
+          background-position: center;
+          border-radius: inherit;
+          display: block;
+        `;
+      } else {
+        mainEmoji.textContent = emoji;
+        mainEmoji.style.color = "#0F766E";
+      }
     }
 
-    // Set interactive thumbnail emoji list
+    // Thumbnail pertama: foto produk (jika ada), sisanya emoji dekoratif
     const thumbEmojis = [emoji, "📦", "🔌", "📋"];
     thumbnails.forEach((thumb, idx) => {
-      thumb.setAttribute("data-emoji", thumbEmojis[idx]);
-      const span = thumb.querySelector(".thumb-emoji");
-      if (span) {
-        span.textContent = thumbEmojis[idx];
-        // Apply coloring based on emoji type
-        if (thumbEmojis[idx] === emoji) span.style.color = "#0F766E";
-        else if (thumbEmojis[idx] === "📦") span.style.color = "#D97706";
-        else if (thumbEmojis[idx] === "🔌") span.style.color = "#DC2626";
-        else if (thumbEmojis[idx] === "📋") span.style.color = "#1D4ED8";
+      if (idx === 0 && prod.urlGambar) {
+        // Thumbnail pertama = foto asli
+        thumb.setAttribute("data-img", prod.urlGambar);
+        thumb.removeAttribute("data-emoji");
+        const span = thumb.querySelector(".thumb-emoji");
+        if (span) {
+          span.textContent = "";
+          span.style.cssText = `
+            width: 100%; height: 100%;
+            background-image: url('${prod.urlGambar}');
+            background-size: cover;
+            background-position: center;
+            display: block;
+            border-radius: 6px;
+          `;
+        }
+      } else {
+        thumb.setAttribute("data-emoji", thumbEmojis[idx]);
+        thumb.removeAttribute("data-img");
+        const span = thumb.querySelector(".thumb-emoji");
+        if (span) {
+          span.textContent = thumbEmojis[idx];
+          span.style.cssText = "";
+          if (thumbEmojis[idx] === emoji) span.style.color = "#0F766E";
+          else if (thumbEmojis[idx] === "📦") span.style.color = "#D97706";
+          else if (thumbEmojis[idx] === "🔌") span.style.color = "#DC2626";
+          else if (thumbEmojis[idx] === "📋") span.style.color = "#1D4ED8";
+        }
       }
     });
 
@@ -280,14 +312,31 @@ document.addEventListener("DOMContentLoaded", () => {
     thumb.addEventListener("click", () => {
       thumbnails.forEach(t => t.classList.remove("active"));
       thumb.classList.add("active");
-      
-      const emoji = thumb.getAttribute("data-emoji");
+
+      const imgUrl = thumb.getAttribute("data-img");
+      const emojiVal = thumb.getAttribute("data-emoji");
+
       if (mainEmoji) {
-        mainEmoji.textContent = emoji;
-        if (emoji === "📦") mainEmoji.style.color = "#D97706";
-        else if (emoji === "🔌") mainEmoji.style.color = "#DC2626";
-        else if (emoji === "📋") mainEmoji.style.color = "#1D4ED8";
-        else mainEmoji.style.color = "#0F766E"; // Default product color
+        if (imgUrl) {
+          // Tampilkan gambar
+          mainEmoji.textContent = "";
+          mainEmoji.style.cssText = `
+            width: 100%; height: 100%;
+            background-image: url('${imgUrl}');
+            background-size: cover;
+            background-position: center;
+            border-radius: inherit;
+            display: block;
+          `;
+        } else {
+          // Tampilkan emoji
+          mainEmoji.style.cssText = "";
+          mainEmoji.textContent = emojiVal;
+          if (emojiVal === "📦") mainEmoji.style.color = "#D97706";
+          else if (emojiVal === "🔌") mainEmoji.style.color = "#DC2626";
+          else if (emojiVal === "📋") mainEmoji.style.color = "#1D4ED8";
+          else mainEmoji.style.color = "#0F766E";
+        }
       }
     });
   });

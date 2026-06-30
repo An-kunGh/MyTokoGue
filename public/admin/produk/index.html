@@ -234,6 +234,47 @@
             <label for="add-prod-desc" class="form-label">Deskripsi</label>
             <textarea id="add-prod-desc" class="form-input" style="height: auto; padding: 8px 12px;" rows="3" placeholder="Masukkan deskripsi produk"></textarea>
           </div>
+          <!-- FOTO PRODUK -->
+          <div class="form-group">
+            <label class="form-label">Foto Produk <span style="color:#9CA3AF;font-weight:400;">(opsional, maks 5MB)</span></label>
+            <div id="foto-upload-area" style="
+              border: 2px dashed #D1D5DB;
+              border-radius: 10px;
+              padding: 20px;
+              text-align: center;
+              cursor: pointer;
+              transition: border-color 0.2s, background 0.2s;
+              background: #F9FAFB;
+              position: relative;
+            " onclick="document.getElementById('add-prod-foto').click()"
+               ondragover="event.preventDefault(); this.style.borderColor='#0D9488';"
+               ondragleave="this.style.borderColor='#D1D5DB';"
+               ondrop="handleFotoDrop(event)">
+              <input type="file" id="add-prod-foto" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" onchange="previewFoto(this)">
+              <div id="foto-placeholder">
+                <div style="font-size:32px;margin-bottom:8px;">🖼️</div>
+                <p style="margin:0;font-size:13px;color:#6B7280;">Klik atau drag & drop foto di sini</p>
+                <p style="margin:4px 0 0;font-size:11px;color:#9CA3AF;">JPG, PNG, WEBP, GIF — maks 5MB</p>
+              </div>
+              <img id="foto-preview" src="" alt="Preview" style="
+                display:none;
+                max-width:100%;
+                max-height:180px;
+                border-radius:8px;
+                object-fit:contain;
+              ">
+            </div>
+            <button type="button" id="btn-hapus-foto" onclick="hapusFoto()" style="
+              display:none;
+              margin-top:8px;
+              background:none;
+              border:none;
+              color:#EF4444;
+              font-size:12px;
+              cursor:pointer;
+              padding:0;
+            ">✕ Hapus foto</button>
+          </div>
         </div>
         <footer class="modal-footer">
           <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal('add-modal-overlay')">Batal</button>
@@ -272,8 +313,8 @@
       </header>
       <div class="modal-body" style="padding: 24px;">
         <div style="display: flex; gap: 20px; align-items: start; flex-wrap: wrap;">
-          <!-- Left side: Big Emoji -->
-          <div style="width: 120px; height: 120px; background-color: #F0FFFE; border: 1px solid #D1FAF6; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 70px; flex-shrink: 0; user-select: none;">
+          <!-- Left side: Big Emoji / Foto -->
+          <div id="detail-popup-image-container" style="width: 120px; height: 120px; background-color: #F0FFFE; border: 1px solid #D1FAF6; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 70px; flex-shrink: 0; user-select: none; overflow: hidden;">
             <span id="detail-popup-emoji">🎧</span>
           </div>
           <!-- Right side: details list -->
@@ -659,7 +700,15 @@
         const catName = p.kategori ? p.kategori.namaKategori : "Tidak Ada";
         const emoji = getProductEmoji(p.namaProduk, p.idKategori);
         
-        document.getElementById("detail-popup-emoji").textContent = emoji;
+        const container = document.getElementById("detail-popup-image-container");
+        if (p.urlGambar) {
+          container.style.backgroundColor = "#fff";
+          container.innerHTML = `<img src="${p.urlGambar}" alt="${p.namaProduk}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        } else {
+          container.style.backgroundColor = "#F0FFFE";
+          container.innerHTML = `<span id="detail-popup-emoji">${emoji}</span>`;
+        }
+        
         document.getElementById("detail-popup-category").textContent = catName.toUpperCase();
         document.getElementById("detail-popup-name").textContent = p.namaProduk || "-";
         document.getElementById("detail-popup-code").textContent = p.kodeProduk;
@@ -752,44 +801,63 @@
       document.getElementById("add-product-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        const name = document.getElementById("add-prod-name").value.trim();
-        const idCat = document.getElementById("add-prod-cat").value;
-        const price = document.getElementById("add-prod-price").value;
-        const stock = document.getElementById("add-prod-stock").value;
-        const cond = document.getElementById("add-prod-cond").value;
-        const desc = document.getElementById("add-prod-desc").value.trim();
+        const name    = document.getElementById("add-prod-name").value.trim();
+        const idCat   = document.getElementById("add-prod-cat").value;
+        const price   = document.getElementById("add-prod-price").value;
+        const stock   = document.getElementById("add-prod-stock").value;
+        const cond    = document.getElementById("add-prod-cond").value;
+        const desc    = document.getElementById("add-prod-desc").value.trim();
+        const fotoFile = document.getElementById("add-prod-foto").files[0];
+
+        const submitBtn = e.target.querySelector(".btn-modal-submit");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan...";
 
         try {
+          // 1. Upload foto jika ada
+          let urlGambar = null;
+          if (fotoFile) {
+            submitBtn.textContent = "Mengunggah foto...";
+            const fd = new FormData();
+            fd.append("foto", fotoFile);
+            const upRes = await fetch("/api/upload/produk", { method: "POST", body: fd });
+            const upData = await upRes.json();
+            if (!upRes.ok) throw new Error(upData.error || "Gagal mengunggah foto");
+            urlGambar = upData.url;
+            submitBtn.textContent = "Menyimpan...";
+          }
+
+          // 2. Simpan produk
           const res = await fetch("/api/produk", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               idKategori: idCat,
               namaProduk: name,
               harga: price ? Number(price) : null,
               stok: stock ? Number(stock) : 0,
               kondisi: cond,
-              deskripsi: desc || null
+              deskripsi: desc || null,
+              urlGambar: urlGambar,
             })
           });
 
           const data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error || "Gagal menambahkan produk");
-          }
+          if (!res.ok) throw new Error(data.error || "Gagal menambahkan produk");
 
           closeModal("add-modal-overlay");
           showToast(`Produk "${name}" berhasil ditambahkan!`);
           
-          // Clear inputs
+          // Reset form + foto preview
           document.getElementById("add-product-form").reset();
+          hapusFoto();
           
-          // Reload
           await loadData();
         } catch (err) {
           showToast(err.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Simpan";
         }
       });
 
@@ -822,6 +890,51 @@
         }
       });
     });
+
+    // ─── Foto Preview Helpers ─────────────────────────────────────────────────
+    function previewFoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("foto-placeholder").style.display = "none";
+        const preview = document.getElementById("foto-preview");
+        preview.src = e.target.result;
+        preview.style.display = "block";
+        document.getElementById("btn-hapus-foto").style.display = "inline-block";
+        document.getElementById("foto-upload-area").style.borderColor = "#0D9488";
+        document.getElementById("foto-upload-area").style.background = "#F0FDF4";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hapusFoto() {
+      const input = document.getElementById("add-prod-foto");
+      if (input) input.value = "";
+      const preview = document.getElementById("foto-preview");
+      if (preview) { preview.src = ""; preview.style.display = "none"; }
+      const placeholder = document.getElementById("foto-placeholder");
+      if (placeholder) placeholder.style.display = "block";
+      const hapusBtn = document.getElementById("btn-hapus-foto");
+      if (hapusBtn) hapusBtn.style.display = "none";
+      const area = document.getElementById("foto-upload-area");
+      if (area) { area.style.borderColor = "#D1D5DB"; area.style.background = "#F9FAFB"; }
+    }
+
+    function handleFotoDrop(event) {
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith("image/")) {
+        alert("Hanya file gambar yang diperbolehkan.");
+        return;
+      }
+      const input = document.getElementById("add-prod-foto");
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      previewFoto(input);
+      event.currentTarget.style.borderColor = "#D1D5DB";
+    }
   </script>
 </body>
 </html>

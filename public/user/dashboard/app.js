@@ -270,7 +270,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       article.innerHTML = `
         <div class="product-hero-bg" style="background-color: ${bgColor};">
-          <span class="product-emoji">${emoji}</span>
+          ${prod.urlGambar
+            ? `<img src="${prod.urlGambar}" alt="${prod.namaProduk}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`
+            : `<span class="product-emoji">${emoji}</span>`
+          }
         </div>
         <div class="product-info">
           <span class="product-category">${categoryName}</span>

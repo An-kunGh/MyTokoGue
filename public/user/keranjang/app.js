@@ -241,8 +241,11 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         
         <div class="item-product-info">
-          <div class="item-image-wrapper" style="background-color: ${bgColor};">
-            <span class="item-emoji">${emoji}</span>
+          <div class="item-image-wrapper" style="background-color: ${item.urlGambar ? '#fff' : bgColor}; overflow: hidden;">
+            ${item.urlGambar
+              ? `<img src="${item.urlGambar}" alt="${item.namaProduk}" style="width:100%;height:100%;object-fit:cover;">`
+              : `<span class="item-emoji">${emoji}</span>`
+            }
           </div>
           <div class="item-details">
             <h3 class="item-name">${item.namaProduk}</h3>

@@ -24,6 +24,7 @@ model Produk {
   statusStok      String?           @map("STATUS_STOK") @db.VarChar(20)
   kondisi         String?           @map("KONDISI") @db.VarChar(10)
   deskripsi       String?           @map("DESKRIPSI") @db.VarChar(Max)
+  urlGambar       String?           @map("URL_GAMBAR") @db.VarChar(500)
   detailPesanan   DetailPesanan[]
   detailKeranjang DetailKeranjang[]
   kategori        Kategori          @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade)
