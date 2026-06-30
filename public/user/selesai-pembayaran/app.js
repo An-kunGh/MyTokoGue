@@ -180,9 +180,22 @@ function showFallback(order) {
 function displayCouponForOrder(order) {
   if (!order) return;
 
-  const totalBeforeDiscount =
-    (Number(order.subtotal) || 0) + (Number(order.ongkir) || 0);
-  if (totalBeforeDiscount < 300000) return;
+  // Hanya tampilkan jika ada voucherReward dari server
+  const voucher = order.voucherReward;
+  if (!voucher) return;
+
+  const nilaiLabel =
+    voucher.tipeDiskon === "PERSEN"
+      ? `${voucher.nilaiDiskon}%`
+      : formatRupiah(voucher.nilaiDiskon);
+
+  const expiredDate = voucher.tanggalAkhir
+    ? new Date(voucher.tanggalAkhir).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
 
   const couponContainer = document.createElement("section");
   couponContainer.className = "diskon-coupon-card";
@@ -195,11 +208,11 @@ function displayCouponForOrder(order) {
         <div class="coupon-box">
           <div class="coupon-info-left">
             <p class="coupon-box-label">Kode Kupon</p>
-            <span class="coupon-code">HEMAT001</span>
+            <span class="coupon-code">${voucher.kodeVoucher}</span>
           </div>
-          <button class="coupon-copy-btn" onclick="copyCouponCode('HEMAT001')">📋 Salin</button>
+          <button class="coupon-copy-btn" onclick="copyCouponCode('${voucher.kodeVoucher}')">📋 Salin</button>
         </div>
-        <p class="coupon-footer-notes">✓ Diskon 10% untuk satu kali checkout berikutnya<br>✓ Berlaku untuk pembelian berikutnya</p>
+        <p class="coupon-footer-notes">✓ Diskon ${nilaiLabel} untuk satu kali checkout berikutnya${expiredDate ? `<br>✓ Berlaku hingga ${expiredDate}` : ""}</p>
       </div>
     </div>
   `;
@@ -237,8 +250,8 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   const apiData = await fetchOrderData();
   if (apiData) {
-    // Normalize server response into expected shape
     order = apiData;
+    // Normalisasi data dari server
     if (apiData.detailPesanan && Array.isArray(apiData.detailPesanan)) {
       order.subtotal = apiData.detailPesanan.reduce(
         (s, d) => s + (Number(d.hargaPerProduk) || 0) * (d.jumlah || 0),
@@ -251,9 +264,8 @@ window.addEventListener("DOMContentLoaded", async () => {
         harga: Number(d.hargaPerProduk),
       }));
       order.ongkir = apiData.ongkir || 0;
-      order.totalBayar =
-        apiData.totalHarga ||
-        order.subtotal + order.ongkir - (apiData.diskon || 0);
+      order.totalBayar = apiData.totalHarga ||
+        order.subtotal + order.ongkir;
       order.waktuLunas = apiData.tanggalPesanan
         ? new Date(apiData.tanggalPesanan).toLocaleString("id-ID", {
             day: "numeric",
@@ -264,6 +276,7 @@ window.addEventListener("DOMContentLoaded", async () => {
           })
         : order.waktuLunas;
     }
+    // voucherReward sudah ada di apiData langsung (dari server)
   } else {
     const localStored = JSON.parse(
       localStorage.getItem("selesaiPembayaranOrder") || "null",
@@ -276,6 +289,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
 
   showFallback(order);
-  // Display coupon if order subtotal + ongkir >= 300k
+  // Tampilkan kupon reward jika ada (data langsung dari voucherReward API)
   displayCouponForOrder(order);
 });

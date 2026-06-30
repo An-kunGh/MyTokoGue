@@ -16,32 +16,34 @@ model Kategori {
 }
 
 model Produk {
-  idKategori    String          @map("ID_KATEGORI") @db.VarChar(50)
-  kodeProduk    String          @map("KODE_PRODUK") @db.VarChar(20)
-  namaProduk    String?         @map("NAMA_PRODUK") @db.VarChar(100)
-  harga         Decimal?        @map("HARGA") @db.Decimal(10, 2)
-  stok          Int?            @map("STOK")
-  statusStok    String?         @map("STATUS_STOK") @db.VarChar(20)
-  kondisi       String?         @map("KONDISI") @db.VarChar(10)
-  deskripsi     String?         @map("DESKRIPSI") @db.VarChar(Max)
-  detailPesanan DetailPesanan[]
-  kategori      Kategori        @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade)
+  idKategori      String            @map("ID_KATEGORI") @db.VarChar(50)
+  kodeProduk      String            @map("KODE_PRODUK") @db.VarChar(20)
+  namaProduk      String?           @map("NAMA_PRODUK") @db.VarChar(100)
+  harga           Decimal?          @map("HARGA") @db.Decimal(10, 2)
+  stok            Int?              @map("STOK")
+  statusStok      String?           @map("STATUS_STOK") @db.VarChar(20)
+  kondisi         String?           @map("KONDISI") @db.VarChar(10)
+  deskripsi       String?           @map("DESKRIPSI") @db.VarChar(Max)
+  detailPesanan   DetailPesanan[]
+  detailKeranjang DetailKeranjang[]
+  kategori        Kategori          @relation(fields: [idKategori], references: [idKategori], onDelete: Cascade)
 
   @@id([idKategori, kodeProduk])
   @@map("PRODUK")
 }
 
 model User {
-  idUser           String    @id @map("ID_USER") @db.VarChar(50)
-  namaUser         String?   @map("NAMA_USER") @db.VarChar(100)
-  alamatPengiriman String?   @map("ALAMAT_PENGIRIMAN") @db.VarChar(Max)
-  email            String?   @map("EMAIL") @db.VarChar(100)
-  password         String?   @map("PASSWORD") @db.VarChar(255)
-  statusUser       String?   @map("STATUS_USER") @db.VarChar(20)
-  role             String    @default("pelanggan") @map("ROLE") @db.VarChar(20)
-  noTelepon        String?   @map("NO_TELEPON") @db.VarChar(20)
-  isDiskon         Boolean   @default(false) @map("IS_DISKON")
+  idUser           String       @id @map("ID_USER") @db.VarChar(50)
+  namaUser         String?      @map("NAMA_USER") @db.VarChar(100)
+  alamatPengiriman String?      @map("ALAMAT_PENGIRIMAN") @db.VarChar(Max)
+  email            String?      @map("EMAIL") @db.VarChar(100)
+  password         String?      @map("PASSWORD") @db.VarChar(255)
+  statusUser       String?      @map("STATUS_USER") @db.VarChar(20)
+  role             String       @default("pelanggan") @map("ROLE") @db.VarChar(20)
+  noTelepon        String?      @map("NO_TELEPON") @db.VarChar(20)
   pesanan          Pesanan[]
+  keranjang        Keranjang?
+  userDiskon       UserDiskon[] // Relasi baru: daftar kupon yang dimiliki user
 
   @@map("USERS")
 }
@@ -56,8 +58,10 @@ model Pesanan {
   batasWaktuPembayaran DateTime?       @map("BATAS_WAKTU_PEMBAYARAN")
   tanggalPesanan       DateTime?       @map("TANGGAL_PESANAN")
   buktiPembayaran      String?         @map("BUKTI_PEMBAYARAN") @db.VarChar(255)
+  idDiskon             String?         @map("ID_DISKON") @db.VarChar(50)
   detailPesanan        DetailPesanan[]
   user                 User            @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  diskon               Diskon?         @relation(fields: [idDiskon], references: [idDiskon], onUpdate: NoAction, onDelete: SetNull)
 
   @@id([idUser, idPesanan])
   @@map("PESANAN")
@@ -76,4 +80,54 @@ model DetailPesanan {
 
   @@id([idUser, idPesanan, idKategori, kodeProduk, idDetail])
   @@map("DETAIL_PESANAN")
+}
+
+model Keranjang {
+  idKeranjang     String            @id @map("ID_KERANJANG") @db.VarChar(50)
+  idUser          String            @unique @map("ID_USER") @db.VarChar(50)
+  user            User              @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  detailKeranjang DetailKeranjang[]
+
+  @@map("KERANJANG")
+}
+
+model DetailKeranjang {
+  idKeranjang String    @map("ID_KERANJANG") @db.VarChar(50)
+  idKategori  String    @map("ID_KATEGORI") @db.VarChar(50)
+  kodeProduk  String    @map("KODE_PRODUK") @db.VarChar(20)
+  jumlah      Int       @default(1) @map("JUMLAH")
+  keranjang   Keranjang @relation(fields: [idKeranjang], references: [idKeranjang], onDelete: Cascade)
+  produk      Produk    @relation(fields: [idKategori, kodeProduk], references: [idKategori, kodeProduk], onUpdate: NoAction, onDelete: Cascade)
+
+  @@id([idKeranjang, idKategori, kodeProduk])
+  @@map("DETAIL_KERANJANG")
+}
+
+// ================= ENTITAS DISKON SEKARANG =================
+
+model Diskon {
+  idDiskon     String       @id @map("ID_DISKON") @db.VarChar(50)
+  namaDiskon   String       @map("NAMA_DISKON") @db.VarChar(100)
+  kodeVoucher  String       @unique @map("KODE_VOUCHER") @db.VarChar(50) // Contoh: "NEXT10"
+  tipeDiskon   String       @default("PERSEN") @map("TIPE_DISKON") @db.VarChar(20) 
+  nilaiDiskon  Decimal      @default(10.00) @map("NILAI_DISKON") @db.Decimal(10, 2) // Nilai potongan (10 untuk 10%)
+
+
+  pesanan      Pesanan[]
+  userDiskon   UserDiskon[] // Hubungan ke tabel perantara kepemilikan kupon
+
+  @@map("DISKON")
+}
+
+// Tabel Perantara Baru untuk mencatat kupon yang didapat pelanggan
+model UserDiskon {
+  idUser       String   @map("ID_USER") @db.VarChar(50)
+  idDiskon     String   @map("ID_DISKON") @db.VarChar(50)
+  isUsed       Boolean  @default(false) @map("IS_USED") // Menandai apakah kupon sudah terpakai
+  tanggalKlaim DateTime @default(now()) @map("TANGGAL_KLAIM") // Kapan kupon ini diberikan ke user
+  user         User     @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  diskon       Diskon   @relation(fields: [idDiskon], references: [idDiskon], onDelete: Cascade)
+
+  @@id([idUser, idDiskon]) // Composite primary key
+  @@map("USER_DISKON")
 }

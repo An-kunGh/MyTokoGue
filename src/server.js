@@ -1752,14 +1752,45 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
       res.status(404).json({ error: "Pesanan tidak ditemukan" });
       return;
     }
+    // Hitung subtotal asli dari detail pesanan
+    const subtotalAsli = order.detailPesanan.reduce(
+      (sum, d) => sum + Number(d.hargaPerProduk || 0) * (d.jumlah || 0),
+      0,
+    );
+    const ongkirAsli = Number(order.ongkir || 0);
+    const totalBeforeDiscount = subtotalAsli + ongkirAsli;
 
+    // Cek & assign voucher reward jika spend >= 300k
+    let voucherReward = null;
+    if (totalBeforeDiscount >= 300000) {
+      // Cari voucher reward yang tersedia di database (tipeDiskon PERSEN)
+      const rewardDiskon = await prisma.diskon.findFirst({
+        where: { tipeDiskon: "PERSEN" },
+        orderBy: { idDiskon: "asc" },
+      });
 
+      if (rewardDiskon) {
+        // Upsert: buat record baru ATAU reset isUsed=false jika sudah pernah dipakai
+        // Sehingga voucher bisa dipakai lagi setiap kali user spend >= 300k
+        await prisma.userDiskon.upsert({
+          where: { idUser_idDiskon: { idUser, idDiskon: rewardDiskon.idDiskon } },
+          update: { isUsed: false },   // reset agar bisa dipakai lagi
+          create: { idUser, idDiskon: rewardDiskon.idDiskon, isUsed: false },
+        });
+        voucherReward = {
+          kodeVoucher: rewardDiskon.kodeVoucher,
+          namaDiskon: rewardDiskon.namaDiskon,
+          tipeDiskon: rewardDiskon.tipeDiskon,
+          nilaiDiskon: Number(rewardDiskon.nilaiDiskon),
+        };
+      }
+    }
 
-    const items = order.detailPesanan.map((item) => ({
+    const items = order.detailPesanan.map((d) => ({
       icon: "🛒",
-      nama: item.produk?.namaProduk || "Produk",
-      jumlah: item.jumlah || 0,
-      harga: Number(item.hargaPerProduk || 0),
+      nama: d.produk?.namaProduk || "Produk",
+      jumlah: d.jumlah || 0,
+      harga: Number(d.hargaPerProduk || 0),
     }));
 
     const formattedTime = order.tanggalPesanan
@@ -1775,10 +1806,9 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
     res.json({
       idUser: order.idUser,
       idPesanan: order.idPesanan,
-      totalBayar: Number(order.totalHarga || 0) + Number(order.ongkir || 0),
-      subtotal: Number(order.totalHarga || 0),
-      ongkir: Number(order.ongkir || 0),
-      diskon: 0,
+      totalBayar: Number(order.totalHarga || 0) + ongkirAsli,
+      subtotal: subtotalAsli,
+      ongkir: ongkirAsli,
       metodePembayaran: "QRIS All Payment",
       statusPembayaran: order.statusPembayaran || "Belum Bayar",
       waktuLunas: formattedTime,
@@ -1787,6 +1817,7 @@ app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
       alamatPengiriman: order.user?.alamatPengiriman || "",
       emailCustomer: order.user?.email || "",
       items,
+      voucherReward, // null jika tidak eligible, atau objek voucher jika eligible
     });
   } catch (error) {
     next(error);
@@ -2132,7 +2163,7 @@ app.post("/api/pesanan", async (req, res, next) => {
     }
 
     // B. JIKA REQUEST BERUPA SINGLE OBJECT
-    const { idUser, ongkir, diskon, promoCode, items } = req.body;
+    const { idUser, ongkir, kodeVoucher, items } = req.body;
 
     if (!idUser) {
       res.status(400).json({ error: "idUser is required" });
@@ -2203,6 +2234,33 @@ app.post("/api/pesanan", async (req, res, next) => {
       });
     }
 
+    // Validasi dan hitung potongan voucher (jika ada kodeVoucher)
+    let potonganDiskon = 0;
+    let idDiskonDipakai = null;
+    if (kodeVoucher) {
+      const diskonData = await prisma.diskon.findUnique({
+        where: { kodeVoucher: kodeVoucher.toUpperCase() },
+      });
+      if (!diskonData) {
+        return res.status(400).json({ error: "Kode voucher tidak valid" });
+      }
+      const userDiskonData = await prisma.userDiskon.findUnique({
+        where: { idUser_idDiskon: { idUser, idDiskon: diskonData.idDiskon } },
+      });
+      if (!userDiskonData) {
+        return res.status(403).json({ error: "Kamu tidak memiliki voucher ini" });
+      }
+      if (userDiskonData.isUsed) {
+        return res.status(400).json({ error: "Voucher sudah pernah dipakai" });
+      }
+      if (diskonData.tipeDiskon === "PERSEN") {
+        potonganDiskon = Math.round((calculatedTotal * Number(diskonData.nilaiDiskon)) / 100);
+      } else {
+        potonganDiskon = Math.min(Number(diskonData.nilaiDiskon), calculatedTotal);
+      }
+      idDiskonDipakai = diskonData.idDiskon;
+    }
+
     // Generate next idPesanan for this specific user
     const maxPesanan = await prisma.pesanan.findFirst({
       where: { idUser },
@@ -2211,27 +2269,17 @@ app.post("/api/pesanan", async (req, res, next) => {
     const lastId = maxPesanan ? maxPesanan.idPesanan : null;
     const nextIdPesanan = generateNextId(lastId, "PSN", 4);
 
-    const finalTotal = Math.max(0, calculatedTotal - Number(diskon || 0));
-    const finalOngkir =
-      ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
-
-    // Check if user qualifies for diskon (spend >= 300k before discount)
-    const totalBeforeDiscount = calculatedTotal + finalOngkir;
-    const qualifiesFromThisOrder = totalBeforeDiscount >= 300000;
-
-    // Determine the updated isDiskon value based on coupon usage
-    const nextIsDiskon = (promoCode === "HEMAT001")
-      ? qualifiesFromThisOrder
-      : (userExists.isDiskon || qualifiesFromThisOrder);
-
-    console.log(`[DEBUG_ORDER] idUser=${idUser}, promoCode=${promoCode}, qualifiesFromThisOrder=${qualifiesFromThisOrder}, userExists.isDiskon=${userExists.isDiskon}, nextIsDiskon=${nextIsDiskon}`);
+    const finalTotal = Math.max(0, calculatedTotal - potonganDiskon);
+    const finalOngkir = ongkir !== undefined && ongkir !== null ? Number(ongkir) : 0;
 
     const orderDate = new Date();
     const deliveryDeadline = new Date(orderDate.getTime() + 1 * 24 * 60 * 60 * 1000);
 
+    console.log(`[DEBUG_ORDER] idUser=${idUser}, kodeVoucher=${kodeVoucher}, potongan=${potonganDiskon}, total=${finalTotal}`);
+
     // Run inside database transaction to ensure atomicity
     await prisma.$transaction([
-      // 1. Create the Pesanan record
+      // 1. Create the Pesanan record (with idDiskon if voucher used)
       prisma.pesanan.create({
         data: {
           idUser,
@@ -2242,6 +2290,7 @@ app.post("/api/pesanan", async (req, res, next) => {
           statusPembayaran: "Belum Bayar",
           tanggalPesanan: orderDate,
           batasWaktuPembayaran: deliveryDeadline,
+          ...(idDiskonDipakai && { idDiskon: idDiskonDipakai }),
         },
       }),
       // 2. Create the associated DetailPesanan records
@@ -2264,11 +2313,15 @@ app.post("/api/pesanan", async (req, res, next) => {
           },
         }),
       ),
-      // 4. Update user's isDiskon status based on spend eligibility and coupon usage
-      prisma.user.update({
-        where: { idUser },
-        data: { isDiskon: nextIsDiskon },
-      }),
+      // 4. Tandai voucher sebagai sudah dipakai (jika ada)
+      ...(idDiskonDipakai
+        ? [
+            prisma.userDiskon.update({
+              where: { idUser_idDiskon: { idUser, idDiskon: idDiskonDipakai } },
+              data: { isUsed: true },
+            }),
+          ]
+        : []),
     ]);
 
     // Post-transaction check: clamp stock at 0 and update statusStok if depleted
@@ -2308,6 +2361,262 @@ app.post("/api/pesanan", async (req, res, next) => {
 });
 
 // Note: Shopping cart endpoints (/api/keranjang) have been removed. Cart is now managed on the client side using localStorage.
+
+// =====================================================================
+// ======================== DISKON / VOUCHER ===========================
+// =====================================================================
+
+// Helper: generate ID Diskon otomatis
+async function generateNextDiskonId() {
+  const last = await prisma.diskon.findFirst({
+    where: { idDiskon: { startsWith: "DSK" } },
+    orderBy: { idDiskon: "desc" },
+  });
+  return generateNextId(last ? last.idDiskon : null, "DSK", 4);
+}
+
+// GET /api/admin/diskon — semua voucher (Admin)
+app.get("/api/admin/diskon", async (req, res, next) => {
+  try {
+    const diskons = await prisma.diskon.findMany({
+      include: {
+        _count: {
+          select: { userDiskon: true, pesanan: true },
+        },
+      },
+      orderBy: { idDiskon: "asc" },
+    });
+    res.json(diskons);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/admin/diskon — buat voucher baru (Admin)
+app.post("/api/admin/diskon", async (req, res, next) => {
+  try {
+    const { namaDiskon, kodeVoucher, tipeDiskon, nilaiDiskon } = req.body;
+
+    if (!namaDiskon || !kodeVoucher) {
+      return res.status(400).json({ error: "namaDiskon dan kodeVoucher wajib diisi" });
+    }
+    if (!["PERSEN", "NOMINAL"].includes(tipeDiskon || "PERSEN")) {
+      return res.status(400).json({ error: "tipeDiskon harus PERSEN atau NOMINAL" });
+    }
+
+    // Cek kode duplikat
+    const existing = await prisma.diskon.findUnique({ where: { kodeVoucher } });
+    if (existing) {
+      return res.status(409).json({ error: `Kode voucher '${kodeVoucher}' sudah digunakan` });
+    }
+
+    const idDiskon = await generateNextDiskonId();
+    const diskon = await prisma.diskon.create({
+      data: {
+        idDiskon,
+        namaDiskon,
+        kodeVoucher: kodeVoucher.toUpperCase(),
+        tipeDiskon: tipeDiskon || "PERSEN",
+        nilaiDiskon: Number(nilaiDiskon ?? 10),
+      },
+    });
+
+    res.status(201).json({ message: "Voucher berhasil dibuat", data: diskon });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT /api/admin/diskon/:idDiskon — edit voucher (Admin)
+app.put("/api/admin/diskon/:idDiskon", async (req, res, next) => {
+  try {
+    const { idDiskon } = req.params;
+    const { namaDiskon, kodeVoucher, tipeDiskon, nilaiDiskon } = req.body;
+
+    const existing = await prisma.diskon.findUnique({ where: { idDiskon } });
+    if (!existing) {
+      return res.status(404).json({ error: `Diskon dengan ID '${idDiskon}' tidak ditemukan` });
+    }
+
+    // Cek kode duplikat (kecuali dirinya sendiri)
+    if (kodeVoucher && kodeVoucher.toUpperCase() !== existing.kodeVoucher) {
+      const duplicate = await prisma.diskon.findUnique({ where: { kodeVoucher: kodeVoucher.toUpperCase() } });
+      if (duplicate) {
+        return res.status(409).json({ error: `Kode voucher '${kodeVoucher}' sudah digunakan` });
+      }
+    }
+
+    const updated = await prisma.diskon.update({
+      where: { idDiskon },
+      data: {
+        ...(namaDiskon && { namaDiskon }),
+        ...(kodeVoucher && { kodeVoucher: kodeVoucher.toUpperCase() }),
+        ...(tipeDiskon && { tipeDiskon }),
+        ...(nilaiDiskon !== undefined && { nilaiDiskon: Number(nilaiDiskon) }),
+      },
+    });
+
+    res.json({ message: "Voucher berhasil diupdate", data: updated });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE /api/admin/diskon/:idDiskon — hapus voucher (Admin)
+app.delete("/api/admin/diskon/:idDiskon", async (req, res, next) => {
+  try {
+    const { idDiskon } = req.params;
+    const existing = await prisma.diskon.findUnique({ where: { idDiskon } });
+    if (!existing) {
+      return res.status(404).json({ error: `Diskon dengan ID '${idDiskon}' tidak ditemukan` });
+    }
+
+    await prisma.diskon.delete({ where: { idDiskon } });
+    res.json({ message: "Voucher berhasil dihapus" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/admin/diskon/:idDiskon/klaim/:idUser — admin bagikan voucher ke user tertentu
+app.post("/api/admin/diskon/:idDiskon/klaim/:idUser", async (req, res, next) => {
+  try {
+    const { idDiskon, idUser } = req.params;
+
+    const diskon = await prisma.diskon.findUnique({ where: { idDiskon } });
+    if (!diskon) return res.status(404).json({ error: "Voucher tidak ditemukan" });
+
+    const user = await prisma.user.findUnique({ where: { idUser } });
+    if (!user) return res.status(404).json({ error: "User tidak ditemukan" });
+
+    // Cek apakah user sudah punya voucher ini
+    const alreadyOwns = await prisma.userDiskon.findUnique({
+      where: { idUser_idDiskon: { idUser, idDiskon } },
+    });
+    if (alreadyOwns) {
+      return res.status(409).json({ error: "User sudah memiliki voucher ini" });
+    }
+
+    const userDiskon = await prisma.userDiskon.create({
+      data: { idUser, idDiskon },
+    });
+
+    res.status(201).json({ message: `Voucher berhasil diberikan ke ${user.namaUser}`, data: userDiskon });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/user/:idUser/voucher — lihat daftar voucher milik user
+app.get("/api/user/:idUser/voucher", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+
+    const vouchers = await prisma.userDiskon.findMany({
+      where: { idUser },
+      include: { diskon: true },
+      orderBy: { tanggalKlaim: "desc" },
+    });
+
+    const result = vouchers.map((v) => ({
+      idDiskon: v.idDiskon,
+      isUsed: v.isUsed,
+      tanggalKlaim: v.tanggalKlaim,
+      namaDiskon: v.diskon.namaDiskon,
+      kodeVoucher: v.diskon.kodeVoucher,
+      tipeDiskon: v.diskon.tipeDiskon,
+      nilaiDiskon: v.diskon.nilaiDiskon,
+      isActive: !v.isUsed,
+    }));
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/user/voucher/klaim — user klaim voucher dengan kode voucher
+app.post("/api/user/voucher/klaim", async (req, res, next) => {
+  try {
+    const { idUser, kodeVoucher } = req.body;
+    if (!idUser || !kodeVoucher) {
+      return res.status(400).json({ error: "idUser dan kodeVoucher wajib diisi" });
+    }
+
+    const user = await prisma.user.findUnique({ where: { idUser } });
+    if (!user) return res.status(404).json({ error: "User tidak ditemukan" });
+
+    const diskon = await prisma.diskon.findUnique({
+      where: { kodeVoucher: kodeVoucher.toUpperCase() },
+    });
+    if (!diskon) return res.status(404).json({ error: "Kode voucher tidak ditemukan" });
+
+
+    // Cek apakah user sudah punya
+    const alreadyOwns = await prisma.userDiskon.findUnique({
+      where: { idUser_idDiskon: { idUser, idDiskon: diskon.idDiskon } },
+    });
+    if (alreadyOwns) {
+      return res.status(409).json({ error: "Kamu sudah memiliki voucher ini" });
+    }
+
+    const userDiskon = await prisma.userDiskon.create({
+      data: { idUser, idDiskon: diskon.idDiskon },
+      include: { diskon: true },
+    });
+
+    res.status(201).json({
+      message: `Voucher '${diskon.namaDiskon}' berhasil diklaim!`,
+      data: userDiskon,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/user/voucher/validasi — validasi kode voucher sebelum checkout
+app.post("/api/user/voucher/validasi", async (req, res, next) => {
+  try {
+    const { idUser, kodeVoucher, totalBelanja } = req.body;
+    if (!idUser || !kodeVoucher) {
+      return res.status(400).json({ error: "idUser dan kodeVoucher wajib diisi" });
+    }
+
+    const diskon = await prisma.diskon.findUnique({
+      where: { kodeVoucher: kodeVoucher.toUpperCase() },
+    });
+    if (!diskon) return res.status(404).json({ error: "Kode voucher tidak valid" });
+
+
+    // Cek kepemilikan
+    const userDiskon = await prisma.userDiskon.findUnique({
+      where: { idUser_idDiskon: { idUser, idDiskon: diskon.idDiskon } },
+    });
+    if (!userDiskon) return res.status(403).json({ error: "Kamu tidak memiliki voucher ini" });
+    if (userDiskon.isUsed) return res.status(400).json({ error: "Voucher sudah pernah dipakai" });
+
+    // Hitung nilai potongan
+    const total = Number(totalBelanja ?? 0);
+    let potongan = 0;
+    if (diskon.tipeDiskon === "PERSEN") {
+      potongan = Math.round((total * Number(diskon.nilaiDiskon)) / 100);
+    } else {
+      potongan = Math.min(Number(diskon.nilaiDiskon), total);
+    }
+
+    res.json({
+      valid: true,
+      idDiskon: diskon.idDiskon,
+      namaDiskon: diskon.namaDiskon,
+      tipeDiskon: diskon.tipeDiskon,
+      nilaiDiskon: diskon.nilaiDiskon,
+      potongan,
+      totalSetelahDiskon: Math.max(0, total - potongan),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {

@@ -326,7 +326,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  let appliedPromo = null;
+  let appliedPromo = null;       // kode string
+  let appliedPromoData = null;   // objek dari API {potongan, tipeDiskon, nilaiDiskon, namaDiskon}
 
   // Calculate Subtotal, Ongkir, Diskon, and Total
   function calculateTotals() {
@@ -342,17 +343,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? parseInt(activeExpeditionRadio.value, 10)
       : 0;
 
-    // Hitung diskon secara dinamis berdasarkan promo yang diterapkan
-    diskon = 0;
-    if (appliedPromo === "DISKON10") {
-      diskon = Math.round(subtotal * 0.1);
-    } else if (appliedPromo === "HEMAT50") {
-      diskon = Math.round(subtotal * 0.5);
-    } else if (appliedPromo === "TOKOGUE") {
-      diskon = Math.min(20000, subtotal);
-    } else if (appliedPromo === "HEMAT001") {
-      diskon = Math.round(subtotal * 0.1);
-    }
+    // Hitung diskon dari data API (bukan hardcode)
+    diskon = appliedPromoData ? (appliedPromoData.potongan || 0) : 0;
 
     total = Math.max(0, subtotal + ongkir - diskon);
 
@@ -476,7 +468,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       idUser: user.idUser,
       ongkir: ongkir,
       diskon: diskon,
-      promoCode: appliedPromo,
+      kodeVoucher: appliedPromo,
       items: checkoutItems.map((item) => ({
         idKategori: item.idKategori,
         kodeProduk: item.kodeProduk,
@@ -499,13 +491,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error(result.error || "Gagal membuat pesanan.");
       }
 
-      // Update local user isDiskon status in localStorage based on spend and promo used
-      const qualifiesForNextDiskon = (subtotal + ongkir >= 300000);
-      if (appliedPromo === "HEMAT001") {
-        user.isDiskon = qualifiesForNextDiskon;
-      } else {
-        user.isDiskon = user.isDiskon || qualifiesForNextDiskon;
-      }
       localStorage.setItem("user", JSON.stringify(user));
 
       showToast(
@@ -637,11 +622,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 3000);
   }
 
-  // Promo code event handler
+  // Promo code event handler — validasi via API
   function initPromoListener() {
     if (!applyPromoBtn || !promoInput || !promoFeedback) return;
 
-    applyPromoBtn.addEventListener("click", () => {
+    applyPromoBtn.addEventListener("click", async () => {
       const code = promoInput.value.trim().toUpperCase();
 
       if (!code) {
@@ -651,48 +636,54 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      if (code === "DISKON10") {
-        appliedPromo = "DISKON10";
-        promoFeedback.style.display = "block";
-        promoFeedback.style.color = "#16A34A";
-        promoFeedback.textContent =
-          "Kode DISKON10 berhasil diterapkan! (Diskon 10%)";
-      } else if (code === "HEMAT50") {
-        appliedPromo = "HEMAT50";
-        promoFeedback.style.display = "block";
-        promoFeedback.style.color = "#16A34A";
-        promoFeedback.textContent =
-          "Kode HEMAT50 berhasil diterapkan! (Diskon 50%)";
-      } else if (code === "TOKOGUE") {
-        appliedPromo = "TOKOGUE";
-        promoFeedback.style.display = "block";
-        promoFeedback.style.color = "#16A34A";
-        promoFeedback.textContent =
-          "Kode TOKOGUE berhasil diterapkan! (Potongan Rp 20.000)";
-      } else if (code === "HEMAT001") {
-        // Check if user has isDiskon=true eligibility
-        if (
-          typeof userProfile !== "undefined" &&
-          userProfile &&
-          userProfile.isDiskon
-        ) {
-          appliedPromo = "HEMAT001";
-          promoFeedback.style.display = "block";
-          promoFeedback.style.color = "#16A34A";
-          promoFeedback.textContent =
-            "Kode HEMAT001 berhasil diterapkan! (Diskon 10%)";
-        } else {
+      // Hitung subtotal saat ini untuk validasi potongan
+      const currentSubtotal = checkoutItems.reduce(
+        (sum, item) => sum + item.harga * item.jumlah,
+        0,
+      );
+
+      try {
+        applyPromoBtn.disabled = true;
+        applyPromoBtn.textContent = "Memeriksa...";
+
+        const resp = await fetch("/api/user/voucher/validasi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idUser: user.idUser,
+            kodeVoucher: code,
+            totalBelanja: currentSubtotal,
+          }),
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
           appliedPromo = null;
+          appliedPromoData = null;
           promoFeedback.style.display = "block";
           promoFeedback.style.color = "#EF4444";
-          promoFeedback.textContent =
-            "Anda belum memenuhi syarat kupon HEMAT001. Belanja minimal Rp 300.000 terlebih dahulu.";
+          promoFeedback.textContent = data.error || "Kode promo tidak valid.";
+        } else {
+          appliedPromo = code;
+          appliedPromoData = data; // {potongan, tipeDiskon, nilaiDiskon, namaDiskon}
+          promoFeedback.style.display = "block";
+          promoFeedback.style.color = "#16A34A";
+          const label =
+            data.tipeDiskon === "PERSEN"
+              ? `Diskon ${data.nilaiDiskon}%`
+              : `Potongan Rp ${Number(data.potongan).toLocaleString("id-ID")}`;
+          promoFeedback.textContent = `Kode ${code} berhasil diterapkan! (${label})`;
         }
-      } else {
+      } catch {
         appliedPromo = null;
+        appliedPromoData = null;
         promoFeedback.style.display = "block";
         promoFeedback.style.color = "#EF4444";
-        promoFeedback.textContent = "Kode promo tidak valid.";
+        promoFeedback.textContent = "Gagal menghubungi server. Coba lagi.";
+      } finally {
+        applyPromoBtn.disabled = false;
+        applyPromoBtn.textContent = "Terapkan";
       }
 
       calculateTotals();
