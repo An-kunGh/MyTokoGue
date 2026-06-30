@@ -2360,7 +2360,246 @@ app.post("/api/pesanan", async (req, res, next) => {
   }
 });
 
-// Note: Shopping cart endpoints (/api/keranjang) have been removed. Cart is now managed on the client side using localStorage.
+// =====================================================================
+// ======================== KERANJANG (CART) ===========================
+// =====================================================================
+
+// Helper: generate ID Keranjang
+async function generateNextKeranjangId() {
+  const last = await prisma.keranjang.findFirst({
+    where: { idKeranjang: { startsWith: "KER" } },
+    orderBy: { idKeranjang: "desc" },
+  });
+  return generateNextId(last ? last.idKeranjang : null, "KER", 4);
+}
+
+// GET /api/keranjang/:idUser — ambil semua item keranjang user
+app.get("/api/keranjang/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+
+    const keranjang = await prisma.keranjang.findUnique({
+      where: { idUser },
+      include: {
+        detailKeranjang: {
+          include: {
+            produk: {
+              include: { kategori: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!keranjang) {
+      return res.json({ idKeranjang: null, items: [] });
+    }
+
+    const items = keranjang.detailKeranjang.map((d) => ({
+      idKategori: d.idKategori,
+      kodeProduk: d.kodeProduk,
+      jumlah: d.jumlah,
+      namaProduk: d.produk?.namaProduk || "",
+      harga: Number(d.produk?.harga || 0),
+      stok: d.produk?.stok || 0,
+      kondisi: d.produk?.kondisi || "",
+      namaKategori: d.produk?.kategori?.namaKategori || "",
+    }));
+
+    res.json({ idKeranjang: keranjang.idKeranjang, items });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/keranjang/:idUser — tambah atau increment item di keranjang
+app.post("/api/keranjang/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+    const { idKategori, kodeProduk, jumlah = 1 } = req.body;
+
+    if (!idKategori || !kodeProduk) {
+      return res.status(400).json({ error: "idKategori dan kodeProduk wajib diisi" });
+    }
+
+    // Cek user ada
+    const userExists = await prisma.user.findUnique({ where: { idUser } });
+    if (!userExists) return res.status(404).json({ error: "User tidak ditemukan" });
+
+    // Cek produk ada
+    const produk = await prisma.produk.findUnique({
+      where: { idKategori_kodeProduk: { idKategori, kodeProduk } },
+    });
+    if (!produk) return res.status(404).json({ error: "Produk tidak ditemukan" });
+
+    // Cek atau buat keranjang user
+    let keranjang = await prisma.keranjang.findUnique({ where: { idUser } });
+    if (!keranjang) {
+      const idKeranjang = await generateNextKeranjangId();
+      keranjang = await prisma.keranjang.create({
+        data: { idKeranjang, idUser },
+      });
+    }
+
+    // Cek apakah item sudah ada di keranjang
+    const existingDetail = await prisma.detailKeranjang.findUnique({
+      where: {
+        idKeranjang_idKategori_kodeProduk: {
+          idKeranjang: keranjang.idKeranjang,
+          idKategori,
+          kodeProduk,
+        },
+      },
+    });
+
+    let newJumlah;
+    if (existingDetail) {
+      newJumlah = existingDetail.jumlah + Number(jumlah);
+      if (newJumlah > produk.stok) {
+        return res.status(400).json({
+          error: `Stok terbatas! Hanya tersedia ${produk.stok} unit.`,
+          maxStok: produk.stok,
+        });
+      }
+      await prisma.detailKeranjang.update({
+        where: {
+          idKeranjang_idKategori_kodeProduk: {
+            idKeranjang: keranjang.idKeranjang,
+            idKategori,
+            kodeProduk,
+          },
+        },
+        data: { jumlah: newJumlah },
+      });
+    } else {
+      newJumlah = Number(jumlah);
+      if (newJumlah > produk.stok) {
+        return res.status(400).json({
+          error: `Stok terbatas! Hanya tersedia ${produk.stok} unit.`,
+          maxStok: produk.stok,
+        });
+      }
+      await prisma.detailKeranjang.create({
+        data: {
+          idKeranjang: keranjang.idKeranjang,
+          idKategori,
+          kodeProduk,
+          jumlah: newJumlah,
+        },
+      });
+    }
+
+    res.status(201).json({ message: "Item berhasil ditambahkan ke keranjang", jumlah: newJumlah });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT /api/keranjang/:idUser/:idKategori/:kodeProduk — update jumlah item
+app.put("/api/keranjang/:idUser/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idUser, idKategori, kodeProduk } = req.params;
+    const { jumlah } = req.body;
+
+    if (jumlah === undefined || jumlah === null) {
+      return res.status(400).json({ error: "jumlah wajib diisi" });
+    }
+
+    const keranjang = await prisma.keranjang.findUnique({ where: { idUser } });
+    if (!keranjang) return res.status(404).json({ error: "Keranjang tidak ditemukan" });
+
+    const qty = Number(jumlah);
+
+    // Jika jumlah <= 0 → hapus item
+    if (qty <= 0) {
+      await prisma.detailKeranjang.delete({
+        where: {
+          idKeranjang_idKategori_kodeProduk: {
+            idKeranjang: keranjang.idKeranjang,
+            idKategori,
+            kodeProduk,
+          },
+        },
+      });
+      return res.json({ message: "Item dihapus dari keranjang" });
+    }
+
+    // Cek stok
+    const produk = await prisma.produk.findUnique({
+      where: { idKategori_kodeProduk: { idKategori, kodeProduk } },
+    });
+    if (produk && qty > produk.stok) {
+      return res.status(400).json({
+        error: `Stok terbatas! Hanya tersedia ${produk.stok} unit.`,
+        maxStok: produk.stok,
+      });
+    }
+
+    const updated = await prisma.detailKeranjang.update({
+      where: {
+        idKeranjang_idKategori_kodeProduk: {
+          idKeranjang: keranjang.idKeranjang,
+          idKategori,
+          kodeProduk,
+        },
+      },
+      data: { jumlah: qty },
+    });
+
+    res.json({ message: "Jumlah item diperbarui", jumlah: updated.jumlah });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE /api/keranjang/:idUser/:idKategori/:kodeProduk — hapus satu item
+app.delete("/api/keranjang/:idUser/:idKategori/:kodeProduk", async (req, res, next) => {
+  try {
+    const { idUser, idKategori, kodeProduk } = req.params;
+
+    const keranjang = await prisma.keranjang.findUnique({ where: { idUser } });
+    if (!keranjang) return res.status(404).json({ error: "Keranjang tidak ditemukan" });
+
+    await prisma.detailKeranjang.delete({
+      where: {
+        idKeranjang_idKategori_kodeProduk: {
+          idKeranjang: keranjang.idKeranjang,
+          idKategori,
+          kodeProduk,
+        },
+      },
+    });
+
+    res.json({ message: "Item berhasil dihapus dari keranjang" });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({ error: "Item tidak ditemukan di keranjang" });
+    }
+    next(error);
+  }
+});
+
+// DELETE /api/keranjang/:idUser — hapus seluruh keranjang (dipanggil setelah checkout)
+app.delete("/api/keranjang/:idUser", async (req, res, next) => {
+  try {
+    const { idUser } = req.params;
+
+    const keranjang = await prisma.keranjang.findUnique({ where: { idUser } });
+    if (!keranjang) return res.json({ message: "Keranjang sudah kosong" });
+
+    // Hapus semua detail dulu (karena ada FK), lalu hapus keranjang
+    await prisma.detailKeranjang.deleteMany({
+      where: { idKeranjang: keranjang.idKeranjang },
+    });
+    await prisma.keranjang.delete({
+      where: { idUser },
+    });
+
+    res.json({ message: "Keranjang berhasil dikosongkan" });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // =====================================================================
 // ======================== DISKON / VOUCHER ===========================

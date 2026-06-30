@@ -51,16 +51,15 @@ document.addEventListener("DOMContentLoaded", () => {
           profileBadge.title = user.namaUser;
         }
 
-        // Load cart count from localStorage
-        try {
-          const cartKey = "cart_" + user.idUser;
-          const cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-          cartCount = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
-          localStorage.setItem("cartCount", cartCount);
-          cartBadge.textContent = cartCount;
-        } catch (e) {
-          console.error("Error reading cart count:", e);
-        }
+        // Load cart count from API
+        fetch(`/api/keranjang/${user.idUser}`)
+          .then(r => r.json())
+          .then(data => {
+            cartCount = (data.items || []).reduce((s, i) => s + i.jumlah, 0);
+            localStorage.setItem("cartCount", cartCount);
+            cartBadge.textContent = cartCount;
+          })
+          .catch(() => {});
       }
     } catch (e) {
       console.error("Error parsing user from localStorage:", e);
@@ -312,9 +311,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 7. Cart Add Action
+  // 7. Cart Add Action via API
   if (cartBtnAction) {
-    cartBtnAction.addEventListener("click", () => {
+    cartBtnAction.addEventListener("click", async () => {
       if (!productObj) return;
       if (maxStock <= 0) {
         alert("Maaf, produk ini sedang habis!");
@@ -326,44 +325,42 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const currentQty = parseInt(qtyVal.textContent, 10) || 1;
+
       try {
-        const cartKey = "cart_" + user.idUser;
-        let cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-
-        const existingItemIndex = cartItems.findIndex(
-          item => item.idKategori === productObj.idKategori && item.kodeProduk === productObj.kodeProduk
-        );
-
-        if (existingItemIndex > -1) {
-          // Check if adding exceeds stock
-          const newQty = cartItems[existingItemIndex].jumlah + currentQty;
-          if (newQty > maxStock) {
-            cartItems[existingItemIndex].jumlah = maxStock;
-            alert(`Stok terbatas! Jumlah di keranjang Anda disesuaikan menjadi batas maksimal yaitu ${maxStock} unit.`);
-          } else {
-            cartItems[existingItemIndex].jumlah = newQty;
-          }
-        } else {
-          cartItems.push({
+        cartBtnAction.disabled = true;
+        const res = await fetch(`/api/keranjang/${user.idUser}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             idKategori: productObj.idKategori,
             kodeProduk: productObj.kodeProduk,
             jumlah: currentQty,
-            namaProduk: productObj.namaProduk,
-            harga: Number(productObj.harga)
-          });
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          // Jika stok terlampaui, tampilkan pesan spesifik
+          alert(data.error || "Gagal menambahkan ke keranjang.");
+          return;
         }
 
-        localStorage.setItem(cartKey, JSON.stringify(cartItems));
-        
-        // Recalculate navbar cart badge
-        cartCount = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
-        localStorage.setItem("cartCount", cartCount);
-        cartBadge.textContent = cartCount;
+        // Refresh cart count from API
+        const cartRes = await fetch(`/api/keranjang/${user.idUser}`);
+        if (cartRes.ok) {
+          const cartData = await cartRes.json();
+          cartCount = (cartData.items || []).reduce((s, i) => s + i.jumlah, 0);
+          localStorage.setItem("cartCount", cartCount);
+          cartBadge.textContent = cartCount;
+        }
 
         alert(`Sukses menambahkan ${currentQty} unit "${productObj.namaProduk}" ke keranjang!`);
       } catch (err) {
         console.error(err);
         alert("Gagal menambahkan ke keranjang.");
+      } finally {
+        cartBtnAction.disabled = false;
       }
     });
   }

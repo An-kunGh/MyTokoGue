@@ -52,32 +52,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lower.includes("monitor")) return "🖥️";
     if (lower.includes("headphone") || lower.includes("jbl") || lower.includes("earphone") || lower.includes("headset")) return "🎧";
     if (lower.includes("hp") || lower.includes("handphone") || lower.includes("phone")) return "📱";
-
     if (lower.includes("kaos") || lower.includes("baju") || lower.includes("t-shirt") || lower.includes("cotton")) return "👕";
     if (lower.includes("jaket") || lower.includes("denim") || lower.includes("erigo")) return "🧥";
     if (lower.includes("celana") || lower.includes("chino") || lower.includes("jeans")) return "👖";
     if (lower.includes("sepatu") || lower.includes("sneakers") || lower.includes("shoes") || lower.includes("canvas")) return "👟";
     if (lower.includes("tas") || lower.includes("ransel") || lower.includes("backpack")) return "🎒";
-
     if (lower.includes("kopi") || lower.includes("coffee") || lower.includes("gayo")) return "☕";
     if (lower.includes("keripik") || lower.includes("singkong") || lower.includes("snack") || lower.includes("maicih")) return "🍟";
     if (lower.includes("roti") || lower.includes("bread") || lower.includes("tawar")) return "🍞";
     if (lower.includes("cokelat") || lower.includes("chocolate") || lower.includes("silverqueen")) return "🍫";
     if (lower.includes("madu") || lower.includes("honey")) return "🍯";
     if (lower.includes("air") || lower.includes("mineral") || lower.includes("drink")) return "🥛";
-
     if (lower.includes("buku") || lower.includes("notes") || lower.includes("kiky")) return "📓";
     if (lower.includes("pulpen") || lower.includes("pen") || lower.includes("gel") || lower.includes("pilot")) return "🖊️";
     if (lower.includes("pensil") || lower.includes("pencil") || lower.includes("joyko")) return "✏️";
     if (lower.includes("sticky")) return "📄";
     if (lower.includes("map") || lower.includes("folder")) return "📁";
-
     if (lower.includes("blender") || lower.includes("mixer") || lower.includes("philips")) return "🌪️";
     if (lower.includes("meja")) return "🪑";
     if (lower.includes("lampu")) return "💡";
     if (lower.includes("sapu")) return "🧹";
     if (lower.includes("panci") || lower.includes("wajan")) return "🍳";
-
     switch (categoryId) {
       case "K0001": return "🔌";
       case "K0002": return "👕";
@@ -91,16 +86,16 @@ document.addEventListener("DOMContentLoaded", () => {
   // Helper: Category Background Pastel Color
   function getCategoryColor(categoryId) {
     switch (categoryId) {
-      case "K0001": return "#F0FFFE"; // Teal tint
-      case "K0002": return "#FFFBEB"; // Yellow tint
-      case "K0003": return "#FEF2F2"; // Red tint
-      case "K0004": return "#F0F9FF"; // Blue tint
-      case "K0005": return "#F0FDF4"; // Green tint
-      default: return "#F3F4F6"; // Gray tint
+      case "K0001": return "#F0FFFE";
+      case "K0002": return "#FFFBEB";
+      case "K0003": return "#FEF2F2";
+      case "K0004": return "#F0F9FF";
+      case "K0005": return "#F0FDF4";
+      default: return "#F3F4F6";
     }
   }
 
-  // Helper: save & load checked state mappings from localStorage (UI states)
+  // Helper: save & load checked state from localStorage (UI state only)
   function saveCheckedState() {
     const checkedMap = {};
     cartItems.forEach(item => {
@@ -121,70 +116,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initialize and load items from local storage and update with current db values
-  async function loadCart() {
-    if (!user) {
-      cartItems = [];
-      updateCartHeaderBadge();
-      renderCartItems();
-      calculateSummary();
-      return;
-    }
-
-    const cartKey = "cart_" + user.idUser;
-    try {
-      cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-    } catch (e) {
-      cartItems = [];
-    }
-
-    // Refresh products details (prices and stock) from database for accuracy
-    try {
-      const prodRes = await fetch("/api/produk");
-      if (prodRes.ok) {
-        const products = await prodRes.json();
-        const productMap = new Map();
-        products.forEach(p => {
-          productMap.set(`${p.idKategori}_${p.kodeProduk}`, p);
-        });
-
-        cartItems = cartItems.map(item => {
-          const dbProd = productMap.get(`${item.idKategori}_${item.kodeProduk}`);
-          if (dbProd) {
-            return {
-              ...item,
-              namaProduk: dbProd.namaProduk,
-              harga: Number(dbProd.harga),
-              stok: dbProd.stok,
-              kondisi: dbProd.kondisi
-            };
-          }
-          return item;
-        });
-
-        // Filter out items that no longer exist in the database
-        cartItems = cartItems.filter(item => productMap.has(`${item.idKategori}_${item.kodeProduk}`));
-        
-        localStorage.setItem(cartKey, JSON.stringify(cartItems));
-      }
-    } catch (e) {
-      console.error("Error syncing cart with product catalog:", e);
-    }
-
-    loadCheckedState();
-    updateCartHeaderBadge();
-    renderCartItems();
-    calculateSummary();
-  }
-
-  // Update navbar cart count
+  // Update navbar cart count badge
   function updateCartHeaderBadge() {
     const totalQty = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
     localStorage.setItem("cartCount", totalQty);
 
     if (!cartBtn) return;
-
-    // Find or create cart count badge in header
     let headerBadge = cartBtn.querySelector(".cart-badge-count");
     if (!headerBadge) {
       headerBadge = document.createElement("span");
@@ -210,7 +147,64 @@ document.addEventListener("DOMContentLoaded", () => {
     headerBadge.textContent = totalQty;
   }
 
-  // Render all item cards
+  // ─── API helpers ──────────────────────────────────────────────────────────
+
+  async function apiUpdateQty(idKategori, kodeProduk, jumlah) {
+    if (!user) return;
+    const res = await fetch(`/api/keranjang/${user.idUser}/${idKategori}/${kodeProduk}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jumlah }),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "Gagal memperbarui keranjang");
+    }
+  }
+
+  async function apiDeleteItem(idKategori, kodeProduk) {
+    if (!user) return;
+    const res = await fetch(`/api/keranjang/${user.idUser}/${idKategori}/${kodeProduk}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "Gagal menghapus item");
+    }
+  }
+
+  // ─── Load cart from API ───────────────────────────────────────────────────
+
+  async function loadCart() {
+    if (!user) {
+      cartItems = [];
+      updateCartHeaderBadge();
+      renderCartItems();
+      calculateSummary();
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/keranjang/${user.idUser}`);
+      if (res.ok) {
+        const data = await res.json();
+        cartItems = data.items || [];
+      } else {
+        cartItems = [];
+      }
+    } catch (e) {
+      console.error("Error loading cart from API:", e);
+      cartItems = [];
+    }
+
+    loadCheckedState();
+    updateCartHeaderBadge();
+    renderCartItems();
+    calculateSummary();
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+
   function renderCartItems() {
     cartItemsContainer.innerHTML = "";
 
@@ -275,8 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
 
-      // Event listeners for this card
-      // 1. Checkbox toggle
+      // 1. Checkbox toggle (UI only, no API call)
       article.querySelector(".item-checkbox").addEventListener("change", (e) => {
         cartItems[index].checked = e.target.checked;
         saveCheckedState();
@@ -285,45 +278,59 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       // 2. Quantity decrement (-)
-      article.querySelector(".btn-minus").addEventListener("click", (e) => {
+      article.querySelector(".btn-minus").addEventListener("click", async () => {
         const item = cartItems[index];
-        if (item.jumlah > 1) {
-          const newQty = item.jumlah - 1;
-          item.jumlah = newQty;
-          localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
+        const newQty = item.jumlah - 1;
+        try {
+          if (newQty <= 0) {
+            // Hapus dari DB dan dari array lokal
+            await apiDeleteItem(item.idKategori, item.kodeProduk);
+            cartItems.splice(index, 1);
+          } else {
+            await apiUpdateQty(item.idKategori, item.kodeProduk, newQty);
+            cartItems[index].jumlah = newQty;
+          }
           updateCartHeaderBadge();
           renderCartItems();
           calculateSummary();
+        } catch (err) {
+          showToast(err.message);
         }
       });
 
       // 3. Quantity increment (+)
-      article.querySelector(".btn-plus").addEventListener("click", (e) => {
+      article.querySelector(".btn-plus").addEventListener("click", async () => {
         const item = cartItems[index];
         const newQty = item.jumlah + 1;
-        
         if (item.stok < newQty) {
           showToast(`Stok terbatas! Hanya tersedia ${item.stok} unit.`);
           return;
         }
-
-        item.jumlah = newQty;
-        localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-        updateCartHeaderBadge();
-        renderCartItems();
-        calculateSummary();
+        try {
+          await apiUpdateQty(item.idKategori, item.kodeProduk, newQty);
+          cartItems[index].jumlah = newQty;
+          updateCartHeaderBadge();
+          renderCartItems();
+          calculateSummary();
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
       // 4. Delete item
-      article.querySelector(".delete-btn").addEventListener("click", (e) => {
+      article.querySelector(".delete-btn").addEventListener("click", async () => {
         const item = cartItems[index];
         const name = item.namaProduk;
-        cartItems.splice(index, 1);
-        localStorage.setItem("cart_" + user.idUser, JSON.stringify(cartItems));
-        updateCartHeaderBadge();
-        renderCartItems();
-        calculateSummary();
-        showToast(`"${name}" dihapus dari keranjang.`);
+        try {
+          await apiDeleteItem(item.idKategori, item.kodeProduk);
+          cartItems.splice(index, 1);
+          updateCartHeaderBadge();
+          renderCartItems();
+          calculateSummary();
+          showToast(`"${name}" dihapus dari keranjang.`);
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
       cartItemsContainer.appendChild(article);
@@ -332,19 +339,12 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSelectAllCheckboxState();
   }
 
-  // Update Select All Checkbox based on individual check states
   function updateSelectAllCheckboxState() {
     if (cartItems.length === 0) return;
     const allChecked = cartItems.every(item => item.checked);
     selectAllCheckbox.checked = allChecked;
   }
 
-  // Dummy function for backward compatibility
-  function saveCartToStorage() {
-    saveCheckedState();
-  }
-
-  // Calculate order totals and update summary panel
   function calculateSummary() {
     const checkedItems = cartItems.filter(item => item.checked);
     const subtotal = checkedItems.reduce((sum, item) => sum + (item.harga * item.jumlah), 0);
@@ -372,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateSummary();
   });
 
-  // Redirect to checkout page instead of placing order directly
+  // Checkout Button — save checked items to localStorage, redirect
   checkoutBtn.addEventListener("click", (e) => {
     e.preventDefault();
 
@@ -387,10 +387,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Save checked items to localStorage
+    // Simpan item yang diceklis ke localStorage agar bisa dibaca di halaman checkout
     localStorage.setItem("checkoutItems", JSON.stringify(checkedItems));
 
-    // Redirect to checkout page
     window.location.href = "../checkout/index.html";
   });
 
@@ -425,12 +424,10 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       toast.style.transform = "translateY(100px)";
       toast.style.opacity = "0";
-      setTimeout(() => {
-        toast.remove();
-      }, 300);
+      setTimeout(() => toast.remove(), 300);
     }, 3000);
   }
 
-  // Load Cart Items initially
+  // Load Cart on page load
   loadCart();
 });

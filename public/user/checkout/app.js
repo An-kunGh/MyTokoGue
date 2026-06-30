@@ -498,17 +498,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         "success",
       );
 
-      // Delete checked items from database cart
-      await Promise.all(
-        checkoutItems.map((item) =>
-          fetch(
-            `/api/keranjang/${user.idUser}/${item.idKategori}/${item.kodeProduk}`,
-            {
-              method: "DELETE",
-            },
-          ),
-        ),
-      );
+      // Hapus seluruh keranjang user dari DB setelah checkout berhasil
+      await fetch(`/api/keranjang/${user.idUser}`, { method: "DELETE" });
 
       // Calculate Deadline payment time (e.g. 24 hours later)
       const deadlineDate = new Date(

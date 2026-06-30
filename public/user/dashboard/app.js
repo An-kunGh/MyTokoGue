@@ -56,16 +56,15 @@ document.addEventListener("DOMContentLoaded", () => {
         profileInitials.textContent = initials || "MT";
         profileBadge.title = user.namaUser;
 
-        // Load cart count from localStorage
-        try {
-          const cartKey = "cart_" + user.idUser;
-          const cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-          cartCount = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
-          localStorage.setItem("cartCount", cartCount);
-          cartBadge.textContent = cartCount;
-        } catch (e) {
-          console.error("Error reading cart count:", e);
-        }
+        // Load cart count from API
+        fetch(`/api/keranjang/${user.idUser}`)
+          .then(r => r.json())
+          .then(data => {
+            cartCount = (data.items || []).reduce((s, i) => s + i.jumlah, 0);
+            localStorage.setItem("cartCount", cartCount);
+            cartBadge.textContent = cartCount;
+          })
+          .catch(() => {});
       }
     } catch (e) {
       console.error("Error parsing user from localStorage:", e);
@@ -294,63 +293,50 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      // Cart Add Action
+      // Cart Add Action via API
       const btn = article.querySelector(".add-to-cart-btn");
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         if (!user) {
           showToast("Silakan masuk (login) terlebih dahulu untuk menambahkan produk ke keranjang!");
           return;
         }
 
         try {
-          const cartKey = "cart_" + user.idUser;
-          let cartItems = [];
-          try {
-            cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-          } catch (e) {
-            cartItems = [];
-          }
+          btn.disabled = true;
+          const res = await fetch(`/api/keranjang/${user.idUser}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              idKategori: prod.idKategori,
+              kodeProduk: prod.kodeProduk,
+              jumlah: 1,
+            }),
+          });
 
-          const existingItemIndex = cartItems.findIndex(
-            item => item.idKategori === prod.idKategori && item.kodeProduk === prod.kodeProduk
-          );
+          const data = await res.json();
 
-          const currentQty = existingItemIndex !== -1 ? cartItems[existingItemIndex].jumlah : 0;
-          const newQty = currentQty + 1;
-
-          if (prod.stok < newQty) {
-            showToast(`Stok terbatas! Hanya tersedia ${prod.stok} unit.`);
+          if (!res.ok) {
+            showToast(data.error || "Gagal menambahkan ke keranjang.");
             return;
           }
 
-          if (existingItemIndex !== -1) {
-            cartItems[existingItemIndex].jumlah = newQty;
-          } else {
-            cartItems.push({
-              idKategori: prod.idKategori,
-              kodeProduk: prod.kodeProduk,
-              namaProduk: prod.namaProduk,
-              harga: Number(prod.harga),
-              stok: prod.stok,
-              kondisi: prod.kondisi,
-              jumlah: 1
-            });
+          // Refresh cart count from API
+          const cartRes = await fetch(`/api/keranjang/${user.idUser}`);
+          if (cartRes.ok) {
+            const cartData = await cartRes.json();
+            cartCount = (cartData.items || []).reduce((s, i) => s + i.jumlah, 0);
+            localStorage.setItem("cartCount", cartCount);
+            cartBadge.textContent = cartCount;
           }
 
-          localStorage.setItem(cartKey, JSON.stringify(cartItems));
-
-          cartCount = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
-          localStorage.setItem("cartCount", cartCount);
-          cartBadge.textContent = cartCount;
-
           cartBadge.style.transform = "scale(1.3)";
-          setTimeout(() => {
-            cartBadge.style.transform = "scale(1)";
-          }, 300);
+          setTimeout(() => { cartBadge.style.transform = "scale(1)"; }, 300);
 
-          showToast(`Berhasil menambahkan "${prod.namaProduk}" ke keranjang!`);
+          showToast(`Berhasil menambahkan "${prod.namaProduk}" ke keranjang!`, "success");
         } catch (err) {
-          showToast(err.message);
+          showToast(err.message || "Gagal menambahkan ke keranjang.");
+        } finally {
+          btn.disabled = false;
         }
       });
 
