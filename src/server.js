@@ -1418,8 +1418,6 @@ async function expireUnpaidOrders() {
 // GET all orders for Admin (PESANAN)
 app.get("/api/admin/pesanan", async (req, res, next) => {
   try {
-    await expireUnpaidOrders();
-
     const pesanan = await prisma.pesanan.findMany({
       include: {
         user: {
@@ -1743,8 +1741,6 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
       return;
     }
 
-    await expireUnpaidOrders();
-
     const pesanan = await prisma.pesanan.findMany({
       where: { idUser },
       include: {
@@ -1765,8 +1761,6 @@ app.get("/api/pesanan/:idUser", async (req, res, next) => {
 app.get("/api/pesanan/:idUser/:idPesanan", async (req, res, next) => {
   try {
     const { idUser, idPesanan } = req.params;
-
-    await expireUnpaidOrders();
 
     let order = await prisma.pesanan.findUnique({
       where: {
@@ -1872,6 +1866,91 @@ app.get("/selesai-pembayaran/:idUser/:idPesanan", (req, res) => {
   );
 });
 
+// POST check payment deadline and cancel/delete if expired (PESANAN)
+app.post("/api/pesanan/check-deadline/:idUser/:idPesanan", async (req, res, next) => {
+  try {
+    const { idUser, idPesanan } = req.params;
+
+    const order = await prisma.pesanan.findUnique({
+      where: {
+        idUser_idPesanan: { idUser, idPesanan },
+      },
+      include: {
+        detailPesanan: true,
+      },
+    });
+
+    if (!order) {
+      res.status(404).json({ error: "Pesanan tidak ditemukan" });
+      return;
+    }
+
+    const now = new Date();
+    const isExpired = order.statusPembayaran === "Belum Bayar" && order.batasWaktuPembayaran && new Date(order.batasWaktuPembayaran) <= now;
+
+    if (isExpired) {
+      // Run transaction to restore stock and delete order
+      await prisma.$transaction(async (tx) => {
+        // Restore stock
+        for (const item of order.detailPesanan) {
+          await tx.produk.update({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk,
+              },
+            },
+            data: {
+              stok: {
+                increment: item.jumlah,
+              },
+            },
+          });
+
+          // Check if product stock > 0, make active
+          const product = await tx.produk.findUnique({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk,
+              },
+            },
+            select: { stok: true },
+          });
+
+          if (product && product.stok > 0) {
+            await tx.produk.update({
+              where: {
+                idKategori_kodeProduk: {
+                  idKategori: item.idKategori,
+                  kodeProduk: item.kodeProduk,
+                },
+              },
+              data: {
+                statusStok: "Aktif",
+              },
+            });
+          }
+        }
+
+        // Delete order record (onDelete: Cascade will delete detailPesanan)
+        await tx.pesanan.delete({
+          where: {
+            idUser_idPesanan: { idUser, idPesanan },
+          },
+        });
+      });
+
+      res.json({ expired: true, message: "Batas waktu pembayaran telah habis. Pesanan telah dibatalkan." });
+      return;
+    }
+
+    res.json({ expired: false });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // POST upload bukti pembayaran (Base64)
 app.post("/api/pesanan/:idUser/:idPesanan/upload-bukti", async (req, res, next) => {
   try {
@@ -1887,10 +1966,73 @@ app.post("/api/pesanan/:idUser/:idPesanan/upload-bukti", async (req, res, next) 
       where: {
         idUser_idPesanan: { idUser, idPesanan },
       },
+      include: {
+        detailPesanan: true,
+      },
     });
 
     if (!orderExists) {
       res.status(404).json({ error: "Pesanan tidak ditemukan" });
+      return;
+    }
+
+    const now = new Date();
+    const isExpired = orderExists.statusPembayaran === "Belum Bayar" && orderExists.batasWaktuPembayaran && new Date(orderExists.batasWaktuPembayaran) <= now;
+
+    if (isExpired) {
+      // Run transaction to restore stock and delete order
+      await prisma.$transaction(async (tx) => {
+        // Restore stock
+        for (const item of orderExists.detailPesanan) {
+          await tx.produk.update({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk,
+              },
+            },
+            data: {
+              stok: {
+                increment: item.jumlah,
+              },
+            },
+          });
+
+          // Check if product stock > 0, make active
+          const product = await tx.produk.findUnique({
+            where: {
+              idKategori_kodeProduk: {
+                idKategori: item.idKategori,
+                kodeProduk: item.kodeProduk,
+              },
+            },
+            select: { stok: true },
+          });
+
+          if (product && product.stok > 0) {
+            await tx.produk.update({
+              where: {
+                idKategori_kodeProduk: {
+                  idKategori: item.idKategori,
+                  kodeProduk: item.kodeProduk,
+                },
+              },
+              data: {
+                statusStok: "Aktif",
+              },
+            });
+          }
+        }
+
+        // Delete order record (onDelete: Cascade will delete detailPesanan)
+        await tx.pesanan.delete({
+          where: {
+            idUser_idPesanan: { idUser, idPesanan },
+          },
+        });
+      });
+
+      res.status(400).json({ error: "Batas waktu pembayaran telah habis. Pesanan telah dibatalkan." });
       return;
     }
 

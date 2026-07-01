@@ -155,9 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // Badges mapping
         const payStatus = order.statusPembayaran || "Belum Bayar";
-        
-        // Check if order is expired (Kadaluarsa or Belum Bayar and past batasWaktuPembayaran)
-        const isExpired = payStatus === "Kadaluarsa" || (payStatus === "Belum Bayar" && order.batasWaktuPembayaran && new Date(order.batasWaktuPembayaran) <= new Date());
 
         let payBadgeClass = "badge-unpaid";
         if (payStatus === "Lunas") {
@@ -167,11 +164,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         
         let displayPayStatus = payStatus;
-
-        if (isExpired) {
-          payBadgeClass = "badge-expired";
-          displayPayStatus = "Kadaluarsa";
-        }
         
         const procStatus = order.statusPesanan || "Diproses";
         let procBadgeClass = "badge-processed";
@@ -236,11 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         // Card click logic based on status
-        if (isExpired) {
-          card.style.opacity = "0.6";
-          card.style.cursor = "not-allowed";
-          card.title = "Pembayaran untuk pesanan ini telah kadaluarsa.";
-        } else if (payStatus === "Checking") {
+        if (payStatus === "Checking") {
           card.style.opacity = "0.85";
           card.style.cursor = "not-allowed";
           card.title = "Pembayaran sedang diverifikasi oleh admin.";
@@ -255,11 +243,64 @@ document.addEventListener("DOMContentLoaded", () => {
             card.style.transform = "translateY(0)";
             card.style.boxShadow = "";
           });
-          card.addEventListener("click", () => {
+          card.addEventListener("click", async () => {
             if (payStatus === "Lunas") {
               window.location.href = `../selesai-pembayaran/index.html?idUser=${order.idUser}&idPesanan=${order.idPesanan}`;
             } else {
-              window.location.href = `../pembayaran/index.html?idPesanan=${order.idPesanan}`;
+              // Disable clicking temporarily to prevent double clicks and show loading state
+              card.style.pointerEvents = "none";
+              card.style.opacity = "0.7";
+              try {
+                const response = await fetch(`/api/pesanan/check-deadline/${order.idUser}/${order.idPesanan}`, {
+                  method: "POST"
+                });
+                
+                if (response.status === 404) {
+                  showCustomModal({
+                    title: "Pesanan Batal",
+                    message: "Pesanan tidak ditemukan atau telah dibatalkan.",
+                    icon: "⚠️",
+                    buttonText: "Tutup",
+                    callback: async () => {
+                      await loadOrders();
+                    }
+                  });
+                  return;
+                }
+
+                if (!response.ok) {
+                  throw new Error("Gagal memverifikasi status pesanan.");
+                }
+
+                const result = await response.json();
+                if (result.expired) {
+                  showCustomModal({
+                    title: "Batas Waktu Habis",
+                    message: "Batas waktu pembayaran untuk pesanan ini telah habis. Pesanan telah dibatalkan secara otomatis.",
+                    icon: "⏳",
+                    buttonText: "Saya Mengerti",
+                    callback: async () => {
+                      await loadOrders();
+                    }
+                  });
+                  return;
+                }
+
+                // If not expired, proceed to payment page
+                window.location.href = `../pembayaran/index.html?idPesanan=${order.idPesanan}`;
+              } catch (err) {
+                console.error("Error checking deadline:", err);
+                showCustomModal({
+                  title: "Gagal Koneksi",
+                  message: "Terjadi kesalahan koneksi saat memverifikasi pesanan. Silakan coba lagi.",
+                  icon: "⚠️",
+                  buttonText: "Tutup",
+                  callback: () => {
+                    card.style.pointerEvents = "auto";
+                    card.style.opacity = "1";
+                  }
+                });
+              }
             }
           });
         }
@@ -382,6 +423,42 @@ document.addEventListener("DOMContentLoaded", () => {
       cartBtn.appendChild(headerBadge);
     }
     headerBadge.textContent = totalQty;
+  }
+
+  // Helper: Beautiful Custom Modal Alert
+  function showCustomModal({ title, message, icon, buttonText, callback }) {
+    let existingModal = document.getElementById("custom-modal-alert");
+    if (existingModal) existingModal.remove();
+
+    const modalOverlay = document.createElement("div");
+    modalOverlay.id = "custom-modal-alert";
+    modalOverlay.className = "custom-modal-overlay";
+
+    modalOverlay.innerHTML = `
+      <div class="custom-modal-content">
+        <div class="custom-modal-icon-wrapper" style="background: ${icon === '⚠️' ? 'linear-gradient(135deg, #FEF3C7 0%, #FCD34D 100%)' : 'linear-gradient(135deg, #FEE2E2 0%, #FCA5A5 100%)'};">
+          <span class="custom-modal-icon">${icon || '⏳'}</span>
+        </div>
+        <h3 class="custom-modal-title">${title || 'Pemberitahuan'}</h3>
+        <p class="custom-modal-message">${message}</p>
+        <button class="custom-modal-btn" style="background: ${icon === '⚠️' ? 'linear-gradient(135deg, #D97706 0%, #B45309 100%)' : 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)'}; box-shadow: 0 4px 6px -1px ${icon === '⚠️' ? 'rgba(217, 119, 6, 0.2)' : 'rgba(239, 68, 68, 0.2)'};">${buttonText || 'Saya Mengerti'}</button>
+      </div>
+    `;
+
+    document.body.appendChild(modalOverlay);
+
+    // Force reflow and add active class for CSS transition
+    modalOverlay.offsetHeight;
+    modalOverlay.classList.add("active");
+
+    const closeBtn = modalOverlay.querySelector(".custom-modal-btn");
+    closeBtn.addEventListener("click", () => {
+      modalOverlay.classList.remove("active");
+      setTimeout(() => {
+        modalOverlay.remove();
+        if (callback) callback();
+      }, 300);
+    });
   }
 
   initCartBadge();
