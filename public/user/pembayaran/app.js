@@ -451,4 +451,58 @@ document.addEventListener("DOMContentLoaded", async () => {
       btnSubmit.textContent = "🔒 Saya Sudah Bayar & Kirim Bukti";
     }
   });
+
+  // Update Cart Badge Count from Database API
+  function initCartBadge() {
+    const cartBtn = document.querySelector(".cart-btn");
+    if (!cartBtn) return;
+    
+    const savedUser = localStorage.getItem("user");
+    if (!savedUser) return;
+    
+    let user;
+    try {
+      user = JSON.parse(savedUser);
+    } catch (e) {
+      return;
+    }
+    
+    cartBtn.style.position = "relative";
+    let headerBadge = cartBtn.querySelector(".cart-badge-count");
+    if (!headerBadge) {
+      headerBadge = document.createElement("span");
+      headerBadge.className = "cart-badge-count";
+      headerBadge.style.cssText = `
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #EF4444;
+        color: white;
+        border-radius: 50%;
+        font-size: 10px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+      `;
+      cartBtn.appendChild(headerBadge);
+    }
+    
+    headerBadge.textContent = localStorage.getItem("cartCount") || "0";
+
+    fetch(`/api/keranjang/${user.idUser}`)
+      .then(r => r.json())
+      .then(data => {
+        const totalQty = (data.items || []).reduce((sum, item) => sum + item.jumlah, 0);
+        localStorage.setItem("cartCount", totalQty);
+        headerBadge.textContent = totalQty;
+      })
+      .catch(err => console.error("Error loading cart count:", err));
+  }
+
+  initCartBadge();
 });

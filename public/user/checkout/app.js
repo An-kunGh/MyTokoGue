@@ -712,15 +712,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    const cartKey = "cart_" + user.idUser;
-    let cartItems = [];
-    try {
-      cartItems = JSON.parse(localStorage.getItem(cartKey) || "[]");
-    } catch (e) {}
-
-    const totalQty = cartItems.reduce((sum, item) => sum + item.jumlah, 0);
-    localStorage.setItem("cartCount", totalQty);
-
     cartBtn.style.position = "relative";
     let headerBadge = cartBtn.querySelector(".cart-badge-count");
     if (!headerBadge) {
@@ -745,7 +736,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       `;
       cartBtn.appendChild(headerBadge);
     }
-    headerBadge.textContent = totalQty;
+
+    headerBadge.textContent = localStorage.getItem("cartCount") || "0";
+
+    fetch(`/api/keranjang/${user.idUser}`)
+      .then(r => r.json())
+      .then(data => {
+        const totalQty = (data.items || []).reduce((sum, item) => sum + item.jumlah, 0);
+        localStorage.setItem("cartCount", totalQty);
+        headerBadge.textContent = totalQty;
+      })
+      .catch(err => console.error("Error loading cart count:", err));
   }
 
   initCartBadge();
