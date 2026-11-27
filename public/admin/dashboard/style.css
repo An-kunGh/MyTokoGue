@@ -322,6 +322,10 @@ body {
   border-color: rgba(15, 118, 110, 0.2);
 }
 
+.stat-card.clickable-card {
+  cursor: pointer;
+}
+
 .stat-card-header {
   display: flex;
   align-items: center;

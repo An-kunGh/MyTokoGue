@@ -131,7 +131,7 @@
         </div>
 
         <!-- Stat Card 2: Total Pesanan -->
-        <div class="stat-card">
+        <div class="stat-card clickable-card" id="card-orders">
           <div class="stat-card-header">
             <div class="stat-icon-wrapper" style="background-color: rgba(14, 165, 233, 0.13); color: #0EA5E9;">
               <span>📦</span>
@@ -147,7 +147,7 @@
         </div>
 
         <!-- Stat Card 3: Total Pelanggan -->
-        <div class="stat-card">
+        <div class="stat-card clickable-card" id="card-customers">
           <div class="stat-card-header">
             <div class="stat-icon-wrapper" style="background-color: rgba(22, 163, 74, 0.13); color: #16A34A;">
               <span>👥</span>
@@ -163,7 +163,7 @@
         </div>
 
         <!-- Stat Card 4: Produk Aktif -->
-        <div class="stat-card">
+        <div class="stat-card clickable-card" id="card-products">
           <div class="stat-card-header">
             <div class="stat-icon-wrapper" style="background-color: rgba(217, 119, 6, 0.13); color: #D97706;">
               <span>🛍️</span>
@@ -246,6 +246,26 @@
         profileCard.style.cursor = "pointer";
         profileCard.addEventListener("click", () => {
           window.location.href = "../profile/index.html";
+        });
+      }
+
+      // Redirect cards to their respective pages
+      const cardOrders = document.getElementById("card-orders");
+      if (cardOrders) {
+        cardOrders.addEventListener("click", () => {
+          window.location.href = "../pesanan/index.html";
+        });
+      }
+      const cardCustomers = document.getElementById("card-customers");
+      if (cardCustomers) {
+        cardCustomers.addEventListener("click", () => {
+          window.location.href = "../pelanggan/index.html";
+        });
+      }
+      const cardProducts = document.getElementById("card-products");
+      if (cardProducts) {
+        cardProducts.addEventListener("click", () => {
+          window.location.href = "../produk/index.html";
         });
       }
 
